@@ -222,6 +222,14 @@ function mostrarAulas(listaAulas) {
             aula.equipamiento || "Sin equipamiento especificado"
         ));
 
+        const botonDetalle = document.createElement('button');
+        botonDetalle.type = 'button';
+        botonDetalle.textContent = 'Ver en detalle';
+        botonDetalle.addEventListener('click', () => {
+            window.location.href = `/detalle_aula.html?id=${encodeURIComponent(aula.id_aula)}`;
+        });
+        card.appendChild(botonDetalle);
+
         fragmento.appendChild(card);
     }
 

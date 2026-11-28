@@ -60,23 +60,23 @@ function mostrarDetalle(curso, usuario) {
     titulo.textContent = curso.nombre;
 
     const contenido = document.createElement("div");
-    contenido.className = "detalle-curso-contenido";
+    contenido.className = "ver-detalle-contenido ver-detalle-con-imagen";
 
     if (curso.imagen) {
         const imagen = document.createElement("img");
-        imagen.className = "detalle-curso-imagen";
+        imagen.className = "ver-detalle-imagen";
         imagen.src = curso.imagen.startsWith("/") ? curso.imagen : `/${curso.imagen}`;
         imagen.alt = `Imagen del curso ${curso.nombre}`;
         contenido.appendChild(imagen);
     } else {
         const sinImagen = document.createElement("p");
-        sinImagen.className = "detalle-curso-sin-imagen";
+        sinImagen.className = "ver-detalle-sin-imagen";
         sinImagen.textContent = "Este curso no tiene una imagen disponible.";
         contenido.appendChild(sinImagen);
     }
 
     const informacion = document.createElement("div");
-    informacion.className = "detalle-curso-informacion";
+    informacion.className = "ver-detalle-informacion";
     informacion.append(
         crearDato("ID", curso.id_curso),
         crearDato("Descripción", curso.descripcion || "Sin descripción."),
