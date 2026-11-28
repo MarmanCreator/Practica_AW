@@ -6,6 +6,7 @@ import publicasRouter from './routes/publicas.routes.js';
 import crudRouter from './routes/crud.routes.js';
 import adminRouter from './routes/admin.routes.js';
 import cursosApiRouter from './routes/cursos.routes.js';
+import aulasApiRouter from './routes/aulas.routes.js';
 import authRouter from './routes/auth.routes.js';
 import { requireAdmin } from './routes/auth.middleware.js';
 
@@ -59,6 +60,7 @@ app.use('/public', express.static(PUBLIC));
 app.use('/crud', requireAdmin, crudRouter);              // /crud/anyadir_curso
 app.use('/gestiones_administrador', requireAdmin, adminRouter);
 app.use('/api/cursos', cursosApiRouter);
+app.use('/api/aulas', aulasApiRouter);
 app.use('/api/auth', authRouter);
 app.use('/', publicasRouter);                           // /  y  /aulas, /catalogo_cursos...
 

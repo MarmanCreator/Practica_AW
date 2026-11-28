@@ -165,44 +165,89 @@ if (formulario_modificar_aula) {
     });
 }
 
-const contenedorTarjetas = document.querySelector(".tarjetas");
-if (contenedorTarjetas) {
-    const fragmento = document.createDocumentFragment();
-
-    const titulo = document.createElement("h3");
-    titulo.textContent = "Aulas disponibles";
-
-    const total = document.createElement("p");
-    total.className = "total-cursos";
+////////////////////////////AVANCE PARA CONECTAR CON LA BD///////////////////////////////////////////////
     
-    const aulasActivas = aulas.filter(aula => aula.estado === "activa");
-    total.textContent = "Aulas disponibles: " + aulasActivas.length;
+// 1. REFERENCIAS INICIALES Y SESIÓN
+// Buscamos la sección del HTML (<section class="tarjetas">) donde pintaremos los cursos.
+// Si estamos en otra página (como añadir curso), esto valdrá null y no se ejecutará la carga del catálogo.
+const contenedorTarjetas = document.querySelector('.tarjetas');
 
-    for (let i = 0; i < aulasActivas.length; i++) {
-        const aulaActual = aulasActivas[i];
+
+// 2. FUNCIONES AUXILIARES DE FORMATO Y DOM SEGURO
+
+// Crea un párrafo del tipo <p><strong>Etiqueta: </strong>Valor</p> usando el DOM puro.
+// Al usar textContent y createTextNode en lugar de innerHTML, evitamos cualquier ataque XSS
+// porque el navegador trata todo como texto plano y nunca ejecuta etiquetas HTML ni scripts.
+function crearParrafoDato(etiqueta, valor) {
+    const p = document.createElement('p');
+    const strong = document.createElement('strong');
+    strong.textContent = etiqueta + ": ";
+    p.appendChild(strong);
+    p.appendChild(document.createTextNode(String(valor)));
+    return p;
+}
+
+function mostrarErrorAulas(mensaje) {
+    const p = document.createElement('p');
+    p.className = 'error-catalogo';
+    p.textContent = mensaje;
+    contenedorTarjetas.replaceChildren(p);
+}
+
+
+// 3. RENDERIZADO DE LAS TARJETAS DE AULAS
+function mostrarAulas(listaAulas) {
+    const fragmento = document.createDocumentFragment();
+    const tituloAulas = document.createElement('h3');
+    tituloAulas.textContent = 'Aulas disponibles';
+
+    const totalAulas = document.createElement('p');
+    totalAulas.className = 'total-cursos';
+    totalAulas.textContent = 'Aulas disponibles: ' + listaAulas.length;
+
+    for (const aula of listaAulas) {
         const card = document.createElement('article');
         card.className = 'tarjeta';
-        const nombre = sanitizarEntrada(aulaActual.nombre);
-        const idAula = sanitizarEntrada(aulaActual.id_aula);
-        const edificio = sanitizarEntrada(aulaActual.edificio);
-        const planta = sanitizarEntrada(aulaActual.planta);
-        const capacidad = sanitizarEntrada(aulaActual.capacidad);
-        const equipamiento = sanitizarEntrada(aulaActual.equipamiento || "No especificado");
 
-        card.innerHTML = `
-            <h4>${nombre}</h4>
-            <p><strong>Id:</strong> ${idAula}</p>
-            <p><strong>Edificio:</strong> ${edificio}</p>
-            <p><strong>Planta:</strong> ${planta}</p>
-            <p><strong>Capacidad:</strong> ${capacidad}</p>
-            <p><strong>Equipamiento:</strong> ${equipamiento}</p>
-        `;
+        const titulo = document.createElement('h4');
+        titulo.textContent = aula.nombre;
+        card.appendChild(titulo);
+
+        card.appendChild(crearParrafoDato("ID", aula.id_aula));
+        card.appendChild(crearParrafoDato("Edificio", aula.edificio || "No especificado"));
+        card.appendChild(crearParrafoDato("Planta", aula.planta || "No especificada"));
+        card.appendChild(crearParrafoDato("Capacidad", aula.capacidad));
+        card.appendChild(crearParrafoDato(
+            "Equipamiento",
+            aula.equipamiento || "Sin equipamiento especificado"
+        ));
 
         fragmento.appendChild(card);
     }
 
     contenedorTarjetas.replaceChildren(fragmento);
-    contenedorTarjetas.prepend(titulo, total);
+    contenedorTarjetas.prepend(tituloAulas, totalAulas);
+}
+
+
+// 4. PETICIÓN A LA API REST (CONEXIÓN CON EXPRESS Y MARIADB)
+// Solo hacemos la petición si estamos en una página que tiene el contenedor de tarjetas.
+if (contenedorTarjetas) {
+    fetch('/api/aulas')
+        .then(respuesta => {
+            if (!respuesta.ok) throw new Error('Error HTTP ' + respuesta.status);
+            return respuesta.json();
+        })
+        .then(aulasBD => {
+            if (!Array.isArray(aulasBD)) {
+                throw new Error('La respuesta de aulas no tiene un formato válido.');
+            }
+            mostrarAulas(aulasBD);
+        })
+        .catch(error => {
+            console.error('No se pudieron cargar las aulas:', error);
+            mostrarErrorAulas('No se pudo cargar la información de las aulas.');
+        });
 }
 
 function sanitizarEntrada(texto) {
