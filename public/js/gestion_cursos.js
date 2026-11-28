@@ -423,6 +423,43 @@ const contenedorTarjetas = document.querySelector('.tarjetas');
 // Consultaremos la sesión del servidor para decidir si mostramos el botón de matrícula.
 let usuarioActual = null;
 
+// La matrícula se gestiona aquí y se reutiliza desde el catálogo y el detalle del curso.
+window.matricularEnCurso = function (curso, usuario) {
+    if (!usuario || usuario.activo !== 1 || usuario.rol !== "alumno") {
+        alert("Debes iniciar sesión como alumno para matricularte.");
+        return;
+    }
+
+    if (matriculas.some(matricula =>
+        matricula.id_curso === curso.id_curso &&
+        matricula.id_usuario === usuario.id_usuario &&
+        matricula.estado === "activa"
+    )) {
+        alert("No te puedes matricular en un curso en el que ya estás matriculado.");
+        return;
+    }
+
+    if (curso.plazas <= 0) {
+        alert("No hay plazas disponibles en este curso.");
+        return;
+    }
+
+    const nuevaMatricula = {
+        id_matricula: matriculas.reduce(
+            (mayorId, matricula) => Math.max(mayorId, matricula.id_matricula),
+            0
+        ) + 1,
+        id_curso: curso.id_curso,
+        id_usuario: usuario.id_usuario,
+        fecha_matricula: fechaHoraActual(),
+        estado: "activa"
+    };
+
+    matriculas.push(nuevaMatricula);
+    localStorage.setItem("matriculas", JSON.stringify(matriculas));
+    alert(`Te has matriculado en el curso ${curso.nombre}.`);
+};
+
 
 // 2. FUNCIONES AUXILIARES DE FORMATO Y DOM SEGURO
 
@@ -513,41 +550,21 @@ function mostrarCursos(listaCursos) {
         // (las matrículas siguen usando localStorage de forma provisional hasta la entrega final)
         if (usuarioActual && usuarioActual.activo === 1 && usuarioActual.rol === "alumno") {
             const button = document.createElement("button");
+            button.type = "button";
             button.textContent = "Matricularse";
             button.addEventListener("click", () => {
-                const idUsuarioActual = usuarioActual.id_usuario;
-                const idCursoActual = cursoActual.id_curso;
-
-                // Comprobamos que no esté ya matriculado en este mismo curso
-                if (matriculas.some(matricula =>
-                    matricula.id_curso === idCursoActual &&
-                    matricula.id_usuario === idUsuarioActual &&
-                    matricula.estado === "activa"
-                )) {
-                    alert("No te puedes matricular en un curso en el que ya estás matriculado.");
-                    return;
-                }
-
-                // Comprobamos que queden plazas
-                if (cursoActual.plazas <= 0) {
-                    alert("No hay plazas disponibles en este curso.");
-                    return;
-                }
-
-                // Creamos y guardamos la matrícula en localStorage
-                const nuevaMatricula = {
-                    id_matricula: matriculas.reduce((mayorId, matricula) => Math.max(mayorId, matricula.id_matricula), 0) + 1,
-                    id_curso: idCursoActual,
-                    id_usuario: idUsuarioActual,
-                    fecha_matricula: fechaHoraActual(),
-                    estado: "activa"
-                };
-                matriculas.push(nuevaMatricula);
-                localStorage.setItem("matriculas", JSON.stringify(matriculas));
-                alert("Te has matriculado en el curso " + cursoActual.nombre + ".");
+                window.matricularEnCurso(cursoActual, usuarioActual);
             });
             card.appendChild(button);
         }
+
+        const botonDetalle = document.createElement("button");
+        botonDetalle.type = "button";
+        botonDetalle.textContent = "Ver en detalle";
+        botonDetalle.addEventListener("click", () => {
+            window.location.href = `/detalle_curso.html?id=${encodeURIComponent(cursoActual.id_curso)}`;
+        });
+        card.appendChild(botonDetalle);
 
         // Añadimos la tarjeta terminada al fragmento en memoria
         fragmento.appendChild(card);
@@ -589,14 +606,6 @@ if (contenedorTarjetas) {
             mostrarErrorCatalogo('No se pudo cargar el catálogo de cursos.');
         });
 }
-function fechaHoraActual() {
-    const ahora = new Date();
-    const formato = numero => String(numero).padStart(2, "0");
-    return `${ahora.getFullYear()}-${formato(ahora.getMonth() + 1)}-${formato(ahora.getDate())} ` +
-        `${formato(ahora.getHours())}:${formato(ahora.getMinutes())}:${formato(ahora.getSeconds())}`;
-}
-
-
 /*Si en la defensa te preguntan por el recorrido completo de los datos, puedes resumirlo en una frase:
  gestion_cursos.js lanza fetch('/api/cursos') → app.js lo redirige a routes/cursos.routes.js → llama a services/cursos.service.js → 
  ejecuta el SELECT con JOIN en db/mariadb.js → vuelve como JSON con código 200 y mostrarCursos() lo pinta con textConten
@@ -664,4 +673,11 @@ function analizarHorario(horario) {
         hora_inicio: coincidencia[2],
         hora_final: coincidencia[3]
     };
+}
+
+function fechaHoraActual() {
+    const ahora = new Date();
+    const formato = numero => String(numero).padStart(2, "0");
+    return `${ahora.getFullYear()}-${formato(ahora.getMonth() + 1)}-${formato(ahora.getDate())} ` +
+        `${formato(ahora.getHours())}:${formato(ahora.getMinutes())}:${formato(ahora.getSeconds())}`;
 }
