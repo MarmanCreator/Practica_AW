@@ -14,6 +14,7 @@ const PORT = process.env.PORT || 3000;
 const sessionSecret = process.env.SESSION_SECRET;
 const secureCookie = process.env.NODE_ENV === 'production';
 
+// Se detiene el arranque si falta el secreto, en vez de iniciar sesiones con una clave débil.
 if (!sessionSecret || sessionSecret.length < 32) {
   throw new Error('SESSION_SECRET debe estar configurado con al menos 32 caracteres en .env.');
 }
@@ -29,14 +30,21 @@ app.use((req, res, next) => {
 });
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
+// express-session asocia una cookie del navegador con datos guardados en el servidor.
+// El secreto se lee de .env y no debe guardarse en el repositorio.
+// Al no configurar un store, las sesiones viven en memoria y se pierden al reiniciar.
 app.use(session({
   secret: sessionSecret,
   resave: false,
   saveUninitialized: false,
   cookie: {
+    // JavaScript del navegador no puede leer la cookie; SameSite limita envíos externos.
     httpOnly: true,
     sameSite: 'lax',
+    // En local suele ser HTTP; en producción la cookie solo se envía por HTTPS.
     secure: secureCookie,
+    // La cookie y la sesión caducan tras ocho horas.
     maxAge: 8 * 60 * 60 * 1000
   }
 }));
@@ -47,6 +55,7 @@ app.use(express.static(PUBLIC));
 app.use('/public', express.static(PUBLIC));
 
 // ---------- Routers ----------
+// Estos middlewares protegen en el servidor todas las páginas de administración y CRUD.
 app.use('/crud', requireAdmin, crudRouter);              // /crud/anyadir_curso
 app.use('/gestiones_administrador', requireAdmin, adminRouter);
 app.use('/api/cursos', cursosApiRouter);

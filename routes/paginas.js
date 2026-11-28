@@ -11,6 +11,7 @@ export function routerDePaginas(subcarpeta = '', autorizar = (req, res, next) =>
   const router = Router();
   const raiz = path.join(VIEWS, subcarpeta);
 
+  // La autorización se ejecuta antes de enviar el HTML solicitado.
   router.get('/:pagina', autorizar, (req, res, next) => {
     const nombre = req.params.pagina.replace(/\.html$/, '');
 

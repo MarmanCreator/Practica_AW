@@ -10,6 +10,7 @@ import {
 
 const router = Router();
 
+// La consulta del catálogo y sus referencias es pública.
 router.get('/', async (req, res) => {
     try {
         const cursos = await listarCursos();
@@ -30,6 +31,7 @@ router.get('/referencias', async (req, res) => {
     }
 });
 
+// Las operaciones que cambian cursos requieren sesión y rol de administrador.
 router.post('/', requireAdmin, async (req, res) => {
     try {
         const curso = validarCurso(req.body);

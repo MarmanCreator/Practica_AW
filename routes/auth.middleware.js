@@ -1,3 +1,4 @@
+// Las API reciben códigos JSON; las páginas normales redirigen a una vista adecuada.
 function responderNoAutorizado(req, res, statusCode, mensaje) {
     if (req.originalUrl.startsWith('/api/')) {
         return res.status(statusCode).json({ error: mensaje });
@@ -7,6 +8,7 @@ function responderNoAutorizado(req, res, statusCode, mensaje) {
 }
 
 export function requireAuth(req, res, next) {
+    // req.session.usuario solo existe después de validar el login.
     if (req.session?.usuario) {
         return next();
     }
@@ -20,6 +22,7 @@ export function requireRole(rol) {
             return responderNoAutorizado(req, res, 401, 'Debes iniciar sesión para continuar.');
         }
 
+        // Estar autenticado no basta: aquí se comprueba además el rol requerido.
         if (req.session.usuario.rol !== rol) {
             return responderNoAutorizado(req, res, 403, 'No tienes permisos para realizar esta acción.');
         }

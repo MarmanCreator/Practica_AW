@@ -29,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </section>
     `;
 
+    // La cookie se envía automáticamente en la petición del mismo origen.
     fetch("/api/auth/session", { cache: "no-store" })
         .then(respuesta => {
             if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);

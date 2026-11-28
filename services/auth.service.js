@@ -7,10 +7,12 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NOMBRE_REGEX = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
 
 export async function registrarUsuario(datos) {
+    // La validación también se hace en servidor: no se confía solo en el formulario.
     const usuario = validarRegistro(datos);
     const passwordHash = await hashPassword(usuario.password);
 
     try {
+        // La contraseña se guarda como hash y los valores van parametrizados.
         const resultado = await query(
             `INSERT INTO usuarios (nombre, email, password, rol, activo)
             VALUES (?, ?, ?, 'alumno', 1)`,
@@ -32,6 +34,7 @@ export async function autenticarUsuario(email, password) {
         return null;
     }
 
+    // Se busca por correo y se selecciona la contraseña solo para verificarla en servidor.
     const usuarios = await query(
         `SELECT id_usuario, nombre, email, password, rol, fecha_registro, activo
         FROM usuarios
@@ -48,6 +51,8 @@ export async function autenticarUsuario(email, password) {
         : compararTextoConstante(password, usuario.password);
     if (!passwordValida) return null;
 
+    // Compatibilidad temporal: si una cuenta antigua tenía texto plano, se convierte a hash
+    // después de verificar correctamente su contraseña.
     if (!esHash) {
         await query(
             'UPDATE usuarios SET password = ? WHERE id_usuario = ?',
@@ -76,6 +81,7 @@ function validarRegistro(datos) {
         : '';
     const password = datos.password;
 
+    // Estas reglas protegen también la API si alguien evita las validaciones del navegador.
     if (!NOMBRE_REGEX.test(nombre) || nombre.length > 100) {
         throw crearError('El nombre solo puede contener letras y espacios y no superar los 100 caracteres.', 400);
     }
@@ -90,6 +96,7 @@ function validarRegistro(datos) {
 }
 
 async function hashPassword(password) {
+    // Cada contraseña obtiene una sal aleatoria; no se almacena la contraseña original.
     const salt = randomBytes(16);
     const derivedKey = await scrypt(password, salt, 64);
     return `scrypt$${salt.toString('hex')}$${derivedKey.toString('hex')}`;
@@ -106,6 +113,7 @@ async function verifyPassword(password, storedHash) {
     const salt = Buffer.from(partes[1], 'hex');
     const expectedKey = Buffer.from(partes[2], 'hex');
     const actualKey = await scrypt(password, salt, expectedKey.length);
+    // timingSafeEqual evita comparar hashes con una salida temprana por diferencias.
     return timingSafeEqual(expectedKey, actualKey);
 }
 

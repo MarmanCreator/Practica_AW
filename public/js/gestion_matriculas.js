@@ -1,3 +1,5 @@
+// Matrículas, usuarios y cursos siguen leyéndose de localStorage en esta pantalla.
+// Esto es independiente de la sesión, que ahora se consulta al servidor.
 const matriculasGuardadas = localStorage.getItem("matriculas");
 
 const matriculas = matriculasGuardadas
@@ -188,6 +190,8 @@ const contenedorTarjetas = document.querySelector(".tarjetas");
 const es_mis_matriculas = document.getElementById("tarjetas-mis-matriculas");
 
 if (es_mis_matriculas) {
+    // En "Mis matrículas" se obtiene el id_usuario de la sesión del servidor
+    // y se muestran únicamente las matrículas de ese usuario.
     fetch("/api/auth/session", { cache: "no-store" })
         .then(respuesta => {
             if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
@@ -202,6 +206,8 @@ if (es_mis_matriculas) {
             contenedorTarjetas.textContent = "No se pudieron cargar tus matrículas.";
         });
 } else if (contenedorTarjetas) {
+    // Esta rama pinta todas las matrículas activas de la pantalla de gestión;
+    // Express restringe esa página a administradores.
     const fragmento = new DocumentFragment();
 
     const titulo = document.createElement("h3");

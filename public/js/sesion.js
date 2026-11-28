@@ -4,6 +4,9 @@
 //Este evento garantiza que el script espera a que el árbol DOM del HTML actual esté 
 //construido al 100% en la memoria antes de intentar leerlo o modificarlo.
 //Literalmente DOMContentLoaded significa el contenido del DOM ha sido cargado.
+
+// Al cargar la página, consultamos la sesión del servidor; no usamos sessionStorage
+// como fuente de autenticación.
 document.addEventListener("DOMContentLoaded", async () => {
     
      /*La web tiene amnesia por defecto. Cuando saltas de inicio_sesion.html a menu_inicio.html, 
@@ -20,6 +23,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("No se pudo consultar la sesión:", error);
     }
 
+
+    // Esta comprobación mejora la navegación. La protección real también está en las rutas Express.
     const rutaActual = window.location.pathname;
     const paginasPrivadas = [
         "/mis_matriculas.html",
@@ -65,6 +70,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
+    // Los enlaces se ocultan por comodidad; no sustituyen a los permisos del servidor.
     document.querySelectorAll("nav a, header a").forEach(enlace => {
         const href = enlace.getAttribute("href");
         if (!href) return;
@@ -93,6 +99,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 });
 
+// El logout invalida la sesión en Express; quitar datos del navegador no sería suficiente.
 async function cerrarSesion() {
     try {
         const respuesta = await fetch("/api/auth/logout", { method: "POST" });

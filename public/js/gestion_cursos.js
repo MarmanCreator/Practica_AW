@@ -1,4 +1,6 @@
 
+// Los datos de matrículas siguen en localStorage de forma provisional;
+// la identidad del usuario, en cambio, se consulta a la sesión del servidor.
 // esto que queda de localStorage es provisional solo para el boton de matricularse
 // cuando ya este hecho todo el tema de las matriculas con la BBDD ya no hara falta
 const cursosGuardados = localStorage.getItem("cursos");
@@ -561,6 +563,7 @@ function mostrarCursos(listaCursos) {
 // 4. PETICIÓN A LA API REST (CONEXIÓN CON EXPRESS Y MARIADB)
 // Solo hacemos la petición si estamos en una página que tiene el contenedor de tarjetas.
 if (contenedorTarjetas) {
+    // Se cargan a la vez el catálogo público y la identidad de la sesión actual.
     Promise.all([
         fetch('/api/cursos').then(respuesta => {
             if (!respuesta.ok) throw new Error('Error HTTP ' + respuesta.status);

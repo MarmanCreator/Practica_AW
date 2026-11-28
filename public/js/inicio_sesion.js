@@ -8,6 +8,7 @@ if (formularioLogin) {
         const password = document.getElementById("password").value;
 
         try {
+            // El servidor valida las credenciales y, si son correctas, crea la sesión.
             const respuesta = await fetch("/api/auth/login", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -19,6 +20,7 @@ if (formularioLogin) {
                 throw new Error(resultado.error || "No se pudo iniciar sesión.");
             }
 
+            // La identidad no se guarda en sessionStorage: el navegador conserva la cookie HttpOnly.
             alert(`Inicio de sesión exitoso. ¡Bienvenido, ${resultado.usuario.nombre}!`);
             window.location.href = "/menu_inicio.html";
         } catch (error) {

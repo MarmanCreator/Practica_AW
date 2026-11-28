@@ -9,6 +9,7 @@ const paginasPrivadas = new Set([
   'perfil'
 ]);
 
+// El router común sirve muchos HTML; este callback protege solo las páginas privadas.
 const router = routerDePaginas('', (req, res, next) => {
   const pagina = req.params.pagina.replace(/\.html$/, '');
 

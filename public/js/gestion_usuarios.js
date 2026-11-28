@@ -24,6 +24,8 @@ const usuarios = usuariosGuardados
 
 localStorage.setItem("usuarios", JSON.stringify(usuarios));
 
+// Esta sesión identifica al administrador actual, pero las operaciones de gestión
+// de usuarios de este archivo todavía trabajan con localStorage.
 let usuarioSesionActual = null;
 
 const selectUsuarioEliminado = document.getElementById("id_usuario_eliminado");
@@ -46,6 +48,8 @@ if (selectUsuarioActivo) {
         document.getElementById("desactivar_usuario") !== null;
 
     selectUsuarioActivo.disabled = true;
+    // Se consulta al servidor para no ofrecer al administrador su propia cuenta
+    // en el formulario de desactivación.
     fetch("/api/auth/session", { cache: "no-store" })
         .then(respuesta => {
             if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
