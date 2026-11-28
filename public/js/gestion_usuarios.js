@@ -24,10 +24,7 @@ const usuarios = usuariosGuardados
 
 localStorage.setItem("usuarios", JSON.stringify(usuarios));
 
-const usuarioSesionGuardado = sessionStorage.getItem("usuarioActivo");
-const usuarioSesionActual = usuarioSesionGuardado
-    ? JSON.parse(usuarioSesionGuardado)
-    : null;
+let usuarioSesionActual = null;
 
 const selectUsuarioEliminado = document.getElementById("id_usuario_eliminado");
 
@@ -48,18 +45,33 @@ if (selectUsuarioActivo) {
     const esFormularioDesactivar =
         document.getElementById("desactivar_usuario") !== null;
 
-    for (const user of usuarios) {
-        const esUsuarioSesion =
-            usuarioSesionActual &&
-            user.id_usuario === usuarioSesionActual.id_usuario;
+    selectUsuarioActivo.disabled = true;
+    fetch("/api/auth/session", { cache: "no-store" })
+        .then(respuesta => {
+            if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
+            return respuesta.json();
+        })
+        .then(({ usuario }) => {
+            if (!usuario) throw new Error("No hay una sesión iniciada.");
+            usuarioSesionActual = usuario;
 
-        if (user.activo === 1 && (!esFormularioDesactivar || !esUsuarioSesion)) {
-            const opcion = document.createElement("option");
-            opcion.value = user.id_usuario;
-            opcion.textContent = `${user.nombre} (${user.id_usuario})`;
-            selectUsuarioActivo.appendChild(opcion);
-        }
-    }
+            for (const user of usuarios) {
+                const esUsuarioSesion = user.id_usuario === usuarioSesionActual.id_usuario;
+
+                if (user.activo === 1 && (!esFormularioDesactivar || !esUsuarioSesion)) {
+                    const opcion = document.createElement("option");
+                    opcion.value = user.id_usuario;
+                    opcion.textContent = `${user.nombre} (${user.id_usuario})`;
+                    selectUsuarioActivo.appendChild(opcion);
+                }
+            }
+
+            selectUsuarioActivo.disabled = false;
+        })
+        .catch(error => {
+            console.error("No se pudo consultar la sesión:", error);
+            alert("No se pudo comprobar la sesión actual.");
+        });
 }
 
 const formularioActivarUsuario = document.getElementById("activar_usuario");

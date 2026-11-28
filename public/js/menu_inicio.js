@@ -29,25 +29,32 @@ document.addEventListener("DOMContentLoaded", () => {
         </section>
     `;
 
-    // Leemos la sesión para saber qué inyectar en los accesos rápidos
-    const usuarioActivo = sessionStorage.getItem("usuarioActivo");
+    fetch("/api/auth/session", { cache: "no-store" })
+        .then(respuesta => {
+            if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
+            return respuesta.json();
+        })
+        .then(({ usuario }) => {
+            if (usuario) {
+                informacionInicio.innerHTML = `
+                    <h2>Accesos rápidos</h2>
+                    <p>Revisa tus datos en el <a href="/perfil.html">perfil</a> o consulta tus <a href="/mis_matriculas.html">matrículas</a>.</p>
+                    <p>Si has terminado, recuerda cerrar sesión por seguridad.</p>
+                    <button onclick="cerrarSesion()">Cerrar sesión</button>
+                `;
+                return;
+            }
 
-    if (usuarioActivo) {
-        // Usuario logueado: Mostramos botones útiles para él
-        informacionInicio.innerHTML = `
-            <h2>Accesos rápidos</h2>
-            <p>Revisa tus datos en el <a href="/perfil.html">perfil</a> o consulta tus <a href="/mis_matriculas.html">matrículas</a>.</p>
-            <p>Si has terminado, recuerda cerrar sesión por seguridad.</p>
-            <button onclick="cerrarSesion()">Cerrar sesión</button>
-        `;
-    } else {
-        // Visitante: Le ofrecemos registrarse o iniciar sesión
-        informacionInicio.innerHTML = `
-            <h2>Accesos rápidos</h2>
-            <p>¿Eres nuevo? Puedes <a href="/registro.html">registrarte</a> o <a href="/inicio_sesion.html">iniciar sesión</a>.</p>
-            <p>Si necesitas ayuda, visita la sección de <a href="/formulario_contacto.html">contacto</a>.</p>
-        `;
-    }
+            informacionInicio.innerHTML = `
+                <h2>Accesos rápidos</h2>
+                <p>¿Eres nuevo? Puedes <a href="/registro.html">registrarte</a> o <a href="/inicio_sesion.html">iniciar sesión</a>.</p>
+                <p>Si necesitas ayuda, visita la sección de <a href="/formulario_contacto.html">contacto</a>.</p>
+            `;
+        })
+        .catch(error => {
+            console.error("No se pudo consultar la sesión:", error);
+            informacionInicio.textContent = "No se pudo comprobar el estado de la sesión.";
+        });
 });
 
 

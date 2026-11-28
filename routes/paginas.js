@@ -7,11 +7,11 @@ export const VIEWS = path.join(__dirname, '..', 'views');
 
 // Crea un Router que sirve las páginas .html de una carpeta de views/
 //   GET /aulas  y  GET /aulas.html  ->  views/<subcarpeta>/aulas.html
-export function routerDePaginas(subcarpeta = '') {
+export function routerDePaginas(subcarpeta = '', autorizar = (req, res, next) => next()) {
   const router = Router();
   const raiz = path.join(VIEWS, subcarpeta);
 
-  router.get('/:pagina', (req, res, next) => {
+  router.get('/:pagina', autorizar, (req, res, next) => {
     const nombre = req.params.pagina.replace(/\.html$/, '');
 
     // Solo letras, números, guion y guion bajo: evita rutas raras (../ etc.)

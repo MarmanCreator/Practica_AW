@@ -1,0 +1,31 @@
+function responderNoAutorizado(req, res, statusCode, mensaje) {
+    if (req.originalUrl.startsWith('/api/')) {
+        return res.status(statusCode).json({ error: mensaje });
+    }
+
+    return res.redirect(statusCode === 401 ? '/inicio_sesion.html' : '/menu_inicio.html');
+}
+
+export function requireAuth(req, res, next) {
+    if (req.session?.usuario) {
+        return next();
+    }
+
+    return responderNoAutorizado(req, res, 401, 'Debes iniciar sesión para continuar.');
+}
+
+export function requireRole(rol) {
+    return (req, res, next) => {
+        if (!req.session?.usuario) {
+            return responderNoAutorizado(req, res, 401, 'Debes iniciar sesión para continuar.');
+        }
+
+        if (req.session.usuario.rol !== rol) {
+            return responderNoAutorizado(req, res, 403, 'No tienes permisos para realizar esta acción.');
+        }
+
+        return next();
+    };
+}
+
+export const requireAdmin = requireRole('admin');

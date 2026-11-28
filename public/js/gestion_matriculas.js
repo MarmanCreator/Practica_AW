@@ -186,12 +186,71 @@ if (formularioModificarMatricula) {
 
 const contenedorTarjetas = document.querySelector(".tarjetas");
 const es_mis_matriculas = document.getElementById("tarjetas-mis-matriculas");
-const usuarioGuardado = sessionStorage.getItem("usuarioActivo");
-const usuarioActual = usuarioGuardado
-    ? JSON.parse(usuarioGuardado)
-    : null;
 
-if(es_mis_matriculas){
+if (es_mis_matriculas) {
+    fetch("/api/auth/session", { cache: "no-store" })
+        .then(respuesta => {
+            if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
+            return respuesta.json();
+        })
+        .then(({ usuario }) => {
+            if (!usuario) throw new Error("No hay una sesión iniciada.");
+            mostrarMisMatriculas(usuario);
+        })
+        .catch(error => {
+            console.error("No se pudieron cargar las matrículas del usuario:", error);
+            contenedorTarjetas.textContent = "No se pudieron cargar tus matrículas.";
+        });
+} else if (contenedorTarjetas) {
+    const fragmento = new DocumentFragment();
+
+    const titulo = document.createElement("h3");
+    titulo.textContent = "Matrículas disponibles";
+
+    const total = document.createElement("p");
+    total.className = "total-cursos";
+    total.id = "total-matriculas";
+    const matriculasActivas = matriculas.filter(matricula => matricula.estado === "activa");
+    total.textContent = "Matrículas disponibles: " + matriculasActivas.length;
+
+    for (let i = 0; i < matriculasActivas.length; i++) {
+        const matriculaActual = matriculasActivas[i];
+        const usuarioId = matriculaActual.id_usuario;
+        const usuario = usuarios.find(usuarioActual =>
+            usuarioActual.id_usuario === usuarioId
+        );
+        const curso = cursos.find(cursoActual =>
+            cursoActual.id_curso === matriculaActual.id_curso
+        );
+        const nombreUsuario = usuario ? usuario.nombre : "Usuario no encontrado";
+        const nombreCurso = curso ? curso.nombre : "Curso no encontrado";
+        const card = document.createElement("article");
+        card.className = "tarjeta";
+
+        card.innerHTML = `
+            <h4>Matrícula ${matriculaActual.id_matricula}</h4>
+            <p><strong>Usuario:</strong> ${sanitizarEntrada(nombreUsuario)}</p>
+            <p><strong>Id del usuario:</strong> ${usuarioId}</p>
+            <p><strong>Curso:</strong> ${nombreCurso}</p>
+            <p><strong>Id del curso:</strong> ${matriculaActual.id_curso}</p>
+            <p><strong>Fecha de matrícula:</strong> ${matriculaActual.fecha_matricula || "No disponible"}</p>
+        `;
+
+        const button = document.createElement("button");
+        button.textContent = "Editar";
+        button.addEventListener("click", () => {
+            window.location.href = `/crud/modificar_matricula.html?id=${matriculaActual.id_matricula}`;
+        });
+
+        card.appendChild(button);
+        fragmento.appendChild(card);
+    }
+
+    contenedorTarjetas.replaceChildren(fragmento);
+    contenedorTarjetas.prepend(titulo, total);
+}
+
+function mostrarMisMatriculas(usuarioActual) {
     const fragmento = document.createDocumentFragment();
 
     const titulo = document.createElement("h3");
@@ -230,56 +289,6 @@ if(es_mis_matriculas){
             <p><strong>Fecha de matrícula:</strong> ${matriculaActual.fecha_matricula || "No disponible"}</p>
         `;
 
-        fragmento.appendChild(card);
-    }
-
-    contenedorTarjetas.replaceChildren(fragmento);
-    contenedorTarjetas.prepend(titulo, total);
-}
-else if (contenedorTarjetas) {
-    const fragmento = document.createDocumentFragment();
-
-    const titulo = document.createElement("h3");
-    titulo.textContent = "Matrículas disponibles";
-
-    const total = document.createElement("p");
-    total.className = "total-cursos";
-    total.id = "total-matriculas";
-    const matriculasActivas = matriculas.filter(matricula => matricula.estado === "activa");
-    total.textContent = "Matrículas disponibles: " + matriculasActivas.length;
-
-    for (let i = 0; i < matriculasActivas.length; i++) {
-        const matriculaActual = matriculasActivas[i];
-        const usuarioId = matriculaActual.id_usuario;
-        const usuario = usuarios.find(usuarioActual =>
-            usuarioActual.id_usuario === usuarioId
-        );
-        const curso = cursos.find(cursoActual =>
-            cursoActual.id_curso === matriculaActual.id_curso
-        );
-        const nombreUsuario = usuario ? usuario.nombre : "Usuario no encontrado";
-        const nombreCurso = curso ? curso.nombre : "Curso no encontrado";
-        const card = document.createElement("article");
-        card.className = "tarjeta";
-
-        card.innerHTML = `
-            <h4>Matrícula ${matriculaActual.id_matricula}</h4>
-            <p><strong>Usuario:</strong> ${sanitizarEntrada(nombreUsuario)}</p>
-            <p><strong>Id del usuario:</strong> ${usuarioId}</p>
-            <p><strong>Curso:</strong> ${nombreCurso}</p>
-            <p><strong>Id del curso:</strong> ${matriculaActual.id_curso}</p>
-            <p><strong>Fecha de matrícula:</strong> ${matriculaActual.fecha_matricula || "No disponible"}</p>
-        `;
-
-        
-        let button = null;
-        button = document.createElement("button");
-        button.textContent = "Editar";
-        button.addEventListener("click", () => {
-            window.location.href = `/crud/modificar_matricula.html?id=${matriculaActual.id_matricula}`;  
-        });
-
-        card.appendChild(button);
         fragmento.appendChild(card);
     }
 

@@ -418,11 +418,8 @@ async function cargarCursosParaModificar() {
 // Si estamos en otra página (como añadir curso), esto valdrá null y no se ejecutará la carga del catálogo.
 const contenedorTarjetas = document.querySelector('.tarjetas');
 
-// Recuperamos al usuario que inició sesión en esta pestaña (si lo hay) para saber si debemos mostrar el botón "Matricularse".
-const usuarioGuardado = sessionStorage.getItem("usuarioActivo");
-const usuarioActual = usuarioGuardado
-    ? JSON.parse(usuarioGuardado)
-    : null;
+// Consultaremos la sesión del servidor para decidir si mostramos el botón de matrícula.
+let usuarioActual = null;
 
 
 // 2. FUNCIONES AUXILIARES DE FORMATO Y DOM SEGURO
@@ -564,19 +561,30 @@ function mostrarCursos(listaCursos) {
 // 4. PETICIÓN A LA API REST (CONEXIÓN CON EXPRESS Y MARIADB)
 // Solo hacemos la petición si estamos en una página que tiene el contenedor de tarjetas.
 if (contenedorTarjetas) {
-    // Enviamos una petición HTTP GET asíncrona a nuestro endpoint de Express
-    fetch('/api/cursos')
-        .then(r => {
-            // fetch() no lanza error automáticamente ante códigos 404 o 500;
-            // por eso comprobamos r.ok (true si el estado es 200-299). Si falla, saltamos al .catch().
-            if (!r.ok) throw new Error('Error HTTP ' + r.status);
-            // Convertimos el cuerpo de la respuesta (texto JSON) en un array de objetos JavaScript
-            return r.json();
+    Promise.all([
+        fetch('/api/cursos').then(respuesta => {
+            if (!respuesta.ok) throw new Error('Error HTTP ' + respuesta.status);
+            return respuesta.json();
+        }),
+        fetch('/api/auth/session', { cache: 'no-store' })
+            .then(respuesta => {
+                if (!respuesta.ok) throw new Error('Error HTTP ' + respuesta.status);
+                return respuesta.json();
+            })
+            .then(({ usuario }) => usuario)
+            .catch(error => {
+                console.error('No se pudo consultar la sesión:', error);
+                return null;
+            })
+    ])
+        .then(([cursosBD, usuario]) => {
+            usuarioActual = usuario;
+            mostrarCursos(cursosBD);
         })
-        // Cuando tenemos el array real de MariaDB, llamamos a la función que pinta las tarjetas
-        .then(cursosBD => mostrarCursos(cursosBD))
-        // Si se cae el servidor, no hay red o MariaDB devuelve un 500, mostramos el error controlado
-        .catch(() => mostrarErrorCatalogo('No se pudo cargar el catálogo de cursos.'));
+        .catch(error => {
+            console.error('No se pudo cargar el catálogo de cursos:', error);
+            mostrarErrorCatalogo('No se pudo cargar el catálogo de cursos.');
+        });
 }
 function fechaHoraActual() {
     const ahora = new Date();

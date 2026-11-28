@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { requireAdmin } from './auth.middleware.js';
 import {
     crearCurso,
     desactivarCurso,
@@ -29,7 +30,7 @@ router.get('/referencias', async (req, res) => {
     }
 });
 
-router.post('/', async (req, res) => {
+router.post('/', requireAdmin, async (req, res) => {
     try {
         const curso = validarCurso(req.body);
         const resultado = await crearCurso(curso);
@@ -45,7 +46,7 @@ router.post('/', async (req, res) => {
     }
 });
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireAdmin, async (req, res) => {
     const idCurso = Number(req.params.id);
     if (!Number.isInteger(idCurso) || idCurso <= 0) {
         return res.status(400).json({ error: 'El ID del curso no es válido.' });
@@ -70,7 +71,7 @@ router.put('/:id', async (req, res) => {
     }
 });
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAdmin, async (req, res) => {
     const idCurso = Number(req.params.id);
     if (!Number.isInteger(idCurso) || idCurso <= 0) {
         return res.status(400).json({ error: 'El ID del curso no es válido.' });

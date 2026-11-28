@@ -1,47 +1,29 @@
-//Guardo el formulario con el que vamos a trabajar 
-const formularioLogin = document.getElementById("inicio_sesion"); 
-
-//Recuperar la "base de datos" (el array de usuarios) desde localStorage[cite: 237, 257]
-//Revisar si esto cunde tenerlo aquí. 
-const usuariosGuardados = localStorage.getItem("usuarios");
-const usuarios = usuariosGuardados ? JSON.parse(usuariosGuardados) : [];
+const formularioLogin = document.getElementById("inicio_sesion");
 
 if (formularioLogin) {
-    //Escuchamos el evento submit del formulario. 
-    formularioLogin.addEventListener("submit", function(event) {
-        event.preventDefault(); //Evitamos que recargue de una la pagina.
+    formularioLogin.addEventListener("submit", async function (event) {
+        event.preventDefault();
 
-        //Extremos los datoss introducidos, con trim para que no haya lios con el formato.
-        const emailInput = document.getElementById("email").value.trim();
-        const passwordInput = document.getElementById("password").value; 
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
-        //Buscamos la coincidencia exacta con los parametros introducidos en el inicio de sesion. 
-        const usuarioValido = usuarios.find(
-            usuario => usuario.email === emailInput &&
-                usuario.password === passwordInput &&
-                usuario.activo === 1
-        );
+        try {
+            const respuesta = await fetch("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password })
+            });
+            const resultado = await respuesta.json().catch(() => ({}));
 
-        //Condicional para procesar el resultado de la búsqueda
-        if (usuarioValido) {
-            const usuarioEnSesion = {
-                id_usuario: usuarioValido.id_usuario,
-                nombre: usuarioValido.nombre,
-                email: usuarioValido.email,
-                rol: usuarioValido.rol,
-                fecha_registro: usuarioValido.fecha_registro,
-                activo: usuarioValido.activo
-            };
-            sessionStorage.setItem("usuarioActivo", JSON.stringify(usuarioEnSesion));
+            if (!respuesta.ok) {
+                throw new Error(resultado.error || "No se pudo iniciar sesión.");
+            }
 
-            //Lanzamos la alerta de éxito
-            alert("Inicio de sesión exitoso. ¡Bienvenido, " + usuarioValido.nombre + "!");
-
-            //Redirigimos a la página unificada
+            alert(`Inicio de sesión exitoso. ¡Bienvenido, ${resultado.usuario.nombre}!`);
             window.location.href = "/menu_inicio.html";
-        } else {
-            //Si no hay coincidencia o el usuario está inactivo, se rechaza el acceso.
-            alert("Error: Correo electrónico o contraseña incorrectos.");
+        } catch (error) {
+            console.error("Error al iniciar sesión:", error);
+            alert(error.message || "No se pudo conectar con el servidor.");
         }
     });
 }
