@@ -10,6 +10,7 @@ import aulasApiRouter from './routes/aulas.routes.js';
 import authRouter from './routes/auth.routes.js';
 import { requireAdmin } from './routes/auth.middleware.js';
 import docentesApiRouter from './routes/docentes.routes.js';
+import matriculasApiRouter from './routes/matriculas.routes.js';
 
 
 const app = express();
@@ -65,6 +66,7 @@ app.use('/api/cursos', cursosApiRouter);
 app.use('/api/docentes', docentesApiRouter);
 app.use('/api/aulas', aulasApiRouter);
 app.use('/api/auth', authRouter);
+app.use('/api/matriculas', matriculasApiRouter);
 app.use('/', publicasRouter);                           // /  y  /aulas, /catalogo_cursos...
 
 // ---------- 404 y errores (siempre al final) ----------

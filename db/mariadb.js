@@ -18,3 +18,8 @@ export async function query(sql, params = []) {
         if (conn) conn.release();
     }
 }
+
+// Permite obtener una conexión dedicada para ejecutar transacciones (BEGIN / COMMIT / ROLLBACK)
+export async function getConnection() {
+    return await pool.getConnection();
+} 

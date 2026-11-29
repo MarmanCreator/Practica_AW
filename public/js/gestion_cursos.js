@@ -424,40 +424,40 @@ const contenedorTarjetas = document.querySelector('.tarjetas');
 let usuarioActual = null;
 
 // La matrícula se gestiona aquí y se reutiliza desde el catálogo y el detalle del curso.
-window.matricularEnCurso = function (curso, usuario) {
-    if (!usuario || usuario.activo !== 1 || usuario.rol !== "alumno") {
+window.matricularEnCurso = async function (curso, usuario, boton = null) {
+    if (!usuario || !usuario.activo || usuario.rol !== "alumno") {
         alert("Debes iniciar sesión como alumno para matricularte.");
         return;
     }
 
-    if (matriculas.some(matricula =>
-        matricula.id_curso === curso.id_curso &&
-        matricula.id_usuario === usuario.id_usuario &&
-        matricula.estado === "activa"
-    )) {
-        alert("No te puedes matricular en un curso en el que ya estás matriculado.");
-        return;
+    if (boton) boton.disabled = true; // Evita dobles clics mientras responde el servidor
+
+    try {
+        // Solo enviamos id_curso; el id_usuario lo saca Express de req.session
+        const respuesta = await fetch("/api/matriculas", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id_curso: curso.id_curso })
+        });
+
+        const datos = await respuesta.json().catch(() => ({}));
+
+        if (!respuesta.ok) {
+            alert(datos.error || "No se pudo completar la matrícula.");
+            return;
+        }
+
+        if (datos.reactivada) {
+            alert(`Has reactivado tu matrícula en el curso ${curso.nombre}.`);
+        } else {
+            alert(`Te has matriculado en el curso ${curso.nombre}.`);
+        }
+    } catch (error) {
+        console.error("Error al matricularse:", error);
+        alert("Error de conexión al intentar matricularse.");
+    } finally {
+        if (boton) boton.disabled = false;
     }
-
-    if (curso.plazas <= 0) {
-        alert("No hay plazas disponibles en este curso.");
-        return;
-    }
-
-    const nuevaMatricula = {
-        id_matricula: matriculas.reduce(
-            (mayorId, matricula) => Math.max(mayorId, matricula.id_matricula),
-            0
-        ) + 1,
-        id_curso: curso.id_curso,
-        id_usuario: usuario.id_usuario,
-        fecha_matricula: fechaHoraActual(),
-        estado: "activa"
-    };
-
-    matriculas.push(nuevaMatricula);
-    localStorage.setItem("matriculas", JSON.stringify(matriculas));
-    alert(`Te has matriculado en el curso ${curso.nombre}.`);
 };
 
 
