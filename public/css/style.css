@@ -298,6 +298,149 @@ body > main{
     line-height:1.5;
 }
 
+.header-inicio .marca-inicio{
+    display:inline-flex;
+    align-items:center;
+    padding:0;
+    border-radius:8px;
+    background:#ffffff;
+}
+
+.header-inicio .marca-inicio:hover{
+    background:#ffffff;
+}
+
+.marca-inicio img{
+    display:block;
+    width:min(230px, 42vw);
+    height:58px;
+    padding:5px 10px;
+    object-fit:contain;
+    border-radius:8px;
+}
+
+.banner-inicio{
+    max-width:760px;
+    margin:20px auto 0;
+    padding:0 20px;
+}
+
+.banner-inicio img{
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:12px;
+    box-shadow:0 8px 22px rgba(69, 10, 10, .18);
+}
+
+.main-inicio{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) 280px;
+    align-items:start;
+    gap:26px;
+}
+
+.pagina-inicio #contenido-inicio,
+.pagina-inicio #informacion-inicio{
+    min-width:0;
+}
+
+.bienvenida-inicio{
+    margin-bottom:24px;
+    padding:28px;
+}
+
+.bienvenida-etiqueta{
+    margin-bottom:8px;
+    color:var(--color-principal);
+    font-size:.82rem;
+    font-weight:700;
+    letter-spacing:.08em;
+}
+
+.bienvenida-inicio h2{
+    margin-bottom:12px;
+    color:var(--color-principal);
+    font-size:clamp(1.7rem, 3vw, 2.4rem);
+}
+
+.bienvenida-inicio > p:not(.bienvenida-etiqueta){
+    max-width:680px;
+    line-height:1.65;
+}
+
+.boton-enlace-inicio{
+    display:inline-block;
+    margin-top:18px;
+    padding:11px 16px;
+    border-radius:6px;
+    background:var(--color-principal);
+    color:var(--color-texto-inverso);
+    font-weight:700;
+}
+
+.boton-enlace-inicio:hover{
+    background:var(--color-principal-hover);
+}
+
+.tarjeta-inicio{
+    min-height:220px;
+}
+
+.tarjeta-inicio > img{
+    width:52px;
+    height:52px;
+    padding:5px;
+    object-fit:contain;
+    border-radius:8px;
+    background:#ffffff;
+}
+
+.tarjeta-inicio h3{
+    color:var(--color-principal);
+}
+
+.tarjeta-inicio p{
+    flex:1;
+    line-height:1.5;
+}
+
+.tarjeta-inicio a,
+.pagina-inicio #informacion-inicio > a:not(.boton-enlace-inicio){
+    color:var(--color-principal);
+    font-weight:700;
+    text-decoration:underline;
+    text-underline-offset:3px;
+}
+
+.pagina-inicio #informacion-inicio{
+    align-self:start;
+}
+
+.pagina-inicio #informacion-inicio h2{
+    margin-bottom:12px;
+    color:var(--color-principal);
+}
+
+.pagina-inicio #informacion-inicio p{
+    margin-bottom:14px;
+    line-height:1.55;
+}
+
+.pagina-inicio #informacion-inicio .boton-enlace-inicio{
+    color:var(--color-texto-inverso);
+    text-decoration:none;
+}
+
+.pagina-inicio #informacion-inicio button{
+    margin-top:8px;
+}
+
+.pagina-inicio #informacion-inicio .nota-inicio{
+    margin-top:18px;
+    font-size:.92rem;
+}
+
 .ver-detalle{
     max-width:1100px;
     margin:30px auto;
@@ -368,7 +511,70 @@ footer{
     text-align:center;
 }
 
+.footer-inicio{
+    padding:36px max(20px, calc((100% - 1120px) / 2)) 18px;
+    text-align:center;
+}
+
+.footer-inicio-contenido{
+    max-width:760px;
+    margin:0 auto;
+}
+
+.footer-inicio h2{
+    margin-bottom:12px;
+    color:var(--color-texto-inverso);
+    font-size:1.15rem;
+}
+
+.footer-inicio p{
+    line-height:1.6;
+}
+
+.footer-inicio-datos,
+.footer-inicio-redes{
+    display:grid;
+    gap:8px;
+    margin-top:12px;
+    list-style:none;
+}
+
+.footer-inicio address{
+    margin-top:12px;
+    font-style:normal;
+}
+
+.footer-inicio-redes{
+    margin-top:18px;
+}
+
+.footer-inicio-contacto button{
+    margin-top:14px;
+    background:var(--color-acento);
+}
+
+.footer-inicio-contacto button:hover{
+    background:var(--color-acento-hover);
+}
+
+.footer-inicio-copyright{
+    margin-top:28px;
+    padding-top:14px;
+    border-top:1px solid rgba(255,255,255,.35);
+    text-align:center;
+    font-size:.9rem;
+}
+
 @media (max-width: 760px) {
+    .main-inicio{
+        grid-template-columns:1fr;
+    }
+
+    .banner-inicio{
+        margin-top:18px;
+        padding:0 16px;
+    }
+
     .ver-detalle-contenido{
         padding:16px;
     }
@@ -380,6 +586,26 @@ footer{
     .ver-detalle-imagen{
         min-height:220px;
         max-height:380px;
+    }
+}
+
+@media (max-width: 600px) {
+    .marca-inicio img{
+        width:min(210px, 70vw);
+        height:54px;
+    }
+
+    .banner-inicio{
+        padding:0 10px;
+    }
+
+    .main-inicio{
+        gap:18px;
+        padding:0 10px;
+    }
+
+    .bienvenida-inicio{
+        padding:20px;
     }
 }
 
