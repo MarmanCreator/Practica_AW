@@ -9,6 +9,8 @@ import cursosApiRouter from './routes/cursos.routes.js';
 import aulasApiRouter from './routes/aulas.routes.js';
 import authRouter from './routes/auth.routes.js';
 import { requireAdmin } from './routes/auth.middleware.js';
+import docentesApiRouter from './routes/docentes.routes.js';
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -60,6 +62,7 @@ app.use('/public', express.static(PUBLIC));
 app.use('/crud', requireAdmin, crudRouter);              // /crud/anyadir_curso
 app.use('/gestiones_administrador', requireAdmin, adminRouter);
 app.use('/api/cursos', cursosApiRouter);
+app.use('/api/docentes', docentesApiRouter);
 app.use('/api/aulas', aulasApiRouter);
 app.use('/api/auth', authRouter);
 app.use('/', publicasRouter);                           // /  y  /aulas, /catalogo_cursos...

@@ -165,10 +165,28 @@ if (formularioModificarDocente) {
         window.location.href = "/gestiones_administrador/gestion_docentes.html";
     });
 }
-
 const contenedorTarjetas = document.querySelector(".tarjetas");
-if (contenedorTarjetas) {
 
+// 1. Crea un párrafo <p><strong>Etiqueta: </strong>Valor</p> sin usar innerHTML (evita XSS)
+function crearParrafoDato(etiqueta, valor) {
+    const p = document.createElement("p");
+    const strong = document.createElement("strong");
+    strong.textContent = etiqueta + ": ";
+    p.appendChild(strong);
+    p.appendChild(document.createTextNode(String(valor)));
+    return p;
+}
+
+// 2. Muestra un mensaje controlado si falla la API o MariaDB está apagada
+function mostrarErrorDocentes(mensaje) {
+    const p = document.createElement("p");
+    p.className = "error-catalogo";
+    p.textContent = mensaje;
+    contenedorTarjetas.replaceChildren(p);
+}
+
+// 3. Pinta las tarjetas a partir del array JSON recibido desde Express
+function mostrarDocentes(listaDocentes) {
     const fragmento = document.createDocumentFragment();
 
     const titulo = document.createElement("h3");
@@ -177,31 +195,49 @@ if (contenedorTarjetas) {
     const total = document.createElement("p");
     total.className = "total-cursos";
     total.id = "total-docentes";
-    const docentesActivos = docentes.filter(esActivo);
-    total.textContent = "Docentes disponibles: " + docentesActivos.length;
+    total.textContent = "Docentes disponibles: " + listaDocentes.length;
 
-    for (let i = 0; i < docentesActivos.length; i++) {
-        const docenteActual = docentesActivos[i];
-        const card = document.createElement('article');
-        card.className = 'tarjeta';
-        const foto = docenteActual.foto
-            ? `<img src="${sanitizarEntrada(docenteActual.foto)}" alt="Foto de ${sanitizarEntrada(docenteActual.nombre)}">`
-            : "";
+    for (let i = 0; i < listaDocentes.length; i++) {
+        const docenteActual = listaDocentes[i];
+        const card = document.createElement("article");
+        card.className = "tarjeta";
 
-        card.innerHTML = `
-            ${foto}
-            <h4>${sanitizarEntrada(docenteActual.nombre)}</h4>
-            <p><strong>Id:</strong> ${sanitizarEntrada(docenteActual.id_docente)}</p>
-            <p><strong>Especialidad:</strong> ${sanitizarEntrada(docenteActual.especialidad)}</p>
-            <p><strong>Email:</strong> ${sanitizarEntrada(docenteActual.email)}</p>
-            <p><strong>Teléfono:</strong> ${sanitizarEntrada(docenteActual.telefono)}</p>
-        `;
+        // Si el docente tiene foto en la BD, aseguramos que la ruta empiece por "/"
+        if (docenteActual.foto) {
+            const img = document.createElement("img");
+            img.src = docenteActual.foto.startsWith("/") ? docenteActual.foto : "/" + docenteActual.foto;
+            img.alt = "Foto de " + docenteActual.nombre;
+            card.appendChild(img);
+        }
+
+        const nombre = document.createElement("h4");
+        nombre.textContent = docenteActual.nombre;
+        card.appendChild(nombre);
+
+        // El teléfono puede ser NULL en MariaDB, así que ponemos un texto por defecto
+        const telefono = docenteActual.telefono || "No especificado";
+
+        card.appendChild(crearParrafoDato("Id", docenteActual.id_docente));
+        card.appendChild(crearParrafoDato("Especialidad", docenteActual.especialidad));
+        card.appendChild(crearParrafoDato("Email", docenteActual.email));
+        card.appendChild(crearParrafoDato("Teléfono", telefono));
 
         fragmento.appendChild(card);
     }
 
     contenedorTarjetas.replaceChildren(fragmento);
     contenedorTarjetas.prepend(titulo, total);
+}
+
+// 4. Petición GET a nuestra API REST solo si estamos en la página que tiene .tarjetas
+if (contenedorTarjetas) {
+    fetch("/api/docentes")
+        .then(r => {
+            if (!r.ok) throw new Error("Error HTTP " + r.status);
+            return r.json();
+        })
+        .then(docentesBD => mostrarDocentes(docentesBD))
+        .catch(() => mostrarErrorDocentes("No se pudo cargar el listado de docentes."));
 }
 
 // Función para neutralizar etiquetas HTML y evitar inyecciones XSS
