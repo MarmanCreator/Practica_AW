@@ -1,0 +1,24 @@
+<%- include('../partials/header', {
+    titulo: "Desactivar usuario",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_usuarios.js"]
+}) %>
+
+<a href="/administracion">>Inicio</a>
+        <a href="/administracion">>Administracion</a>
+        <a href="/gestiones_administrador/gestion_usuarios">>Gestion_usuarios</a>
+        <a href="/crud/desactivar_usuario">>Desactivar usuario</a>
+
+
+
+        <form class="formulario_base" id="desactivar_usuario" action="#" method="post">
+            <label for="id_usuario_activo">Id del usuario:*</label>
+            <select id="id_usuario_activo" name="id_usuario_activo" required>
+            <option value="" selected>Selecciona un usuario</option>
+            </select>
+
+            <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_usuarios'">Cancelar</button>
+            <button type="submit">Desactivar usuario</button>
+        </form>
+
+<%- include('../partials/footer') %>

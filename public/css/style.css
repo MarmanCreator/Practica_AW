@@ -173,6 +173,39 @@ nav a:hover{
     transform:translateY(-1px);
 }
 
+.nav-admin a,
+.nav-admin button{
+    display:block;
+    padding:12px 16px;
+    color:var(--color-texto-inverso);
+    background:transparent;
+    border:0;
+    border-radius:7px;
+    font:inherit;
+    text-align:center;
+    text-decoration:none;
+    transition:background-color .2s ease, transform .2s ease;
+}
+
+.nav-admin a:hover,
+.nav-admin button:not(:disabled):hover{
+    background:var(--color-principal);
+    transform:translateY(-1px);
+}
+
+.nav-admin button:disabled{
+    color:var(--color-texto-inverso);
+    background:transparent;
+    cursor:default;
+    opacity:1;
+}
+
+.nav-admin .menu_lateral a,
+.nav-admin .menu_lateral button{
+    width:100%;
+    text-align:left;
+}
+
 
 .boton_menu{
     position:absolute;

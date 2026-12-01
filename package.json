@@ -21,6 +21,7 @@
   },
   "homepage": "https://github.com/MarmanCreator/Practica_AW#readme",
   "dependencies": {
+    "ejs": "^7.0.2",
     "express": "^5.3.0",
     "express-session": "^1.19.0",
     "mariadb": "^3.5.5"

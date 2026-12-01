@@ -9,7 +9,7 @@
 // como fuente de autenticación.
 document.addEventListener("DOMContentLoaded", async () => {
     
-     /*La web tiene amnesia por defecto. Cuando saltas de inicio_sesion.html a menu_inicio.html, 
+     /*La web tiene amnesia por defecto. Cuando saltas de inicio_sesion a menu_inicio, 
     el navegador olvida todo lo que pasó en la página anterior. El sessionStorage es como un bolsillo 
     temporal que sobrevive a esos saltos, pero se vacía al cerrar la pestaña. */
     
@@ -27,30 +27,22 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Esta comprobación mejora la navegación. La protección real también está en las rutas Express.
     const rutaActual = window.location.pathname;
     const paginasPrivadas = [
-        "/mis_matriculas.html",
-        "/perfil.html",
-        "/consultar_perfil.html",
-        "/cerrar_sesion.html",
-        "/administracion.html",
-        "/menu_inicio_admin.html",
-        "/menu_inicio_alumno.html"
+        "/mis_matriculas",
+        "/perfil",
+        "/consultar_perfil",
+        "/cerrar_sesion",
+        "/administracion"
     ];
     const intentaAccesoPrivado = paginasPrivadas.includes(rutaActual);
 
     if (!usuarioActivo && intentaAccesoPrivado) {
-        window.location.replace("/inicio_sesion.html");
+        window.location.replace("/inicio_sesion");
         return;
     }
 
     if (usuarioActivo && usuarioActivo.rol !== "admin" &&
-        ["/administracion.html", "/menu_inicio_admin.html"].includes(rutaActual)) {
-        window.location.replace("/menu_inicio.html");
-        return;
-    }
-
-    if (usuarioActivo && usuarioActivo.rol !== "alumno" &&
-        rutaActual === "/menu_inicio_alumno.html") {
-        window.location.replace("/menu_inicio.html");
+        rutaActual === "/administracion") {
+        window.location.replace("/menu_inicio");
         return;
     }
 
@@ -83,16 +75,16 @@ document.addEventListener("DOMContentLoaded", async () => {
         };
 
         if (usuarioActivo) {
-            if (href.includes("/registro.html") || href.includes("/inicio_sesion.html")) {
+            if (href.includes("/registro") || href.includes("/inicio_sesion")) {
                 ocultarElemento();
             }
-            if (usuarioActivo.rol !== "admin" && href.includes("/administracion.html")) {
+            if (usuarioActivo.rol !== "admin" && href.includes("/administracion")) {
                 ocultarElemento();
             }
         } else if (
-            href.includes("/perfil.html") ||
-            href.includes("/mis_matriculas.html") ||
-            href.includes("/administracion.html")
+            href.includes("/perfil") ||
+            href.includes("/mis_matriculas") ||
+            href.includes("/administracion")
         ) {
             ocultarElemento();
         }
@@ -104,7 +96,7 @@ async function cerrarSesion() {
     try {
         const respuesta = await fetch("/api/auth/logout", { method: "POST" });
         if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
-        window.location.href = "/menu_inicio.html";
+        window.location.href = "/menu_inicio";
     } catch (error) {
         console.error("No se pudo cerrar la sesión:", error);
         alert("No se pudo cerrar la sesión. Inténtalo de nuevo.");

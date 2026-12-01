@@ -1,0 +1,26 @@
+<%- include('../partials/header', {
+    titulo: "Gestion de aulas",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_aulas.js"]
+}) %>
+<%- include('../partials/nav_admin') %>
+<a href="/administracion">>Inicio</a>
+        <a href="/administracion">>Administracion</a>
+        <a href="/gestiones_administrador/gestion_aulas">>Gestion de aulas</a>
+        <main>
+            <section class="gestion_aulas">
+                <h2>Gestion de aulas</h2>
+                <p>En esta sección puedes gestionar las aulas de la escuela.</p>
+                <section class="aulas">
+                    <h3>Opciones de gestión</h3>
+                    <button type="button" onclick="window.location.href = '/crud/anyadir_aula'">Añadir aula</button>
+                    <button type="button" onclick="window.location.href = '/crud/eliminar_aula'">Eliminar aula</button>
+                    <button type="button" onclick="window.location.href = '/aulas'">Consultar aulas</button>
+                    <button type="button" onclick="window.location.href = '/crud/modificar_aula'">Modificar aula</button>
+                </section>
+                <section class="tarjetas"></section>
+            </section>
+            
+        </main>
+
+<%- include('../partials/footer') %>

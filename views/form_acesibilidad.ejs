@@ -1,0 +1,43 @@
+<%- include('partials/header', {
+    titulo: "Mi pagina",
+    claseBody: "",
+    scriptExtra: []
+}) %>
+
+<a href="/menu_inicio">>Inicio</a>
+    <a href="/accesibilidad">>Accesibilidad</a> 
+    <a href="/form_acesibilidad">>Formulario de accesibilidad</a>
+    <!-- Le ponemos id al formulario para luego con JavaScrip poder hacer la validación -->
+    <form class="formulario_base" id="form_accesibilidad" action="#" method="POST">
+
+        <fieldset>
+            <label for="tema_visual">Tema de la página:</label>
+            <select id="tema_visual" name="tema_visual">
+                <option value="claro" selected>Tema Claro</option>
+                <option value="oscuro" selected>Tema Oscuro</option>
+            </select>
+             
+            
+            <label for="tamano_fuente">Tamaño de tamaño-fuente:</label>
+            <select id="tamano_fuente" name="tamano_fuente">
+                <option value="pequeno" selected>Tamaño pequeño</option>
+                <option value="normal" selected>Tamaño normal</option>
+                <option value="grande" selected>Tamaño grande</option>
+            </select>
+           
+
+            <div class="opcion-checkbox">
+                <label for="alto_contraste">Activar modo de alto contraste:</label>
+                <input type="checkbox" id="alto_contraste" name="alto_contraste">
+            </div>
+        
+
+        <button type="button" onclick="window.location.href = '/menu_inicio'">Cancelar</button>
+        <button type="submit" id="boton_guardar_acesibilidad">Guardar</button> 
+
+ 
+        </fieldset>
+
+    </form>
+
+<%- include('partials/footer') %>

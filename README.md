@@ -1,23 +1,56 @@
-Desde la raiz del proyecto, estos son los comandos utilizados:
+# Practica AW
 
-npm init -y
+Aplicacion web desarrollada con Node.js, Express, EJS y MariaDB.
 
-npm init -y crea el archivo package.json y genera package-lock.json al instalar o inicializar las dependencias necesarias.
+## Requisitos
 
-El archivo app.js contiene el punto de entrada del backend:
+- Node.js 20.6 o superior.
+- MariaDB para las funciones que acceden a la base de datos.
 
+## Instalacion y ejecucion
 
-Para ejecutar el backend, desde la raíz del proyecto:
+Instala las dependencias desde la raiz del proyecto:
 
-npm start
+```powershell
+npm install
+```
 
-## Sesiones de usuario
-
-El inicio de sesión usa una cookie `httpOnly` y sesiones guardadas en el servidor. Añade a `.env` una variable `SESSION_SECRET` con al menos 32 caracteres aleatorios. Puedes generar un valor desde PowerShell con:
+Configura `SESSION_SECRET` en un archivo `.env` en la raiz del proyecto. Debe tener al menos 32 caracteres aleatorios. Puedes generar uno en PowerShell con:
 
 ```powershell
 node -e "console.log(require('node:crypto').randomBytes(64).toString('hex'))"
 ```
 
-La aplicación usa el almacén de memoria predeterminado de `express-session`, por lo que las sesiones se borran al reiniciar el servidor. Es adecuado para desarrollo local; para producción se necesita un almacén persistente externo. No requiere modificar el esquema de MariaDB. En producción, configura también `NODE_ENV=production` para que la cookie requiera HTTPS.
+Inicia el servidor con:
 
+```powershell
+npm start
+```
+
+Para desarrollo, con reinicio automatico al cambiar archivos:
+
+```powershell
+npm run dev
+```
+
+Por defecto, la aplicacion queda disponible en `http://localhost:3000`.
+
+## Uso de EJS
+
+Express busca las vistas en `views/` y usa EJS como motor de plantillas. Para renderizar una vista `.ejs` desde una ruta:
+
+```js
+res.render('nombre-de-vista', { titulo: 'Mi pagina' });
+```
+
+Por ejemplo, una vista en `views/nombre-de-vista.ejs` se renderiza con `res.render('nombre-de-vista', datos)`. Para incluir el parcial existente desde una vista EJS:
+
+```ejs
+<%- include('partials/header', { titulo: 'Inicio', usuario: null }) %>
+```
+
+Las vistas EJS se guardan en `views/` y se renderizan mediante sus rutas sin extension. Por ejemplo, `views/catalogo_cursos.ejs` se sirve desde `/catalogo_cursos`. Las nuevas vistas se pueden renderizar con `res.render()`.
+
+## Sesiones
+
+Las sesiones usan una cookie `httpOnly` y el almacen de memoria predeterminado de `express-session`; por tanto, se pierden al reiniciar el servidor y este almacen es solo adecuado para desarrollo local. En produccion configura `NODE_ENV=production` y sirve la aplicacion mediante HTTPS para que la cookie requiera una conexion segura. Para produccion tambien se necesita un almacen de sesiones persistente.

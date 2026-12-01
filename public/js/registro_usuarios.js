@@ -46,7 +46,7 @@ if(formularioRegistro){
 
             // El registro no crea una sesión: se redirige al formulario de login.
             alert("Usuario registrado correctamente.");
-            window.location.href = "/inicio_sesion.html";
+            window.location.href = "/inicio_sesion";
         } catch (error) {
             console.error("Error al registrar usuario:", error);
             alert(error.message || "No se pudo conectar con el servidor.");

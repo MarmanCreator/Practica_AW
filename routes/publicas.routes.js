@@ -1,5 +1,6 @@
-import { routerDePaginas, VIEWS } from './paginas.js';
-import { requireAdmin, requireAuth, requireRole } from './auth.middleware.js';
+import { Router } from 'express';
+import { routerDePaginas } from './paginas.js';
+import { requireAdmin, requireAuth } from './auth.middleware.js';
 
 // Páginas de views/  ->  /aulas, /catalogo_cursos, /inicio_sesion ...
 const paginasPrivadas = new Set([
@@ -10,21 +11,25 @@ const paginasPrivadas = new Set([
 ]);
 
 // El router común sirve muchos HTML; este callback protege solo las páginas privadas.
-const router = routerDePaginas('', (req, res, next) => {
-  const pagina = req.params.pagina.replace(/\.html$/, '');
+const paginasRouter = routerDePaginas('', (req, res, next) => {
+  const pagina = req.params.pagina;
 
   if (paginasPrivadas.has(pagina)) return requireAuth(req, res, next);
-  if (pagina === 'administracion' || pagina === 'menu_inicio_admin') {
-    return requireAdmin(req, res, next);
-  }
-  if (pagina === 'menu_inicio_alumno') return requireRole('alumno')(req, res, next);
+  if (pagina === 'administracion') return requireAdmin(req, res, next);
 
   return next();
 });
 
-// Página de inicio
+const router = Router();
+
 router.get('/', (req, res) => {
-  res.sendFile('menu_inicio.html', { root: VIEWS });
+  res.render('menu_inicio', { usuario: req.session?.usuario ?? null });
 });
+
+router.get('/cursos', (req, res) => {
+  res.render('catalogo_cursos', { usuario: req.session?.usuario ?? null });
+});
+
+router.use(paginasRouter);
 
 export default router;

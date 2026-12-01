@@ -27,6 +27,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const PUBLIC = path.join(__dirname, 'public');
 
+app.set('views', path.join(__dirname, 'views'));
+app.set('view engine', 'ejs');
+
 // ---------- Middlewares ----------
 app.use((req, res, next) => {
   console.log(req.method, req.url);

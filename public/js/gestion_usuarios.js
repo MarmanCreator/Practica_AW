@@ -94,7 +94,7 @@ if (formularioActivarUsuario) {
 
         usuario.activo = 1;
         guardarUsuarios();
-        window.location.href = "/gestiones_administrador/gestion_usuarios.html";
+        window.location.href = "/gestiones_administrador/gestion_usuarios";
     });
 }
 
@@ -120,7 +120,7 @@ if (formularioDesactivarUsuario) {
 
         usuario.activo = 0;
         guardarUsuarios();
-        window.location.href = "/gestiones_administrador/gestion_usuarios.html";
+        window.location.href = "/gestiones_administrador/gestion_usuarios";
     });
 }
 
@@ -170,7 +170,7 @@ if (formularioModificarUsuario) {
         if (rolIntroducido !== "") usuario.rol = rolIntroducido;
 
         guardarUsuarios();
-        window.location.href = "/gestiones_administrador/gestion_usuarios.html";
+        window.location.href = "/gestiones_administrador/gestion_usuarios";
     });
 }
 

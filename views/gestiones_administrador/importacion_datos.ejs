@@ -1,0 +1,25 @@
+<%- include('../partials/header', {
+    titulo: "Importacion de datos",
+    claseBody: "",
+    scriptExtra: []
+}) %>
+<%- include('../partials/nav_admin') %>
+<a href="/administracion">>Inicio</a>
+        <a href="/administracion">>Administracion</a>
+        <a href="/gestiones_administrador/importacion_datos">>Importacion de datos</a>
+        <main>
+            <section class="importacion_de_datos">
+                <h2>Importacion de datos</h2>
+                <p>En esta sección puedes importar datos a la base de datos de la escuela.</p>
+                <section class="importacion_de_datos">
+                    <h3>Opciones de importación</h3>
+                    <button type="button" disabled>Añadir docentes desde un JSON</button>
+                    <button type="button" disabled>Añadir cursos desde un JSON</button>
+                    <button type="button" disabled>Añadir aulas desde un JSON</button>
+                    <button type="button" disabled>Añadir usuarios desde un JSON</button>
+                </section>
+            </section>
+            
+        </main>
+
+<%- include('../partials/footer') %>

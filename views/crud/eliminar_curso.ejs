@@ -1,0 +1,24 @@
+<%- include('../partials/header', {
+    titulo: "Eliminar curso",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_cursos.js"]
+}) %>
+
+<a href="/administracion">>Inicio</a>
+        <a href="/administracion">>Administracion</a>
+        <a href="/gestiones_administrador/gestion_cursos">>Gestion_cursos</a>
+        <a href="/crud/eliminar_curso">>Eliminar curso</a>
+
+
+        <form class="formulario_base" id="eliminar_curso" action="#" method="post">
+        <!-- Aqui importante eliminar el atributo id ="nombre" para que el input pille la etiqueta. -->
+        <label for="id_curso">Id del curso que se quiere eliminar:*</label>
+        <select id="id_curso" name="id_curso" required>
+            <option value="" selected>Selecciona un curso</option>
+        </select>
+
+        <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_cursos'">Cancelar</button>
+        <button type="submit">Eliminar curso</button> 
+    </form>
+
+<%- include('../partials/footer') %>

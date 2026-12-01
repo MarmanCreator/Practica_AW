@@ -89,7 +89,7 @@ if (formularioAnyadirDocente) {
         });
 
         localStorage.setItem("docentes", JSON.stringify(docentes));
-        window.location.href = "/gestiones_administrador/gestion_docentes.html";
+        window.location.href = "/gestiones_administrador/gestion_docentes";
     });
 }
 
@@ -107,7 +107,7 @@ if (formularioEliminarDocente) {
 
         docente.activo = 0;
         localStorage.setItem("docentes", JSON.stringify(docentes));
-        window.location.href = "/gestiones_administrador/gestion_docentes.html";
+        window.location.href = "/gestiones_administrador/gestion_docentes";
     });
 }
 
@@ -162,7 +162,7 @@ if (formularioModificarDocente) {
         else if (limpiarFoto) docente.foto = "";
 
         localStorage.setItem("docentes", JSON.stringify(docentes));
-        window.location.href = "/gestiones_administrador/gestion_docentes.html";
+        window.location.href = "/gestiones_administrador/gestion_docentes";
     });
 }
 const contenedorTarjetas = document.querySelector(".tarjetas");

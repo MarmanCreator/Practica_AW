@@ -1,0 +1,26 @@
+<%- include('../partials/header', {
+    titulo: "Gestion de matrículas",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_matriculas.js"]
+}) %>
+<%- include('../partials/nav_admin') %>
+<a href="/administracion">>Inicio</a>
+        <a href="/administracion">>Administracion</a>
+        <a href="/gestiones_administrador/gestion_matriculas">>Gestion de matrículas</a>
+        <main>
+            <section class="gestion_matriculas">
+                <h2>Gestion de matrículas</h2>
+                <p>En esta sección puedes gestionar las matrículas de la escuela.</p>
+                <section class="matriculas">
+                    <h3>Opciones de gestión</h3>
+                    <button type="button" onclick="window.location.href = '/crud/anyadir_matricula'">Añadir matrícula</button>
+                    <button type="button" onclick="window.location.href = '/crud/eliminar_matricula'">Eliminar matrícula</button>
+                    <button type="button" onclick="document.querySelector('.tarjetas').scrollIntoView({ behavior: 'smooth' })">Consultar matrículas</button>
+                    <button type="button" onclick="window.location.href = '/crud/modificar_matricula'">Modificar matrícula</button>
+                </section>
+                <section class="tarjetas"></section>
+            </section>
+            
+        </main>
+
+<%- include('../partials/footer') %>

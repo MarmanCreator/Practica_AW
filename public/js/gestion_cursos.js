@@ -107,7 +107,7 @@ if (formulario_anyadir_curso) {
             }
 
             alert("Curso añadido correctamente.");
-            window.location.href = "/gestiones_administrador/gestion_cursos.html";
+            window.location.href = "/gestiones_administrador/gestion_cursos";
         } catch (error) {
             console.error("Error al añadir el curso:", error);
             alert(error.message || "No se pudo conectar con el servidor.");
@@ -183,7 +183,7 @@ if (formulario_eliminar_curso) {
             }
 
             alert("Curso eliminado correctamente.");
-            window.location.href = "/gestiones_administrador/gestion_cursos.html";
+            window.location.href = "/gestiones_administrador/gestion_cursos";
         } catch (error) {
             console.error("Error al eliminar el curso:", error);
             alert(error.message || "No se pudo conectar con el servidor.");
@@ -374,7 +374,7 @@ if (formulario_modificar_curso) {
             }
 
             alert("Curso modificado correctamente.");
-            window.location.href = "/gestiones_administrador/gestion_cursos.html";
+            window.location.href = "/gestiones_administrador/gestion_cursos";
         } catch (error) {
             console.error("Error al modificar el curso:", error);
             alert(error.message || "No se pudo conectar con el servidor.");
@@ -562,7 +562,7 @@ function mostrarCursos(listaCursos) {
         botonDetalle.type = "button";
         botonDetalle.textContent = "Ver en detalle";
         botonDetalle.addEventListener("click", () => {
-            window.location.href = `/detalle_curso.html?id=${encodeURIComponent(cursoActual.id_curso)}`;
+            window.location.href = `/detalle_curso?id=${encodeURIComponent(cursoActual.id_curso)}`;
         });
         card.appendChild(botonDetalle);
 

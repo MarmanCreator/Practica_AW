@@ -1,0 +1,40 @@
+<%- include('../partials/header', {
+    titulo: "Modificar aula",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_aulas.js"]
+}) %>
+
+<a href="/administracion">>Inicio</a>
+        <a href="/administracion">>Administracion</a>
+        <a href="/gestiones_administrador/gestion_aulas">>Gestion_aulas</a>
+        <a href="/crud/modificar_aula">>Modificar aula</a>
+
+
+
+        <form class="formulario_base" id="modificar_aula" action="#" method="post">
+            <label for="id_aula">Aula que se quiere modificar:*</label>
+            <select id="id_aula" name="id_aula" required>
+                <option value="" selected>Selecciona un aula</option>
+            </select>
+
+            <label for="nombre">Nombre del aula:</label>
+            <input type="text" id="nombre" name="nombre">
+
+            <label for="edificio">Edificio:</label>
+            <input type="text" id="edificio" name="edificio">
+
+            <label for="planta">Planta:</label>
+            <input type="text" id="planta" name="planta">
+
+            <label for="capacidad">Capacidad:</label>
+            <input type="number" id="capacidad" name="capacidad">
+
+            <label for="equipamiento">Equipamiento:</label>
+            <textarea id="equipamiento" name="equipamiento"></textarea>
+            <label><input type="checkbox" id="limpiar_equipamiento" name="limpiar_equipamiento"> Dejar el equipamiento vacío</label>
+            
+            <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_aulas'">Cancelar</button>
+            <button type="submit">Modificar aula</button>
+        </form>
+
+<%- include('../partials/footer') %>

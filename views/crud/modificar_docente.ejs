@@ -1,0 +1,42 @@
+<%- include('../partials/header', {
+    titulo: "Modificar docente",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_docentes.js"]
+}) %>
+
+<a href="/administracion">>Inicio</a>
+        <a href="/administracion">>Administracion</a>
+        <a href="/gestiones_administrador/gestion_docentes">>Gestion_docentes</a>
+        <a href="/crud/modificar_docente">>Modificar docente</a>
+
+
+
+
+        <form class="formulario_base" id="modificar_docente" action="#" method="post">
+        <!-- Aqui importante modificar el atributo id ="nombre" para que el input pille la etiqueta. -->
+        <label for="id_docente">Id del docente que se quiere modificar:*</label>
+        <select id="id_docente" name="id_docente" required>
+            <option value="" selected>Selecciona un docente</option>
+        </select>
+        
+        <label for="nombre">Nombre del docente:</label>
+        <input type="text" id="nombre" name="nombre" placeholder="Nombre del docente">
+
+        <label for="especialidad">Especialidad:</label>
+        <input type="text" id="especialidad" name="especialidad" placeholder="Especialidad del docente">
+
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" placeholder="Email del docente">
+
+        <label for="telefono">Teléfono:</label>
+        <input type="tel" id="telefono" name="telefono" placeholder="Teléfono del docente">
+
+        <label for="foto">Foto (ruta o URL):</label>
+        <input type="text" id="foto" name="foto" placeholder="images/docentes/docente01.png">
+        <label><input type="checkbox" id="limpiar_foto" name="limpiar_foto"> Dejar la foto vacía</label>
+
+        <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_docentes'">Cancelar</button>
+        <button type="submit">Modificar docente</button> 
+    </form>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,30 @@
+<%- include('../partials/header', {
+    titulo: "Añadir matricula",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_matriculas.js"]
+}) %>
+
+<a href="/administracion">>Inicio</a>
+        <a href="/administracion">>Administracion</a>
+        <a href="/gestiones_administrador/gestion_matriculas">>Gestion_matriculas</a>
+        <a href="/crud/anyadir_matricula">>Añadir matricula</a>
+
+
+        <form class="formulario_base" id="anyadir_matricula" action="#" method="post">
+        <!-- Aqui importante añadir el atributo id ="nombre" para que el input pille la etiqueta. -->
+
+        <label for="id_usuario">Usuario:*</label>
+        <select id="id_usuario" name="id_usuario" required>
+            <option value="" disabled selected>Selecciona un usuario.</option>
+        </select>
+
+        <label for="id_curso">Curso:*</label>    
+        <select id="id_curso" name="id_curso" required>
+            <option value="" disabled selected>Selecciona un curso.</option>
+        </select>
+
+        <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_matriculas'">Cancelar</button>
+        <button type="submit">Añadir matricula</button> 
+    </form>
+
+<%- include('../partials/footer') %>

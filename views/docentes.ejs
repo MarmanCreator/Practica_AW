@@ -1,0 +1,17 @@
+<%- include('partials/header', {
+    titulo: "Menu de acceso a docentes",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_docentes.js"]
+}) %>
+
+<a href="/menu_inicio">>Inicio</a>
+        <a href="/docentes">>Docentes</a>
+        <main>
+            <section class="docentes">
+                <h2>Docentes</h2>
+                <p>En esta sección puedes consultar los docentes.</p>
+                <section class="tarjetas"></section>
+            </section>
+        </main>
+
+<%- include('partials/footer') %>

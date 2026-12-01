@@ -4,7 +4,7 @@ const botonVolverCatalogo = document.getElementById("volver-catalogo");
 
 if (botonVolverCatalogo) {
     botonVolverCatalogo.addEventListener("click", () => {
-        window.location.href = "/catalogo_cursos.html";
+        window.location.href = "/catalogo_cursos";
     });
 }
 

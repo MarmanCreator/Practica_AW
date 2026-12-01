@@ -1,0 +1,25 @@
+<%- include('../partials/header', {
+    titulo: "Activar usuario",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_usuarios.js"]
+}) %>
+
+<a href="/administracion">>Inicio</a>
+        <a href="/administracion">>Administracion</a>
+        <a href="/gestiones_administrador/gestion_usuarios">>Gestion_usuarios</a>
+        <a href="/crud/activar_usuario">>Activar usuario</a>
+
+
+
+        <form class="formulario_base" id="activar_usuario" action="#" method="post">
+            
+        <label for="id_usuario_eliminado">Id del usuario:*</label>
+        <select id="id_usuario_eliminado" name="id_usuario_eliminado" required>
+            <option value="" selected>Selecciona un usuario</option>
+        </select>
+
+            <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_usuarios'">Cancelar</button>
+            <button type="submit">Activar usuario</button>
+        </form>
+
+<%- include('../partials/footer') %>

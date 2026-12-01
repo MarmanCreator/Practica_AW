@@ -1,0 +1,24 @@
+<%- include('../partials/header', {
+    titulo: "Estadisticas",
+    claseBody: "",
+    scriptExtra: []
+}) %>
+<%- include('../partials/nav_admin') %>
+<a href="/administracion">>Inicio</a>
+        <a href="/administracion">>Administracion</a>
+        <a href="/gestiones_administrador/estadisticas">>Estadisticas</a>
+        <main>
+            <section class="estadisticas">
+                <h2>Estadisticas</h2>
+                <p>En esta sección puedes ver las estadísticas de la escuela.</p>
+                <section class="tarjetas-estadisticas-alumnos"></section>
+                <section class="tarjetas-estadisticas-docentes"></section>
+                <section class="tarjetas-estadisticas-aulas"></section>
+                <section class="tarjetas-estadisticas-cursos"></section>
+                <section class="tarjetas-estadisticas-cursos-mas-populares"></section>
+                <section class="tarjetas-estadisticas-ocupacion-media-aulas"></section>
+            </section>
+            
+        </main>
+
+<%- include('../partials/footer') %>

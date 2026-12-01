@@ -1,0 +1,32 @@
+<%- include('../partials/header', {
+    titulo: "Añadir aula",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_aulas.js"]
+}) %>
+
+<a href="/administracion">>Inicio</a>
+        <a href="/administracion">>Administracion</a>
+        <a href="/gestiones_administrador/gestion_aulas">>Gestion_aulas</a>
+        <a href="/crud/anyadir_aula">>Añadir aula</a>
+
+        <form class="formulario_base" id="anyadir_aula" action="#" method="post">
+            <label for="nombre">Nombre del aula:*</label>
+            <input type="text" id="nombre" name="nombre" required>
+
+            <label for="edificio">Edificio:*</label>
+            <input type="text" id="edificio" name="edificio" required>
+
+            <label for="planta">Planta:*</label>
+            <input type="text" id="planta" name="planta" required>
+
+            <label for="capacidad">Capacidad:*</label>
+            <input type="number" id="capacidad" name="capacidad" required>
+
+            <label for="equipamiento">Equipamiento:</label>
+            <textarea id="equipamiento" name="equipamiento"></textarea>
+
+            <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_aulas'">Cancelar</button>
+            <button type="submit">Añadir aula</button>
+        </form>
+
+<%- include('../partials/footer') %>
