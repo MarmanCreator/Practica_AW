@@ -1,5 +1,11 @@
 import { Router } from 'express';
-import { autenticarUsuario, registrarUsuario } from '../services/auth.service.js';
+import { requireAuth } from './auth.middleware.js';
+import {
+    actualizarPerfilUsuario,
+    autenticarUsuario,
+    obtenerPerfilUsuario,
+    registrarUsuario
+} from '../services/auth.service.js';
 
 const router = Router();
 
@@ -47,6 +53,53 @@ router.post('/login', async (req, res) => {
     } catch (error) {
         console.error('Error al iniciar sesión:', error);
         return res.status(500).json({ error: 'Error interno al iniciar sesión.' });
+    }
+});
+
+router.get('/profile', requireAuth, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        const usuario = await obtenerPerfilUsuario(req.session.usuario.id_usuario);
+        req.session.usuario = usuario;
+        await new Promise((resolve, reject) => {
+            req.session.save(error => error ? reject(error) : resolve());
+        });
+        return res.status(200).json({ usuario });
+    } catch (error) {
+        const statusCode = error.statusCode || 500;
+        if (statusCode >= 500) {
+            console.error('Error al consultar el perfil:', error);
+        }
+        return res.status(statusCode).json({
+            error: statusCode >= 500
+                ? 'Error interno al consultar el perfil.'
+                : error.message
+        });
+    }
+});
+
+router.put('/profile', requireAuth, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        const usuario = await actualizarPerfilUsuario(
+            req.session.usuario.id_usuario,
+            req.body
+        );
+        req.session.usuario = usuario;
+        await new Promise((resolve, reject) => {
+            req.session.save(error => error ? reject(error) : resolve());
+        });
+        return res.status(200).json({ usuario });
+    } catch (error) {
+        const statusCode = error.statusCode || 500;
+        if (statusCode >= 500) {
+            console.error('Error al actualizar el perfil:', error);
+        }
+        return res.status(statusCode).json({
+            error: statusCode >= 500
+                ? 'Error interno al actualizar el perfil.'
+                : error.message
+        });
     }
 });
 
