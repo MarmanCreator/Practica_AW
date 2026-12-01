@@ -23,24 +23,24 @@
         <% } %>
         <ul>
             <% if (!usuario) { %>
-                <li><a href="/registro">Registro</a></li>
-                <li><a href="/inicio_sesion">Iniciar sesión</a></li>
+                <li><a class="header-action" href="/registro"><span>Registro</span><img src="/img/iconos/icono_registro.png" alt="" aria-hidden="true"></a></li>
+                <li><a class="header-action" href="/inicio_sesion"><span>Iniciar sesión</span><img src="/img/iconos/icono_login.png" alt="" aria-hidden="true"></a></li>
             <% } else { %>
-                <li><button type="button" onclick="cerrarSesion()">Cerrar sesión</button></li>
+                <li><button class="header-action" type="button" onclick="cerrarSesion()"><span>Cerrar sesión</span><img src="/img/iconos/icono_logout.png" alt="" aria-hidden="true"></button></li>
             <% } %>
         </ul>
     </header>
 
-    <nav class="web">
+    <nav class="web nav-header">
         <ul>
-            <li><a href="/">Inicio</a></li>
-            <li><a href="/cursos">Cursos</a></li>
-            <li><a href="/docentes">Docentes</a></li>
-            <li><a href="/aulas">Aulas</a></li>
-            <li><a href="/accesibilidad">Accesibilidad</a></li>
+            <li><a href="/"><span>Inicio</span><img class="icono-inicio" src="/img/logos/favicon.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/cursos"><span>Cursos</span><img src="/img/iconos/icono_cursos.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/docentes"><span>Docentes</span><img src="/img/iconos/icono_docentes.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/aulas"><span>Aulas</span><img src="/img/iconos/icono_aulas.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/accesibilidad"><span>Accesibilidad</span><img src="/img/iconos/icono_configuracion.png" alt="" aria-hidden="true"></a></li>
             <% if (usuario) { %>
-                <li><a href="/mis_matriculas">Mis matrículas</a></li>
-                <li><a href="/perfil">Perfil</a></li>
+                <li><a href="/mis_matriculas"><span>Mis matrículas</span><img src="/img/iconos/icono_matriculas.png" alt="" aria-hidden="true"></a></li>
+                <li><a href="/perfil"><span>Perfil</span><img src="/img/iconos/icono_usuario.png" alt="" aria-hidden="true"></a></li>
                 <% if (usuario.rol === 'admin') { %>
                     <li><a href="/administracion">Administración</a></li>
                 <% } %>
@@ -48,11 +48,11 @@
         </ul>
     </nav>
 
-    <nav class="movil">
+    <nav class="movil nav-header">
         <ul>
-            <li><a href="/">Inicio</a></li>
-            <li><a href="/cursos">Cursos</a></li>
-            <li><a href="/docentes">Docentes</a></li>
+            <li><a href="/"><span>Inicio</span><img class="icono-inicio" src="/img/logos/logo.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/cursos"><span>Cursos</span><img src="/img/iconos/icono_cursos.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/docentes"><span>Docentes</span><img src="/img/iconos/icono_docentes.png" alt="" aria-hidden="true"></a></li>
         </ul>
 
         <input type="checkbox" id="boton_menu" class="boton_menu">
@@ -61,11 +61,11 @@
         <aside class="menu_lateral">
             <label for="boton_menu" class="cerrar_menu" aria-label="Cerrar menu">&times;</label>
             <ul>
-                <li><a href="/aulas">Aulas</a></li>
-                <li><a href="/accesibilidad">Accesibilidad</a></li>
+                <li><a href="/aulas"><span>Aulas</span><img src="/img/iconos/icono_aulas.png" alt="" aria-hidden="true"></a></li>
+                <li><a href="/accesibilidad"><span>Accesibilidad</span><img src="/img/iconos/icono_configuracion.png" alt="" aria-hidden="true"></a></li>
                 <% if (usuario) { %>
-                    <li><a href="/mis_matriculas">Mis matrículas</a></li>
-                    <li><a href="/perfil">Perfil</a></li>
+                    <li><a href="/mis_matriculas"><span>Mis matrículas</span><img src="/img/iconos/icono_matriculas.png" alt="" aria-hidden="true"></a></li>
+                    <li><a href="/perfil"><span>Perfil</span><img src="/img/iconos/icono_usuario.png" alt="" aria-hidden="true"></a></li>
                     <% if (usuario.rol === 'admin') { %>
                         <li><a href="/administracion">Administración</a></li>
                     <% } %>

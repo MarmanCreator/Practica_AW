@@ -95,6 +95,21 @@ header button:hover{
     background:var(--color-acento-hover);
 }
 
+.header-action{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+}
+
+.header-action img{
+    width:20px;
+    height:20px;
+    flex:0 0 auto;
+    object-fit:contain;
+    border-radius:8px;
+}
+
 .movil{
     display:none;
 }
@@ -171,6 +186,30 @@ nav a{
 nav a:hover{
     background:var(--color-principal);
     transform:translateY(-1px);
+}
+
+.nav-header a{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+}
+
+.nav-header a img{
+    width:20px;
+    height:20px;
+    flex:0 0 auto;
+    object-fit:contain;
+    border-radius:8px;
+}
+
+.movil.nav-header a img.icono-inicio{
+    width:48px;
+}
+
+.nav-header .menu_lateral a{
+    justify-content:space-between;
+    text-align:left;
 }
 
 .nav-admin a,
