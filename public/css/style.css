@@ -10,6 +10,12 @@
     --color-texto:#000000; /* Color del texto principal */
     --color-texto-inverso:#ffffff; /* Texto sobre fondos oscuros */
     --color-borde:#D8BFA3; /* Color de bordes */
+    --color-enlace:var(--color-principal);
+    --color-texto-navegacion:var(--color-texto-inverso);
+    --color-fondo-control:var(--color-tarjeta);
+    --color-texto-control:var(--color-texto);
+    --color-placeholder:#62564b;
+    --color-foco:#1d4ed8;
 }
 
 *{
@@ -22,6 +28,7 @@ body {
     font-family: Arial, sans-serif;
     background-color: var(--color-fondo);
     color:var(--color-texto);
+    color-scheme:light;
     padding: 0px;  
 }
 
@@ -29,9 +36,32 @@ h1 {
     color:var(--color-texto);
 }
 
+input,
+select,
+textarea{
+    color:var(--color-texto-control);
+    background-color:var(--color-fondo-control);
+}
+
+input::placeholder,
+textarea::placeholder{
+    color:var(--color-placeholder);
+    opacity:1;
+}
+
+input[type="checkbox"],
+input[type="radio"]{
+    accent-color:var(--color-principal);
+}
+
+option{
+    color:var(--color-texto-control);
+    background-color:var(--color-fondo-control);
+}
+
 a {
     text-decoration: none;
-    color:var(--color-principal);
+    color:var(--color-enlace);
 }
 
 button{
@@ -46,6 +76,11 @@ button{
 button:hover{
     background:var(--color-principal-hover);
     border-color:var(--color-principal-hover);
+}
+
+:focus-visible{
+    outline:3px solid var(--color-foco);
+    outline-offset:2px;
 }
 
 header{
@@ -76,6 +111,7 @@ header a{
 
 header a:hover{
     background:var(--color-secundario);
+    color:var(--color-texto-navegacion);
 }
 
 header form{
@@ -118,6 +154,7 @@ header button.header-action{
 
 header button.header-action:hover{
     background:var(--color-secundario);
+    color:var(--color-texto-navegacion);
 }
 
 .header-action img{
@@ -169,8 +206,6 @@ header button.header-action:hover{
 nav{
     position:relative;
     background:var(--color-secundario);
-    border-bottom-left-radius:10px;
-    border-bottom-right-radius:10px;
     box-shadow:0 8px 20px rgba(69, 10, 10, .16); /* Sombra suave del menu */
 }
 
@@ -193,7 +228,7 @@ nav > ul > li{
 
 nav a{
     display:block;
-    color:var(--color-texto-inverso);
+    color:var(--color-texto-navegacion);
     border-radius:7px;
     padding:12px 16px;
     text-align:center;
@@ -203,6 +238,7 @@ nav a{
 
 nav a:hover{
     background:var(--color-principal);
+    color:var(--color-texto-inverso);
     transform:translateY(-1px);
 }
 
@@ -234,7 +270,7 @@ nav a:hover{
 .nav-admin button{
     display:block;
     padding:12px 16px;
-    color:var(--color-texto-inverso);
+    color:var(--color-texto-navegacion);
     background:transparent;
     border:0;
     border-radius:7px;
@@ -247,11 +283,12 @@ nav a:hover{
 .nav-admin a:hover,
 .nav-admin button:not(:disabled):hover{
     background:var(--color-principal);
+    color:var(--color-texto-inverso);
     transform:translateY(-1px);
 }
 
 .nav-admin button:disabled{
-    color:var(--color-texto-inverso);
+    color:var(--color-texto-navegacion);
     background:transparent;
     cursor:default;
     opacity:1;
@@ -315,7 +352,7 @@ nav a:hover{
     width:max-content;
     margin-left:auto;
     margin-bottom:20px;
-    color:var(--color-texto-inverso);
+    color:var(--color-texto-navegacion);
     cursor:pointer;
     font-size:28px;
 }
@@ -346,7 +383,7 @@ body > main{
 }
 
 .tarjetas > h3{
-    color:var(--color-principal);
+    color:var(--color-enlace);
     font-size:24px;
 }
 
@@ -380,7 +417,7 @@ body > main{
 }
 
 .tarjeta h4{
-    color:var(--color-principal);
+    color:var(--color-enlace);
     font-size:20px;
 }
 
@@ -442,7 +479,7 @@ body > main{
 
 .bienvenida-etiqueta{
     margin-bottom:8px;
-    color:var(--color-principal);
+    color:var(--color-enlace);
     font-size:.82rem;
     font-weight:700;
     letter-spacing:.08em;
@@ -450,7 +487,7 @@ body > main{
 
 .bienvenida-inicio h2{
     margin-bottom:12px;
-    color:var(--color-principal);
+    color:var(--color-enlace);
     font-size:clamp(1.7rem, 3vw, 2.4rem);
 }
 
@@ -487,7 +524,7 @@ body > main{
 }
 
 .tarjeta-inicio h3{
-    color:var(--color-principal);
+    color:var(--color-enlace);
 }
 
 .tarjeta-inicio p{
@@ -497,7 +534,7 @@ body > main{
 
 .tarjeta-inicio a,
 .pagina-inicio #informacion-inicio > a:not(.boton-enlace-inicio){
-    color:var(--color-principal);
+    color:var(--color-enlace);
     font-weight:700;
     text-decoration:underline;
     text-underline-offset:3px;
@@ -509,7 +546,7 @@ body > main{
 
 .pagina-inicio #informacion-inicio h2{
     margin-bottom:12px;
-    color:var(--color-principal);
+    color:var(--color-enlace);
 }
 
 .pagina-inicio #informacion-inicio p{
@@ -539,7 +576,7 @@ body > main{
 
 .ver-detalle > h2{
     margin-bottom:20px;
-    color:var(--color-principal);
+    color:var(--color-enlace);
 }
 
 .ver-detalle-contenido{
@@ -597,7 +634,7 @@ footer{
     margin-top:40px;
     padding:20px;
     background:var(--color-principal);
-    color:white; /* Texto del pie de pagina */
+    color:var(--color-texto-inverso);
     text-align:center;
 }
 
@@ -650,7 +687,7 @@ footer{
 .footer-inicio-copyright{
     margin-top:28px;
     padding-top:14px;
-    border-top:1px solid rgba(255,255,255,.35);
+    border-top:1px solid var(--color-borde);
     text-align:center;
     font-size:.9rem;
 }
@@ -774,57 +811,69 @@ footer{
 }
 
 
-/* =========================================================
-   MÓDULO DE ACCESIBILIDAD - CONTROLADO POR JAVASCRIPT
-   ========================================================= */
-/*Nosotros no estamos reemplazando una clase vieja, sino pegando una etiqueta nueva encima, como tema_oscuro, cuyas
-/*reglas tienen prioridad y sobrescriben temporalmente a las genéricas.
+/* Accesibilidad */
+body.tema_oscuro{
+    --color-principal:#71482c;
+    --color-principal-hover:#8c5c37;
+    --color-secundario:#28201b;
+    --color-acento:#704a2c;
+    --color-acento-hover:#8a613c;
+    --color-fondo:#121212;
+    --color-tarjeta:#1e1e1e;
+    --color-texto:#f5f1ed;
+    --color-texto-inverso:#ffffff;
+    --color-borde:#594738;
+    --color-enlace:#f3c28e;
+    --color-texto-navegacion:#ffffff;
+    --color-fondo-control:#242424;
+    --color-texto-control:#f5f1ed;
+    --color-placeholder:#c6b8aa;
+    --color-foco:#ffd166;
+    color-scheme:dark;
+}
 
-     
+body.alto_contraste{
+    --color-principal:#ffff00;
+    --color-principal-hover:#ffffff;
+    --color-secundario:#000000;
+    --color-acento:#ffff00;
+    --color-acento-hover:#ffffff;
+    --color-fondo:#000000;
+    --color-tarjeta:#000000;
+    --color-texto:#ffffff;
+    --color-texto-inverso:#000000;
+    --color-borde:#ffff00;
+    --color-enlace:#ffff00;
+    --color-texto-navegacion:#ffff00;
+    --color-fondo-control:#000000;
+    --color-texto-control:#ffffff;
+    --color-placeholder:#ffff00;
+    --color-foco:#00ffff;
+    color-scheme:dark;
+}
 
+body.alto_contraste a{
+    text-decoration:underline;
+    text-decoration-thickness:2px;
+    text-underline-offset:2px;
+}
 
+body.alto_contraste .tarjeta,
+body.alto_contraste .formulario_base,
+body.alto_contraste .ver-detalle-contenido{
+    border-width:2px;
+    box-shadow:none;
+}
 
+body.alto_contraste button,
+body.alto_contraste .boton-enlace-inicio{
+    border:2px solid var(--color-borde);
+}
 
-   /*Tema oscuro en la pagina web
-   
-   Si el <body> tiene la clase 'tema-oscuro', cambiamos la paleta de colores. 
-   Fíjate que mantenemos el mismo nombre de las variables originales 
-   para que toda la página cambie de color automáticamente.
-   */
-   body.tema_oscuro{
-    --color-fondo: #171717;     /* Fondo general gris muy oscuro */
-    --color-tarjeta: #1e1e1e;   /* Cajas y formularios ligeramente más claros para destacar */
-    --color-texto: #e0e0e0;     /* Texto gris claro para evitar el contraste excesivo del blanco puro */
-    --color-texto-inverso: #000000;
-    --color-borde: #333333;     /* Bordes apagados */
-   }
+body.fuente_grande{
+    font-size:1.2rem;
+}
 
-   /*Alto constraste
-   Fondo negro absoluto y texto amarillo.
-   */
-
-   body.alto_contraste{
-    --color-fondo: #000000;
-    --color-tarjeta: #ffffff;
-    --color-texto: #000000;     
-    --color-texto-inverso: #000000;
-    --color-principal: #ffff00;
-    --color-secundario: #ffffff;
-    --color-borde: #ffff00;
-   }
-
-   /* Aseguramos que los bordes de inputs y botones también destaquen */
-   body.alto_contraste *{
-    border-color: #ffff00 !important;
-   }
-
-
-   /*Tamaño de la fuente*/
-   body.fuente_grande{
-    font-size: 1.2rem;
-   }
-
-   /*REVISAR SI HACE FALTA*/
-   body.fuente_pequena {
-    font-size: 0.85rem; 
+body.fuente_pequena{
+    font-size:.85rem;
 }
