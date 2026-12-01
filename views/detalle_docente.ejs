@@ -1,0 +1,14 @@
+<%- include('partials/header', {
+    titulo: "Detalle del docente",
+    claseBody: "",
+    scriptExtra: ["/js/detalle_docente.js"]
+}) %>
+
+    <main>
+        <button type="button" id="volver-docentes">Volver a los docentes</button>
+        <section class="ver-detalle" id="detalle-docente" aria-live="polite">
+            <p>Cargando el detalle del docente...</p>
+        </section>
+    </main>
+
+<%- include('partials/footer') %>

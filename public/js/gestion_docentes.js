@@ -222,6 +222,14 @@ function mostrarDocentes(listaDocentes) {
         card.appendChild(crearParrafoDato("Email", docenteActual.email));
         card.appendChild(crearParrafoDato("Teléfono", telefono));
 
+        const botonDetalle = document.createElement("button");
+        botonDetalle.type = "button";
+        botonDetalle.textContent = "Ver en detalle";
+        botonDetalle.addEventListener("click", () => {
+            window.location.href = `/detalle_docente?id=${encodeURIComponent(docenteActual.id_docente)}`;
+        });
+        card.appendChild(botonDetalle);
+
         fragmento.appendChild(card);
     }
 
