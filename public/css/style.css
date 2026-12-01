@@ -57,6 +57,12 @@ header{
     padding:20px 40px;
 }
 
+.cabecera-fija{
+    position:sticky;
+    top:0;
+    z-index:1000;
+}
+
 header ul{
     display:flex;
     list-style:none;
