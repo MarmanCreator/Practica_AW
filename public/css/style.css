@@ -83,7 +83,7 @@ header input{
     border-radius:6px 0 0 6px;
 }
 
-header button{
+header form button{
     padding:10px 15px;
     border:none;
     background:var(--color-acento);
@@ -91,7 +91,7 @@ header button{
     border-radius:0 6px 6px 0;
 }
 
-header button:hover{
+header form button:hover{
     background:var(--color-acento-hover);
 }
 
@@ -100,6 +100,18 @@ header button:hover{
     align-items:center;
     justify-content:center;
     gap:8px;
+    padding:15px 25px;
+}
+
+header button.header-action{
+    border:none;
+    background:var(--color-principal);
+    color:var(--color-texto-inverso);
+    border-radius:0;
+}
+
+header button.header-action:hover{
+    background:var(--color-secundario);
 }
 
 .header-action img{
