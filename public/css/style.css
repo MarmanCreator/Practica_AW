@@ -478,7 +478,7 @@ body > main{
 
 .tarjeta-inicio a,
 .pagina-inicio #informacion-inicio > a:not(.boton-enlace-inicio),
-.migas-admin a{
+.migas a{
     color:var(--color-enlace);
     font-weight:700;
 }
@@ -512,15 +512,28 @@ body > main{
     font-size:.92rem;
 }
 
-.migas-admin{
+.migas{
     display:flex;
     align-items:center;
     gap:8px;
-    margin-bottom:18px;
+    flex-wrap:wrap;
+    max-width:1200px;
+    margin:18px auto;
+    padding:0 20px;
     font-size:.95rem;
 }
 
-.migas-admin span[aria-current="page"]{
+body > main .migas{
+    max-width:none;
+    padding:0;
+}
+
+.migas a{
+    text-decoration:underline;
+    text-underline-offset:3px;
+}
+
+.migas [aria-current="page"]{
     color:var(--color-texto);
 }
 

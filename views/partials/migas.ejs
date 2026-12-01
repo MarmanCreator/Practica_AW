@@ -1,0 +1,14 @@
+<% if (Array.isArray(migas) && migas.length > 0) { %>
+    <div class="migas" role="navigation" aria-label="Ruta de navegación">
+        <% migas.forEach((elemento, indice) => { %>
+            <% if (indice > 0) { %>
+                <span aria-hidden="true">/</span>
+            <% } %>
+            <% if (indice < migas.length - 1 && elemento.href) { %>
+                <a href="<%= elemento.href %>"><%= elemento.texto %></a>
+            <% } else { %>
+                <span aria-current="page"><%= elemento.texto %></span>
+            <% } %>
+        <% }); %>
+    </div>
+<% } %>

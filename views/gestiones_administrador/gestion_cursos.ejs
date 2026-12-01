@@ -1,14 +1,13 @@
 <%- include('../partials/header', {
     titulo: "Gestion de cursos",
     claseBody: "",
-    scriptExtra: ["/js/gestion_cursos.js"]
+    scriptExtra: ["/js/gestion_cursos.js"],
+    saltarMigas: true
 }) %>
 <%- include('../partials/nav_admin') %>
-<a href="/administracion">>Inicio</a>
-        <a href="/administracion">>Administracion</a>
-        <a href="/gestiones_administrador/gestion_cursos">>Gestion de cursos</a>
 
         <main>
+            <%- include('../partials/migas', { migas: typeof migas !== 'undefined' ? migas : [] }) %>
             
             <section class="gestion_cursos">
                 <h2>Gestion de cursos</h2>

@@ -1,13 +1,12 @@
 <%- include('../partials/header', {
     titulo: "Importacion de datos",
     claseBody: "",
-    scriptExtra: []
+    scriptExtra: [],
+    saltarMigas: true
 }) %>
 <%- include('../partials/nav_admin') %>
-<a href="/administracion">>Inicio</a>
-        <a href="/administracion">>Administracion</a>
-        <a href="/gestiones_administrador/importacion_datos">>Importacion de datos</a>
         <main>
+            <%- include('../partials/migas', { migas: typeof migas !== 'undefined' ? migas : [] }) %>
             <section class="importacion_de_datos">
                 <h2>Importacion de datos</h2>
                 <p>En esta sección puedes importar datos a la base de datos de la escuela.</p>

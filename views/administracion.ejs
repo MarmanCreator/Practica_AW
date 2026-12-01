@@ -1,17 +1,14 @@
 <%- include('partials/header', {
     titulo: "Administración",
     claseBody: "",
-    scriptExtra: []
+    scriptExtra: [],
+    saltarMigas: true
 }) %>
 
 <%- include('partials/nav_admin') %>
 
 <main>
-    <div class="migas-admin" aria-label="Ruta de navegación">
-        <a href="/menu_inicio">Inicio</a>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Administración</span>
-    </div>
+    <%- include('partials/migas', { migas: typeof migas !== 'undefined' ? migas : [] }) %>
 
     <section class="admin-bienvenida tarjeta">
         <div>

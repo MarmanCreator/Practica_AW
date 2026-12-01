@@ -1,13 +1,12 @@
 <%- include('../partials/header', {
     titulo: "Gestion de aulas",
     claseBody: "",
-    scriptExtra: ["/js/gestion_aulas.js"]
+    scriptExtra: ["/js/gestion_aulas.js"],
+    saltarMigas: true
 }) %>
 <%- include('../partials/nav_admin') %>
-<a href="/administracion">>Inicio</a>
-        <a href="/administracion">>Administracion</a>
-        <a href="/gestiones_administrador/gestion_aulas">>Gestion de aulas</a>
         <main>
+            <%- include('../partials/migas', { migas: typeof migas !== 'undefined' ? migas : [] }) %>
             <section class="gestion_aulas">
                 <h2>Gestion de aulas</h2>
                 <p>En esta sección puedes gestionar las aulas de la escuela.</p>

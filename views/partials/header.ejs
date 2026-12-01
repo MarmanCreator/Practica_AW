@@ -75,3 +75,6 @@
         </aside>
     </nav>
     </div>
+    <% if (typeof saltarMigas === 'undefined' || !saltarMigas) { %>
+        <%- include('migas', { migas: typeof migas !== 'undefined' ? migas : [] }) %>
+    <% } %>

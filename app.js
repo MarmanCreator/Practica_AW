@@ -11,6 +11,7 @@ import authRouter from './routes/auth.routes.js';
 import { requireAdmin } from './routes/auth.middleware.js';
 import docentesApiRouter from './routes/docentes.routes.js';
 import matriculasApiRouter from './routes/matriculas.routes.js';
+import { crearMigas } from './routes/migas.js';
 
 
 const app = express();
@@ -60,6 +61,11 @@ app.use(session({
 app.use(express.static(PUBLIC));
 // TRANSITORIO: por si algún HTML todavía usa ../public/...
 app.use('/public', express.static(PUBLIC));
+
+app.use((req, res, next) => {
+  res.locals.migas = crearMigas(req.path);
+  next();
+});
 
 // ---------- Routers ----------
 // Estos middlewares protegen en el servidor todas las páginas de administración y CRUD.
