@@ -1,18 +1,13 @@
 /*Comprobar que el usuario existe, está activo y tiene rol 'alumno'.
-
 Bloquear la fila del curso con FOR UPDATE (así ningún otro alumno puede leer ni modificar sus plazas hasta que terminemos) y comprobar que está 'activo'.
-
 Comprobar si ya existe una matrícula para (id_usuario, id_curso):
-
 Si existe y está 'activa' → error 409 (ya matriculado).
-
 Contar cuántas matrículas 'activa' tiene ese curso. Si ocupadas >= plazas → error 409 (sin plazas).
-
 Si existía 'cancelada' → reactivarla con UPDATE actualizando fecha_matricula = CURRENT_TIMESTAMP.
-
 Si no existía → crearla con INSERT.*/
 
-import { getConnection } from '../db/mariadb.js';
+import { getConnection, query } from '../db/mariadb.js'; //Más recomendado para consultas simples query si tenemos que asegurarnos de tener la conexión 
+
 
 // Función auxiliar para lanzar errores con código HTTP (igual que hace auth.routes.js)
 function crearError(statusCode, message) {
@@ -114,3 +109,36 @@ export async function matricularAlumno(idUsuario, idCurso) {
         if (conn) conn.release();
     }
 }
+
+// Consulta todas las matrículas (activas y canceladas) del alumno
+export async function listarMatriculasPorUsuario(idUsuario) {
+
+    const usuarioId = Number(idUsuario);
+    if (!Number.isInteger(usuarioId) || usuarioId <= 0) { //Por si nos da error el usuario
+        throw crearError(400, 'El identificador de usuario no es válido.');
+    }
+
+    //Acuerdate que aqui no filtramos por activa la matricula porque tenemos que poder activar las que estén desactivadas. 
+    const sql = `
+        SELECT
+            m.id_matricula,
+            m.id_usuario,
+            m.id_curso,
+            m.fecha_matricula,
+            m.estado,
+            c.nombre AS curso_nombre,
+            c.descripcion,
+            c.horario,
+            c.fecha_inicio,
+            c.fecha_fin,
+            c.estado AS curso_estado
+        FROM matriculas m
+        INNER JOIN cursos c ON m.id_curso = c.id_curso
+        WHERE m.id_usuario = ?
+        ORDER BY m.fecha_matricula DESC, m.id_matricula DESC
+    `;
+
+    return await query(sql, [usuarioId]);
+}
+
+

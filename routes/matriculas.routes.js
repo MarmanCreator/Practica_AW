@@ -1,9 +1,31 @@
 import { Router } from 'express';
 import { requireRole } from './auth.middleware.js';
-import { matricularAlumno } from '../services/matriculas.service.js';
+import { matricularAlumno, listarMatriculasPorUsuario } from '../services/matriculas.service.js';
 
 const router = Router();
 const requireAlumno = requireRole('alumno');
+
+
+
+// Consulta las matrículas del alumno autenticado
+router.get('/', requireAlumno, async (req, res) => {
+    try {
+        const idUsuario = req.session.usuario.id_usuario;
+        const matriculas = await listarMatriculasPorUsuario(idUsuario);
+        return res.status(200).json(matriculas);
+    } catch (error) {
+        const statusCode = error.statusCode || 500;
+        if (statusCode >= 500) {
+            console.error('Error al consultar matrículas:', error);
+        }
+        return res.status(statusCode).json({
+            error: statusCode >= 500
+                ? 'Error interno al obtener las matrículas.'
+                : error.message
+        });
+    }
+});
+
 
 // Alta de matrícula (o reactivación si el alumno ya la había cancelado)
 router.post('/', requireAlumno, async (req, res) => {

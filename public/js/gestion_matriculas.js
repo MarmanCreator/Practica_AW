@@ -190,20 +190,22 @@ const contenedorTarjetas = document.querySelector(".tarjetas");
 const es_mis_matriculas = document.getElementById("tarjetas-mis-matriculas");
 
 if (es_mis_matriculas) {
-    // En "Mis matrículas" se obtiene el id_usuario de la sesión del servidor
-    // y se muestran únicamente las matrículas de ese usuario.
-    fetch("/api/auth/session", { cache: "no-store" })
-        .then(respuesta => {
-            if (!respuesta.ok) throw new Error(`Error HTTP ${respuesta.status}`);
-            return respuesta.json();
+    // Pedimos directamente las matrículas del alumno autenticado;
+    // el servidor lee el id_usuario de req.session y devuelve 401/403 si no aplica.
+    fetch("/api/matriculas", { cache: "no-store" })
+        .then(async respuesta => {
+            const datos = await respuesta.json().catch(() => ({}));
+            if (!respuesta.ok) {
+                throw new Error(datos.error || `Error HTTP ${respuesta.status}`);
+            }
+            return datos;
         })
-        .then(({ usuario }) => {
-            if (!usuario) throw new Error("No hay una sesión iniciada.");
-            mostrarMisMatriculas(usuario);
+        .then(listaMatriculas => {
+            mostrarMisMatriculas(listaMatriculas);
         })
         .catch(error => {
             console.error("No se pudieron cargar las matrículas del usuario:", error);
-            contenedorTarjetas.textContent = "No se pudieron cargar tus matrículas.";
+            contenedorTarjetas.textContent = error.message || "No se pudieron cargar tus matrículas.";
         });
 } else if (contenedorTarjetas) {
     // Esta rama pinta todas las matrículas activas de la pantalla de gestión;
@@ -256,7 +258,7 @@ if (es_mis_matriculas) {
     contenedorTarjetas.prepend(titulo, total);
 }
 
-function mostrarMisMatriculas(usuarioActual) {
+function mostrarMisMatriculas(listaMatriculas) {
     const fragmento = document.createDocumentFragment();
 
     const titulo = document.createElement("h3");
@@ -265,42 +267,57 @@ function mostrarMisMatriculas(usuarioActual) {
     const total = document.createElement("p");
     total.className = "total-cursos";
     total.id = "total-matriculas";
-    const matriculasMias = matriculas.filter(matricula =>
-        usuarioActual &&
-        matricula.estado === "activa" &&
-        matricula.id_usuario === usuarioActual.id_usuario
-    );
-    total.textContent = "Matrículas disponibles: " + matriculasMias.length;
+    total.textContent = "Matrículas registradas: " + listaMatriculas.length;
 
-    for (let i = 0; i < matriculasMias.length; i++) {
-        const matriculaActual = matriculasMias[i];
-        const usuarioId = matriculaActual.id_usuario;
-        const usuario = usuarios.find(usuarioActual =>
-            usuarioActual.id_usuario === usuarioId
-        );
-        const curso = cursos.find(cursoActual =>
-            cursoActual.id_curso === matriculaActual.id_curso
-        );
-        const nombreUsuario = usuario ? usuario.nombre : "Usuario no encontrado";
-        const nombreCurso = curso ? curso.nombre : "Curso no encontrado";
+    if (listaMatriculas.length === 0) {
+        const vacio = document.createElement("p");
+        vacio.textContent = "Todavía no tienes matrículas registradas.";
+        contenedorTarjetas.replaceChildren(vacio);
+        contenedorTarjetas.prepend(titulo, total);
+        return;
+    }
+
+    for (let i = 0; i < listaMatriculas.length; i++) {
+        const matriculaActual = listaMatriculas[i];
         const card = document.createElement("article");
         card.className = "tarjeta";
 
-        card.innerHTML = `
-            <h4>Matrícula ${matriculaActual.id_matricula}</h4>
-            <p><strong>Usuario:</strong> ${sanitizarEntrada(nombreUsuario)}</p>
-            <p><strong>Id del usuario:</strong> ${usuarioId}</p>
-            <p><strong>Curso:</strong> ${nombreCurso}</p>
-            <p><strong>Id del curso:</strong> ${matriculaActual.id_curso}</p>
-            <p><strong>Fecha de matrícula:</strong> ${matriculaActual.fecha_matricula || "No disponible"}</p>
-        `;
+        const cabecera = document.createElement("h4");
+        cabecera.textContent = `Matrícula #${matriculaActual.id_matricula} - ${matriculaActual.curso_nombre || "Curso"}`;
+        card.appendChild(cabecera);
+
+        const fechasCurso = `${formatearFechaCorta(matriculaActual.fecha_inicio)} - ${formatearFechaCorta(matriculaActual.fecha_fin)}`;
+
+        card.appendChild(crearParrafoMatricula("Estado", matriculaActual.estado));
+        card.appendChild(crearParrafoMatricula("Id del curso", matriculaActual.id_curso));
+        card.appendChild(crearParrafoMatricula("Horario", matriculaActual.horario || "No especificado"));
+        card.appendChild(crearParrafoMatricula("Fechas del curso", fechasCurso));
+        card.appendChild(crearParrafoMatricula("Fecha de matrícula", formatearFechaCorta(matriculaActual.fecha_matricula)));
 
         fragmento.appendChild(card);
     }
-
+   
     contenedorTarjetas.replaceChildren(fragmento);
     contenedorTarjetas.prepend(titulo, total);
 }
+
+function crearParrafoMatricula(etiqueta, valor) {
+    const p = document.createElement("p");
+    const strong = document.createElement("strong");
+    strong.textContent = etiqueta + ": ";
+    p.appendChild(strong);
+    p.appendChild(document.createTextNode(String(valor)));
+    return p;
+}
+
+function formatearFechaCorta(fecha) {
+    if (!fecha) return "No especificada";
+    return String(fecha).slice(0, 10);
+}
+
+
+
+
 
 function fechaHoraActual() {
     const ahora = new Date();
