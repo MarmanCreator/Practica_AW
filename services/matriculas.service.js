@@ -142,3 +142,86 @@ export async function listarMatriculasPorUsuario(idUsuario) {
 }
 
 
+// Cambia el estado de una matrícula del alumno ('cancelada' o 'activa') con control de propiedad y plazas
+export async function cambiarEstadoMatricula(idUsuario, idMatricula, nuevoEstado) {
+    const matriculaId = Number(idMatricula);
+    if (!Number.isInteger(matriculaId) || matriculaId <= 0) {
+        throw crearError(400, 'El identificador de la matrícula no es válido.');
+    }
+
+    if (nuevoEstado !== 'cancelada' && nuevoEstado !== 'activa') {
+        throw crearError(400, 'El estado solicitado no es válido.');
+    }
+
+    let conn;
+    try {
+        conn = await getConnection();
+        await conn.beginTransaction();
+
+        // 1. Localizar la matrícula y bloquear su fila
+        const filas = await conn.query(
+            'SELECT id_matricula, id_usuario, id_curso, estado FROM matriculas WHERE id_matricula = ? FOR UPDATE',
+            [matriculaId]
+        );
+        const matricula = filas[0];
+        if (!matricula) {
+            throw crearError(404, 'La matrícula indicada no existe.');
+        }
+
+        // 2. Verificar que pertenece al alumno autenticado
+        if (Number(matricula.id_usuario) !== Number(idUsuario)) {
+            throw crearError(403, 'No tienes permiso para modificar esta matrícula.');
+        }
+
+        if (matricula.estado === nuevoEstado) {
+            throw crearError(409, `La matrícula ya se encuentra en estado ${nuevoEstado}.`);
+        }
+
+        // 3. Si vamos a reactivar ('activa'), comprobar estado del curso y plazas disponibles
+        if (nuevoEstado === 'activa') {
+            const cursos = await conn.query(
+                'SELECT id_curso, plazas, estado FROM cursos WHERE id_curso = ? FOR UPDATE',
+                [matricula.id_curso]
+            );
+            const curso = cursos[0];
+            if (!curso || curso.estado !== 'activo') {
+                throw crearError(409, 'No es posible reactivar la matrícula en un curso inactivo.');
+            }
+
+            const conteo = await conn.query(
+                "SELECT COUNT(*) AS ocupadas FROM matriculas WHERE id_curso = ? AND estado = 'activa'",
+                [matricula.id_curso]
+            );
+            const plazasOcupadas = Number(conteo[0].ocupadas);
+
+            if (plazasOcupadas >= Number(curso.plazas)) {
+                throw crearError(409, 'No quedan plazas disponibles para reactivar esta matrícula.');
+            }
+
+            await conn.query(
+                "UPDATE matriculas SET estado = 'activa', fecha_matricula = CURRENT_TIMESTAMP WHERE id_matricula = ?",
+                [matriculaId]
+            );
+        } else {
+            // Cancelar matrícula: pasa a 'cancelada' y libera plaza automáticamente
+            await conn.query(
+                "UPDATE matriculas SET estado = 'cancelada' WHERE id_matricula = ?",
+                [matriculaId]
+            );
+        }
+
+        await conn.commit();
+
+        return {
+            id_matricula: matriculaId,
+            estado: nuevoEstado
+        };
+    } catch (error) {
+        if (conn) await conn.rollback();
+        throw error;
+    } finally {
+        if (conn) conn.release();
+    }
+}
+
+

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { requireRole } from './auth.middleware.js';
-import { matricularAlumno, listarMatriculasPorUsuario } from '../services/matriculas.service.js';
+import { matricularAlumno, listarMatriculasPorUsuario, cambiarEstadoMatricula} from '../services/matriculas.service.js';
 
 const router = Router();
 const requireAlumno = requireRole('alumno');
@@ -21,6 +21,28 @@ router.get('/', requireAlumno, async (req, res) => {
         return res.status(statusCode).json({
             error: statusCode >= 500
                 ? 'Error interno al obtener las matrículas.'
+                : error.message
+        });
+    }
+});
+
+// Cancela o reactiva una matrícula perteneciente al alumno autenticado
+router.patch('/:id/estado', requireAlumno, async (req, res) => {
+    try {
+        const idUsuario = req.session.usuario.id_usuario;
+        const { id } = req.params;
+        const { estado } = req.body || {};
+
+        const resultado = await cambiarEstadoMatricula(idUsuario, id, estado);
+        return res.status(200).json(resultado);
+    } catch (error) {
+        const statusCode = error.statusCode || 500;
+        if (statusCode >= 500) {
+            console.error('Error al actualizar estado de matrícula:', error);
+        }
+        return res.status(statusCode).json({
+            error: statusCode >= 500
+                ? 'Error interno al actualizar el estado de la matrícula.'
                 : error.message
         });
     }
@@ -51,5 +73,6 @@ router.post('/', requireAlumno, async (req, res) => {
         });
     }
 });
+
 
 export default router;

@@ -279,11 +279,14 @@ function mostrarMisMatriculas(listaMatriculas) {
 
     for (let i = 0; i < listaMatriculas.length; i++) {
         const matriculaActual = listaMatriculas[i];
-        const card = document.createElement("article");
-        card.className = "tarjeta";
+        const esCancelada = matriculaActual.estado === "cancelada";
 
+        const card = document.createElement("article");
+        card.className = `tarjeta ${esCancelada ? "tarjeta-cancelada" : "tarjeta-activa"}`;
+
+        // 1º Título: Matrícula "Nombre del curso"
         const cabecera = document.createElement("h4");
-        cabecera.textContent = `Matrícula #${matriculaActual.id_matricula} - ${matriculaActual.curso_nombre || "Curso"}`;
+        cabecera.textContent = `Matrícula ${matriculaActual.curso_nombre || "Curso"}`;
         card.appendChild(cabecera);
 
         const fechasCurso = `${formatearFechaCorta(matriculaActual.fecha_inicio)} - ${formatearFechaCorta(matriculaActual.fecha_fin)}`;
@@ -294,12 +297,31 @@ function mostrarMisMatriculas(listaMatriculas) {
         card.appendChild(crearParrafoMatricula("Fechas del curso", fechasCurso));
         card.appendChild(crearParrafoMatricula("Fecha de matrícula", formatearFechaCorta(matriculaActual.fecha_matricula)));
 
+        // 3º Botón de cancelar/reactivar debajo de todos los datos
+        const botonEstado = document.createElement("button");
+        botonEstado.type = "button";
+        botonEstado.className = "boton-estado-matricula";
+
+        if (matriculaActual.estado === "activa") {
+            botonEstado.textContent = "Cancelar matrícula";
+            botonEstado.addEventListener("click", () =>
+                actualizarEstadoMatricula(matriculaActual.id_matricula, "cancelada", botonEstado)
+            );
+        } else {
+            botonEstado.textContent = "Reactivar matrícula";
+            botonEstado.addEventListener("click", () =>
+                actualizarEstadoMatricula(matriculaActual.id_matricula, "activa", botonEstado)
+            );
+        }
+
+        card.appendChild(botonEstado);
         fragmento.appendChild(card);
     }
-   
+
     contenedorTarjetas.replaceChildren(fragmento);
     contenedorTarjetas.prepend(titulo, total);
 }
+
 
 function crearParrafoMatricula(etiqueta, valor) {
     const p = document.createElement("p");
@@ -333,4 +355,34 @@ function sanitizarEntrada(texto) {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#039;");
+}
+
+async function actualizarEstadoMatricula(idMatricula, nuevoEstado, boton) {
+    if (boton) boton.disabled = true;
+
+    try {
+        const respuesta = await fetch(`/api/matriculas/${encodeURIComponent(idMatricula)}/estado`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ estado: nuevoEstado })
+        });
+
+        const datos = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok) {
+            alert(datos.error || "No se pudo actualizar el estado de la matrícula.");
+            return;
+        }
+
+        // Recargamos la lista desde la BD para ver el estado y las fechas actualizadas
+        const recarga = await fetch("/api/matriculas", { cache: "no-store" });
+        if (recarga.ok) {
+            const listaActualizada = await recarga.json();
+            mostrarMisMatriculas(listaActualizada);
+        }
+    } catch (error) {
+        console.error("Error al cambiar el estado de la matrícula:", error);
+        alert("Error de conexión al actualizar la matrícula.");
+    } finally {
+        if (boton) boton.disabled = false;
+    }
 }

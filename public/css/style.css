@@ -512,3 +512,54 @@ footer{
    body.fuente_pequena {
     font-size: 0.85rem; 
 }
+
+
+/* Estilos específicos para las tarjetas de "Mis matrículas" */
+.mis_matriculas .tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+.mis_matriculas .tarjeta {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    max-width: none;
+    min-height: 210px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.mis_matriculas .tarjeta p {
+    white-space: nowrap;
+}
+
+.mis_matriculas .tarjeta-activa {
+    opacity: 1;
+}
+
+.mis_matriculas .tarjeta-cancelada {
+    opacity: 0.55;
+    filter: saturate(0.7);
+}
+
+.mis_matriculas .tarjeta-cancelada:hover {
+    opacity: 0.8;
+}
+
+.mis_matriculas .boton-estado-matricula {
+    margin-top: 12px;
+    align-self: flex-start;
+}
+
+@media (max-width: 480px) {
+    .mis_matriculas .tarjetas {
+        grid-template-columns: 1fr;
+    }
+
+    .mis_matriculas .tarjeta p {
+        white-space: normal;
+    }
+}
