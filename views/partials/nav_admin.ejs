@@ -1,0 +1,32 @@
+
+<nav class="web nav-admin" aria-label="Menú de administración">
+    <ul>
+        <li><a href="/gestiones_administrador/gestion_cursos">Gestión de cursos</a></li>
+        <li><a href="/gestiones_administrador/gestion_docentes">Gestión de docentes</a></li>
+        <li><a href="/gestiones_administrador/gestion_aulas">Gestión de aulas</a></li>
+        <li><a href="/gestiones_administrador/gestion_usuarios">Gestión de usuarios</a></li>
+        <li><a href="/gestiones_administrador/gestion_matriculas">Gestión de matrículas</a></li>
+        <li><button type="button" disabled>Importación de datos</button></li>
+        <li><button type="button" disabled>Estadísticas</button></li>
+    </ul>
+</nav>
+<nav class="movil nav-admin" aria-label="Menú móvil de administración">
+    <ul>
+        <li><button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_cursos'">Gestión de cursos</button></li>
+    </ul>
+
+    <input type="checkbox" id="boton_menu_admin" class="boton_menu">
+    <label for="boton_menu_admin" class="boton_menu_label" aria-label="Abrir menú de administración">&#9776;</label>
+
+    <aside class="menu_lateral">
+        <label for="boton_menu_admin" class="cerrar_menu" aria-label="Cerrar menú">&times;</label>
+        <ul>
+            <li><button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_docentes'">Gestión de docentes</button></li>
+            <li><button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_aulas'">Gestión de aulas</button></li>
+            <li><button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_usuarios'">Gestión de usuarios</button></li>
+            <li><button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_matriculas'">Gestión de matrículas</button></li>
+            <li><button type="button" disabled>Importación de datos</button></li>
+            <li><button type="button" disabled>Estadísticas</button></li>
+        </ul>
+    </aside>
+</nav>

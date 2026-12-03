@@ -4,7 +4,7 @@ function responderNoAutorizado(req, res, statusCode, mensaje) {
         return res.status(statusCode).json({ error: mensaje });
     }
 
-    return res.redirect(statusCode === 401 ? '/inicio_sesion.html' : '/menu_inicio.html');
+    return res.redirect(statusCode === 401 ? '/inicio_sesion' : '/');
 }
 
 export function requireAuth(req, res, next) {

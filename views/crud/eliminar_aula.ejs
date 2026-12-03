@@ -1,0 +1,19 @@
+<%- include('../partials/header', {
+    titulo: "Eliminar aula",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_aulas.js"]
+}) %>
+
+
+
+        <form class="formulario_base" id="eliminar_aula" action="#" method="post">
+            <label for="id_aula">Aula que se quiere eliminar:*</label>
+            <select id="id_aula" name="id_aula" required>
+                <option value="" selected>Selecciona un aula</option>
+            </select>
+
+            <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_aulas'">Cancelar</button>
+            <button type="submit">Eliminar aula</button>
+        </form>
+
+<%- include('../partials/footer') %>

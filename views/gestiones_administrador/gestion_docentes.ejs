@@ -1,0 +1,25 @@
+<%- include('../partials/header', {
+    titulo: "Gestion de docentes",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_docentes.js"],
+    saltarMigas: true
+}) %>
+<%- include('../partials/nav_admin') %>
+        <main>
+            <%- include('../partials/migas', { migas: typeof migas !== 'undefined' ? migas : [] }) %>
+            <section class="gestion_docentes">
+                <h2>Gestion de docentes</h2>
+                <p>En esta sección puedes gestionar los docentes de la escuela.</p>
+                <section class="docentes">
+                    <h3>Opciones de gestión</h3>
+                    <button type="button" onclick="window.location.href = '/crud/anyadir_docente'">Añadir docente</button>
+                    <button type="button" onclick="window.location.href = '/crud/eliminar_docente'">Eliminar docente</button>
+                    <button type="button" onclick="window.location.href = '/docentes'">Consultar docentes</button>
+                    <button type="button" onclick="window.location.href = '/crud/modificar_docente'">Modificar docente</button>
+                </section>
+                <section class="tarjetas"></section>
+            </section>
+            
+        </main>
+
+<%- include('../partials/footer') %>

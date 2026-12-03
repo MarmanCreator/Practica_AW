@@ -1,0 +1,27 @@
+<%- include('../partials/header', {
+    titulo: "Gestion de cursos",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_cursos.js"],
+    saltarMigas: true
+}) %>
+<%- include('../partials/nav_admin') %>
+
+        <main>
+            <%- include('../partials/migas', { migas: typeof migas !== 'undefined' ? migas : [] }) %>
+            
+            <section class="gestion_cursos">
+                <h2>Gestion de cursos</h2>
+                <p>En esta sección puedes gestionar los cursos de la escuela.</p>
+                <section class="cursos">
+                    <h3>Opciones de gestión</h3>
+                    <button type="button" onclick="window.location.href = '/crud/anyadir_curso'">Añadir curso</button>
+                    <button type="button" onclick="window.location.href = '/crud/eliminar_curso'">Eliminar curso</button>
+                    <button type="button" onclick="window.location.href = '/catalogo_cursos'">Consultar cursos</button>
+                    <button type="button" onclick="window.location.href = '/crud/modificar_curso'">Modificar curso</button>
+                </section>
+                <!-- <section class="tarjetas"></section> -->
+            </section>
+            
+        </main>
+
+<%- include('../partials/footer') %>

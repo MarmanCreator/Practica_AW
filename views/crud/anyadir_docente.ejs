@@ -1,0 +1,27 @@
+<%- include('../partials/header', {
+    titulo: "Añadir docente",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_docentes.js"]
+}) %>
+
+
+
+        <form class="formulario_base" id="añadir_docente" action="#" method="post">
+        <!-- Aqui importante añadir el atributo id ="nombre" para que el input pille la etiqueta. -->
+        <label for="nombre">Nombre del docente:*</label>
+        <input type="text" id="nombre" name="nombre" placeholder="Ejemplo: Ana García" required>
+
+        <label for="especialidad">Especialidad:*</label>
+        <input type="text" id="especialidad" name="especialidad" placeholder="Ejemplo: Matemáticas" required>
+
+        <label for="email">Email:*</label>
+        <input type="email" id="email" name="email" placeholder="Ejemplo: ana.garcia@correo.com" required>
+
+        <label for="telefono">Teléfono:*</label>
+        <input type="tel" id="telefono" name="telefono" placeholder="Ejemplo: 612345678" required>
+
+        <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_docentes'">Cancelar</button>
+        <button type="submit">Añadir docente</button> 
+    </form>
+
+<%- include('../partials/footer') %>

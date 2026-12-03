@@ -89,7 +89,7 @@ if (formularioAnyadirDocente) {
         });
 
         localStorage.setItem("docentes", JSON.stringify(docentes));
-        window.location.href = "/gestiones_administrador/gestion_docentes.html";
+        window.location.href = "/gestiones_administrador/gestion_docentes";
     });
 }
 
@@ -107,7 +107,7 @@ if (formularioEliminarDocente) {
 
         docente.activo = 0;
         localStorage.setItem("docentes", JSON.stringify(docentes));
-        window.location.href = "/gestiones_administrador/gestion_docentes.html";
+        window.location.href = "/gestiones_administrador/gestion_docentes";
     });
 }
 
@@ -162,7 +162,7 @@ if (formularioModificarDocente) {
         else if (limpiarFoto) docente.foto = "";
 
         localStorage.setItem("docentes", JSON.stringify(docentes));
-        window.location.href = "/gestiones_administrador/gestion_docentes.html";
+        window.location.href = "/gestiones_administrador/gestion_docentes";
     });
 }
 const contenedorTarjetas = document.querySelector(".tarjetas");
@@ -221,6 +221,14 @@ function mostrarDocentes(listaDocentes) {
         card.appendChild(crearParrafoDato("Especialidad", docenteActual.especialidad));
         card.appendChild(crearParrafoDato("Email", docenteActual.email));
         card.appendChild(crearParrafoDato("Teléfono", telefono));
+
+        const botonDetalle = document.createElement("button");
+        botonDetalle.type = "button";
+        botonDetalle.textContent = "Ver en detalle";
+        botonDetalle.addEventListener("click", () => {
+            window.location.href = `/detalle_docente?id=${encodeURIComponent(docenteActual.id_docente)}`;
+        });
+        card.appendChild(botonDetalle);
 
         fragmento.appendChild(card);
     }

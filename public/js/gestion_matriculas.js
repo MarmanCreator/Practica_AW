@@ -107,7 +107,7 @@ if (formularioAnyadirMatricula &&
             estado: "activa"
         });
         localStorage.setItem("matriculas", JSON.stringify(matriculas));
-        window.location.href = "/gestiones_administrador/gestion_matriculas.html";
+        window.location.href = "/gestiones_administrador/gestion_matriculas";
     });
 }
 
@@ -127,7 +127,7 @@ if (formularioEliminarMatricula) {
 
         matricula.estado = "cancelada";
         localStorage.setItem("matriculas", JSON.stringify(matriculas));
-        window.location.href = "/gestiones_administrador/gestion_matriculas.html";
+        window.location.href = "/gestiones_administrador/gestion_matriculas";
     });
 }
 
@@ -182,7 +182,7 @@ if (formularioModificarMatricula) {
         matricula.id_usuario = id_usuario;
         matricula.id_curso = id_curso;
         localStorage.setItem("matriculas", JSON.stringify(matriculas));
-        window.location.href = "/gestiones_administrador/gestion_matriculas.html";
+        window.location.href = "/gestiones_administrador/gestion_matriculas";
     });
 }
 
@@ -247,7 +247,7 @@ if (es_mis_matriculas) {
         const button = document.createElement("button");
         button.textContent = "Editar";
         button.addEventListener("click", () => {
-            window.location.href = `/crud/modificar_matricula.html?id=${matriculaActual.id_matricula}`;
+            window.location.href = `/crud/modificar_matricula?id=${matriculaActual.id_matricula}`;
         });
 
         card.appendChild(button);

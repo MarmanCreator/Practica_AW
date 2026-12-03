@@ -4,7 +4,7 @@ const botonVolverAulas = document.getElementById("volver-aulas");
 
 if (botonVolverAulas) {
     botonVolverAulas.addEventListener("click", () => {
-        window.location.href = "/aulas.html";
+        window.location.href = "/aulas";
     });
 }
 

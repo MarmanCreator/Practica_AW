@@ -1,0 +1,59 @@
+<%- include('partials/header', {
+    titulo: "Administración",
+    claseBody: "",
+    scriptExtra: [],
+    saltarMigas: true
+}) %>
+
+<%- include('partials/nav_admin') %>
+
+<main>
+    <%- include('partials/migas', { migas: typeof migas !== 'undefined' ? migas : [] }) %>
+
+    <section class="admin-bienvenida tarjeta">
+        <div>
+            <p class="admin-etiqueta">CFORMA · PANEL DE ADMINISTRACIÓN</p>
+            <h2>Gestiona el centro desde un solo lugar</h2>
+            <p>Administra la oferta formativa, el equipo docente, las aulas, los usuarios y las matrículas.</p>
+        </div>
+        <a class="boton-enlace-inicio" href="/gestiones_administrador/gestion_cursos">Gestionar cursos</a>
+    </section>
+
+    <section aria-labelledby="admin-areas-titulo">
+        <h2 class="admin-areas-titulo" id="admin-areas-titulo">Áreas de gestión</h2>
+        <div class="tarjetas">
+            <article class="tarjeta tarjeta-inicio">
+                <img src="/img/iconos/icono_cursos.png" alt="" aria-hidden="true">
+                <h3>Gestión de cursos</h3>
+                <p>Crea y actualiza cursos, horarios, plazas y docentes asignados.</p>
+                <a href="/gestiones_administrador/gestion_cursos">Abrir gestión</a>
+            </article>
+            <article class="tarjeta tarjeta-inicio">
+                <img src="/img/iconos/icono_docentes.png" alt="" aria-hidden="true">
+                <h3>Gestión de docentes</h3>
+                <p>Mantén al día la información y especialidad del equipo docente.</p>
+                <a href="/gestiones_administrador/gestion_docentes">Abrir gestión</a>
+            </article>
+            <article class="tarjeta tarjeta-inicio">
+                <img src="/img/iconos/icono_aulas.png" alt="" aria-hidden="true">
+                <h3>Gestión de aulas</h3>
+                <p>Organiza los espacios, su capacidad y el equipamiento disponible.</p>
+                <a href="/gestiones_administrador/gestion_aulas">Abrir gestión</a>
+            </article>
+            <article class="tarjeta tarjeta-inicio">
+                <img src="/img/iconos/icono_usuario.png" alt="" aria-hidden="true">
+                <h3>Gestión de usuarios</h3>
+                <p>Administra las cuentas, roles y estado de acceso de los usuarios.</p>
+                <a href="/gestiones_administrador/gestion_usuarios">Abrir gestión</a>
+            </article>
+            <article class="tarjeta tarjeta-inicio">
+                <img src="/img/iconos/icono_matriculas.png" alt="" aria-hidden="true">
+                <h3>Gestión de matrículas</h3>
+                <p>Consulta y gestiona las matrículas de los alumnos.</p>
+                <a href="/gestiones_administrador/gestion_matriculas">Abrir gestión</a>
+            </article>
+        </div>
+    </section>
+</main>
+
+<%- include('partials/footer') %>

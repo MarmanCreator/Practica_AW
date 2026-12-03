@@ -93,7 +93,7 @@ if (formulario_anyadir_aula) {
         });
 
         localStorage.setItem("aulas", JSON.stringify(aulas));
-        window.location.href = "/gestiones_administrador/gestion_aulas.html";
+        window.location.href = "/gestiones_administrador/gestion_aulas";
     });
 }
 
@@ -111,7 +111,7 @@ if (formulario_eliminar_aula) {
 
         aula.estado = "inactiva";
         localStorage.setItem("aulas", JSON.stringify(aulas));
-        window.location.href = "/gestiones_administrador/gestion_aulas.html";
+        window.location.href = "/gestiones_administrador/gestion_aulas";
     });
 }
 
@@ -161,7 +161,7 @@ if (formulario_modificar_aula) {
         else if (limpiarEquipamiento) aula.equipamiento = "";
 
         localStorage.setItem("aulas", JSON.stringify(aulas));
-        window.location.href = "/gestiones_administrador/gestion_aulas.html";
+        window.location.href = "/gestiones_administrador/gestion_aulas";
     });
 }
 
@@ -226,7 +226,7 @@ function mostrarAulas(listaAulas) {
         botonDetalle.type = 'button';
         botonDetalle.textContent = 'Ver en detalle';
         botonDetalle.addEventListener('click', () => {
-            window.location.href = `/detalle_aula.html?id=${encodeURIComponent(aula.id_aula)}`;
+            window.location.href = `/detalle_aula?id=${encodeURIComponent(aula.id_aula)}`;
         });
         card.appendChild(botonDetalle);
 

@@ -2,15 +2,8 @@
 // clases CSS correctas al <body>.
 
 function aplicarPreferencias(preferencias){
-
-    //Vaciamos las clases del body para que no se acumulen
-    //si el usuario cambia de opinión varias veces. 
-
-    //document.body apunta direcamente al body de nuestro html. HTML que tenga en el head
-    //la referencia a este .js. 
-    //El .className = '' Accede a tdos los nombres de clase que tenga aplicados el 
-    // <body> en ese momento y los borra. Como borrar la pizarra antes de volver a dibujar. 
-    document.body.className = ''; 
+    ['tema_oscuro', 'fuente_grande', 'fuente_pequena', 'alto_contraste']
+        .forEach(clase => document.body.classList.remove(clase));
 
     //Vemos que tema  hay que poner 
     //Comprueba de forma estricta si dentro de tu objeto de preferencias, la clave tema guarda
@@ -60,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
         // 4. Sincronizamos el formulario visualmente.
-        // Si estamos en la página "/accesibilidad.html", queremos que
+        // Si estamos en la página "/accesibilidad", queremos que
         // las opciones seleccionadas coincidan con lo guardado.
         const formAccesibilidad = document.getElementById('form_accesibilidad');
         if (formAccesibilidad) {

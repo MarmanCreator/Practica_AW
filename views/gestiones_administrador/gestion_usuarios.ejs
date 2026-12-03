@@ -1,0 +1,25 @@
+<%- include('../partials/header', {
+    titulo: "Gestion de usuarios",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_usuarios.js"],
+    saltarMigas: true
+}) %>
+<%- include('../partials/nav_admin') %>
+        <main>
+            <%- include('../partials/migas', { migas: typeof migas !== 'undefined' ? migas : [] }) %>
+            <section class="gestion_usuarios">
+                <h2>Gestion de usuarios</h2>
+                <p>En esta sección puedes gestionar los usuarios de la escuela.</p>
+                <section class="usuarios">
+                    <h3>Opciones de gestión</h3>
+                    <button type="button" onclick="window.location.href = '/crud/activar_usuario'">Activar usuario</button>
+                    <button type="button" onclick="window.location.href = '/crud/desactivar_usuario'">Desactivar usuario</button>
+                    <button type="button" onclick="document.querySelector('.tarjetas').scrollIntoView({ behavior: 'smooth' })">Consultar usuarios</button>
+                    <button type="button" onclick="window.location.href = '/crud/modificar_usuario'">Modificar usuario</button>
+                </section>
+                <section class="tarjetas"></section>
+            </section>
+            
+        </main>
+
+<%- include('../partials/footer') %>

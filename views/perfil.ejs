@@ -1,0 +1,50 @@
+<%- include('partials/header', {
+    titulo: "Perfil",
+    claseBody: "",
+    scriptExtra: ["/js/perfil.js"]
+}) %>
+
+    <main>
+        <section class="perfil" aria-labelledby="titulo-perfil">
+            <h2 id="titulo-perfil">Mi perfil</h2>
+            <p>Consulta la información de tu cuenta y actualiza tus datos.</p>
+
+            <section class="tarjeta" aria-labelledby="titulo-datos-cuenta">
+                <h3 id="titulo-datos-cuenta">Información de la cuenta</h3>
+                <p><strong>ID:</strong> <span id="perfil-id">Cargando...</span></p>
+                <p><strong>Nombre:</strong> <span id="perfil-nombre">Cargando...</span></p>
+                <p><strong>Rol:</strong> <span id="perfil-rol">Cargando...</span></p>
+                <p><strong>Fecha de registro:</strong> <span id="perfil-fecha">Cargando...</span></p>
+                <p><strong>Estado:</strong> <span id="perfil-estado">Cargando...</span></p>
+            </section>
+
+            <form class="formulario_base" id="form-perfil" action="#" method="post">
+                <fieldset id="campos-perfil" disabled>
+                    <legend>Editar mis datos</legend>
+
+                    <label for="nombre">Nombre:</label>
+                    <input type="text" id="nombre" name="nombre" autocomplete="name" maxlength="100" required>
+
+                    <label for="email">Correo electrónico:</label>
+                    <input type="email" id="email" name="email" autocomplete="email" maxlength="150" required>
+
+                    <p>Para guardar los cambios, confirma tu contraseña actual. Deja los campos de nueva contraseña vacíos si no quieres cambiarla.</p>
+
+                    <label for="password_actual">Contraseña actual:*</label>
+                    <input type="password" id="password_actual" name="password_actual" autocomplete="current-password" maxlength="128" required>
+
+                    <label for="password_nueva">Nueva contraseña:</label>
+                    <p id="requisitos-password-perfil">Debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial.</p>
+                    <input type="password" id="password_nueva" name="password_nueva" autocomplete="new-password" maxlength="128" aria-describedby="requisitos-password-perfil">
+
+                    <label for="confirmar_password">Confirmar nueva contraseña:</label>
+                    <input type="password" id="confirmar_password" name="confirmar_password" autocomplete="new-password" maxlength="128" aria-describedby="requisitos-password-perfil">
+
+                    <button type="submit">Guardar cambios</button>
+                </fieldset>
+                <p id="mensaje-perfil" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+    </main>
+
+<%- include('partials/footer') %>

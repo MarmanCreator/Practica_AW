@@ -10,6 +10,12 @@
     --color-texto:#000000; /* Color del texto principal */
     --color-texto-inverso:#ffffff; /* Texto sobre fondos oscuros */
     --color-borde:#D8BFA3; /* Color de bordes */
+    --color-enlace:var(--color-principal);
+    --color-texto-navegacion:var(--color-texto-inverso);
+    --color-fondo-control:var(--color-tarjeta);
+    --color-texto-control:var(--color-texto);
+    --color-placeholder:#62564b;
+    --color-foco:#1d4ed8;
 }
 
 *{
@@ -22,6 +28,7 @@ body {
     font-family: Arial, sans-serif;
     background-color: var(--color-fondo);
     color:var(--color-texto);
+    color-scheme:light;
     padding: 0px;  
 }
 
@@ -29,25 +36,65 @@ h1 {
     color:var(--color-texto);
 }
 
+input,
+select,
+textarea,
+option{
+    color:var(--color-texto-control);
+    background-color:var(--color-fondo-control);
+}
+
+header input,
+.formulario_base select,
+.formulario_base input:not([type="checkbox"]),
+.formulario_base textarea{
+    padding:10px;
+}
+
+input::placeholder,
+textarea::placeholder{
+    color:var(--color-placeholder);
+    opacity:1;
+}
+
+input[type="checkbox"],
+input[type="radio"]{
+    accent-color:var(--color-principal);
+}
+
 a {
     text-decoration: none;
-    color:var(--color-principal);
+    color:var(--color-enlace);
+}
+
+button,
+.boton-enlace-inicio{
+    background:var(--color-principal);
+    color:var(--color-texto-inverso);
+    border-radius:6px;
 }
 
 button{
     cursor:pointer;
     border:1px solid var(--color-principal);
-    background:var(--color-principal);
-    color:var(--color-texto-inverso);
-    border-radius:6px;
     padding:10px 15px;
 }
 
-button:hover{
+button:hover,
+.boton-enlace-inicio:hover{
     background:var(--color-principal-hover);
+}
+
+button:hover{
     border-color:var(--color-principal-hover);
 }
 
+:focus-visible{
+    outline:3px solid var(--color-foco);
+    outline-offset:2px;
+}
+
+/* Cabecera y navegación */
 header{
     background:var(--color-principal);
     color:var(--color-texto-inverso);
@@ -55,6 +102,12 @@ header{
     justify-content:space-between;
     align-items:center;
     padding:20px 40px;
+}
+
+.cabecera-fija{
+    position:sticky;
+    top:0;
+    z-index:1000;
 }
 
 header ul{
@@ -68,76 +121,60 @@ header a{
     padding:15px 25px;
 }
 
-header a:hover{
-    background:var(--color-secundario);
-}
-
 header form{
     display:flex;
 }
 
 header input{
     width:220px;
-    padding:10px;
     border:1px solid var(--color-borde);
     border-radius:6px 0 0 6px;
 }
 
-header button{
-    padding:10px 15px;
-    border:none;
+header form button,
+.footer-inicio-contacto button{
     background:var(--color-acento);
-    color:var(--color-texto-inverso);
+}
+
+header form button{
+    border:none;
     border-radius:0 6px 6px 0;
 }
 
-header button:hover{
-    background:var(--color-acento-hover);
+.header-action,
+.nav-header a{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+}
+
+header button.header-action{
+    padding:15px 25px;
+    border:none;
+    border-radius:0;
+}
+
+header a:hover,
+header button.header-action:hover{
+    background:var(--color-secundario);
+    color:var(--color-texto-navegacion);
+}
+
+.header-action img,
+.nav-header a img{
+    width:20px;
+    height:20px;
+    flex:0 0 auto;
 }
 
 .movil{
     display:none;
 }
 
-@media (max-width: 600px) {
-    header {
-        flex-direction: column;
-        padding: 15px;
-        text-align: center;
-    }
-
-    header h1 {
-        font-size: 24px;
-        margin-bottom: 10px;
-    }
-
-    header ul {
-        flex-direction: column;
-        width: 100%;
-    }
-
-    header a {
-        padding: 10px;
-    }
-
-    body {
-        padding: 10px;
-    }
-
-    .web{
-        display:none;
-    }
-
-    .movil{
-        display:block;
-    }
-}
-
 nav{
     position:relative;
     background:var(--color-secundario);
-    border-bottom-left-radius:10px;
-    border-bottom-right-radius:10px;
     box-shadow:0 8px 20px rgba(69, 10, 10, .16); /* Sombra suave del menu */
 }
 
@@ -158,9 +195,10 @@ nav > ul > li{
 }
 
 
-nav a{
+nav a,
+.nav-admin button{
     display:block;
-    color:var(--color-texto-inverso);
+    color:var(--color-texto-navegacion);
     border-radius:7px;
     padding:12px 16px;
     text-align:center;
@@ -168,9 +206,36 @@ nav a{
 }
 
 
-nav a:hover{
+.movil.nav-header a img.icono-inicio{
+    width:48px;
+}
+
+.nav-header .menu_lateral a{
+    justify-content:space-between;
+}
+
+.nav-admin button{
+    background:transparent;
+    border:0;
+    font:inherit;
+}
+
+nav a:hover,
+.nav-admin button:not(:disabled):hover{
     background:var(--color-principal);
+    color:var(--color-texto-inverso);
     transform:translateY(-1px);
+}
+
+.nav-admin button:disabled{
+    background:transparent;
+    cursor:default;
+    opacity:1;
+}
+
+.nav-admin .menu_lateral button{
+    width:100%;
+    text-align:left;
 }
 
 
@@ -225,7 +290,7 @@ nav a:hover{
     width:max-content;
     margin-left:auto;
     margin-bottom:20px;
-    color:var(--color-texto-inverso);
+    color:var(--color-texto-navegacion);
     cursor:pointer;
     font-size:28px;
 }
@@ -235,11 +300,15 @@ nav a:hover{
 }
 
 
-body > main{
-    max-width:1200px;
+/* Contenedores principales y páginas de detalle */
+body > main,
+.ver-detalle{
     margin:30px auto;
     padding:0 20px;
+}
 
+body > main{
+    max-width:1200px;
 }
 
 /* Estilos generales para las tarjetas */
@@ -255,8 +324,13 @@ body > main{
     grid-column:1 / -1;
 }
 
+.tarjetas > h3,
+.admin-areas-titulo,
+.ver-detalle > h2{
+    color:var(--color-enlace);
+}
+
 .tarjetas > h3{
-    color:var(--color-principal);
     font-size:24px;
 }
 
@@ -264,24 +338,30 @@ body > main{
     margin-top:-12px;
 }
 
-.tarjeta{
+.tarjeta,
+.ver-detalle-contenido{
     display:flex;
     flex-direction:column;
+    border:1px solid var(--color-borde);
+    box-shadow:0 6px 16px rgba(69, 10, 10, .12); /* Sombra de las tarjetas */
+}
+
+.tarjeta,
+.ver-detalle-contenido,
+.formulario_base{
+    background-color:var(--color-tarjeta);
+    border-radius:10px;
+}
+
+.tarjeta{
     gap:12px;
     padding:20px;
-    background:var(--color-tarjeta);
-    border:1px solid var(--color-borde);
-    border-radius:10px;
-    box-shadow:0 6px 16px rgba(69, 10, 10, .12); /* Sombra de las tarjetas */
     transition:transform .2s ease, box-shadow .2s ease;
 }
- 
+
 .tarjeta > img{
     width:100%;
     height:120px;
-    object-fit:contain;
-    object-position:center;
-    border-radius:8px;
 } 
 
 .tarjeta:hover{
@@ -289,35 +369,212 @@ body > main{
     box-shadow:0 10px 22px rgba(69, 10, 10, .2); /* Sombra al pasar el raton */
 }
 
+/* Inicio y administración */
+.header-inicio .marca-inicio{
+    display:inline-flex;
+    align-items:center;
+    padding:0;
+}
+
+.marca-inicio img{
+    display:block;
+    width:min(230px, 42vw);
+    height:58px;
+    padding:5px 10px;
+}
+
+.banner-inicio{
+    max-width:760px;
+    margin:20px auto 0;
+    padding:0 20px;
+}
+
+.banner-inicio img{
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:12px;
+    box-shadow:0 8px 22px rgba(69, 10, 10, .18);
+}
+
+.main-inicio{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) 280px;
+    align-items:start;
+    gap:26px;
+}
+
+.pagina-inicio #contenido-inicio,
+.pagina-inicio #informacion-inicio{
+    min-width:0;
+}
+
+.bienvenida-inicio{
+    margin-bottom:24px;
+    padding:28px;
+}
+
+.bienvenida-etiqueta,
+.admin-etiqueta{
+    margin-bottom:8px;
+    color:var(--color-enlace);
+    font-size:.82rem;
+    font-weight:700;
+    letter-spacing:.08em;
+}
+
+.bienvenida-inicio h2,
+.admin-bienvenida h2,
+.pagina-inicio #informacion-inicio h2{
+    margin-bottom:12px;
+    color:var(--color-enlace);
+}
+
+.bienvenida-inicio h2,
+.admin-bienvenida h2{
+    font-size:clamp(1.7rem, 3vw, 2.4rem);
+}
+
+.bienvenida-inicio > p:not(.bienvenida-etiqueta){
+    max-width:680px;
+    line-height:1.65;
+}
+
+.boton-enlace-inicio{
+    display:inline-block;
+    margin-top:18px;
+    padding:11px 16px;
+    font-weight:700;
+}
+
+.tarjeta-inicio{
+    min-height:220px;
+}
+
+.tarjeta-inicio > img{
+    width:52px;
+    height:52px;
+    padding:5px;
+}
+
+.tarjeta h4,
+.tarjeta-inicio h3{
+    color:var(--color-enlace);
+}
+
 .tarjeta h4{
-    color:var(--color-principal);
     font-size:20px;
 }
 
-.tarjeta p{
+.tarjeta-inicio p{
+    flex:1;
+}
+
+.tarjeta p,
+.tarjeta-inicio p,
+.ver-detalle-informacion p{
     line-height:1.5;
+}
+
+.tarjeta-inicio a,
+.pagina-inicio #informacion-inicio > a:not(.boton-enlace-inicio),
+.migas a{
+    color:var(--color-enlace);
+    font-weight:700;
+}
+
+.tarjeta-inicio a,
+.pagina-inicio #informacion-inicio > a:not(.boton-enlace-inicio){
+    text-decoration:underline;
+    text-underline-offset:3px;
+}
+
+.pagina-inicio #informacion-inicio{
+    align-self:start;
+}
+
+.pagina-inicio #informacion-inicio p{
+    margin-bottom:14px;
+    line-height:1.55;
+}
+
+.pagina-inicio #informacion-inicio .boton-enlace-inicio{
+    color:var(--color-texto-inverso);
+    text-decoration:none;
+}
+
+.pagina-inicio #informacion-inicio button{
+    margin-top:8px;
+}
+
+.pagina-inicio #informacion-inicio .nota-inicio{
+    margin-top:18px;
+    font-size:.92rem;
+}
+
+.migas{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    max-width:1200px;
+    margin:18px auto;
+    padding:0 20px;
+    font-size:.95rem;
+}
+
+body > main .migas{
+    max-width:none;
+    padding:0;
+}
+
+.migas a{
+    text-decoration:underline;
+    text-underline-offset:3px;
+}
+
+.migas [aria-current="page"]{
+    color:var(--color-texto);
+}
+
+.admin-bienvenida{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    margin-bottom:30px;
+    padding:32px;
+}
+
+.admin-bienvenida > div > p:last-child{
+    max-width:700px;
+    line-height:1.6;
+}
+
+.admin-bienvenida .boton-enlace-inicio{
+    flex:0 0 auto;
+    margin-top:0;
+}
+
+.admin-areas-titulo{
+    font-size:1.5rem;
+}
+
+.admin-areas-titulo + .tarjetas{
+    margin-top:16px;
 }
 
 .ver-detalle{
     max-width:1100px;
-    margin:30px auto;
-    padding:0 20px;
 }
 
 .ver-detalle > h2{
     margin-bottom:20px;
-    color:var(--color-principal);
 }
 
 .ver-detalle-contenido{
-    display:flex;
-    flex-direction:column;
     gap:28px;
     padding:24px;
-    background:var(--color-tarjeta);
-    border:1px solid var(--color-borde);
-    border-radius:10px;
-    box-shadow:0 6px 16px rgba(69, 10, 10, .12);
 }
 
 .ver-detalle-con-imagen{
@@ -328,21 +585,47 @@ body > main{
 .ver-detalle-imagen{
     width:100%;
     max-height:560px;
-    min-height:300px;
-    object-fit:contain;
-    object-position:center;
-    background:#ffffff;
-    border-radius:8px;
 }
 
 .ver-detalle-sin-imagen{
     display:grid;
-    min-height:300px;
     place-items:center;
     padding:20px;
     background:var(--color-fondo);
-    border-radius:8px;
     text-align:center;
+}
+
+.header-action img,
+.nav-header a img,
+.marca-inicio img,
+.tarjeta > img,
+.tarjeta-inicio > img,
+.ver-detalle-imagen{
+    object-fit:contain;
+    object-position:center;
+}
+
+.header-action img,
+.nav-header a img,
+.header-inicio .marca-inicio,
+.marca-inicio img,
+.tarjeta > img,
+.tarjeta-inicio > img,
+.ver-detalle-imagen,
+.ver-detalle-sin-imagen{
+    border-radius:8px;
+}
+
+.header-inicio .marca-inicio,
+.header-inicio .marca-inicio:hover,
+.tarjeta-inicio > img,
+.ver-detalle-imagen{
+    background:#ffffff;
+}
+
+.ver-detalle-imagen,
+.ver-detalle-sin-imagen{
+    min-height:300px;
 }
 
 .ver-detalle-informacion{
@@ -350,10 +633,6 @@ body > main{
     flex-direction:column;
     align-items:flex-start;
     gap:14px;
-}
-
-.ver-detalle-informacion p{
-    line-height:1.5;
 }
 
 .ver-detalle-informacion button{
@@ -364,34 +643,66 @@ footer{
     margin-top:40px;
     padding:20px;
     background:var(--color-principal);
-    color:white; /* Texto del pie de pagina */
+    color:var(--color-texto-inverso);
     text-align:center;
 }
 
-@media (max-width: 760px) {
-    .ver-detalle-contenido{
-        padding:16px;
-    }
-
-    .ver-detalle-con-imagen{
-        grid-template-columns:1fr;
-    }
-
-    .ver-detalle-imagen{
-        min-height:220px;
-        max-height:380px;
-    }
+.footer-inicio{
+    padding:36px max(20px, calc((100% - 1120px) / 2)) 18px;
 }
 
+.footer-inicio-contenido{
+    max-width:760px;
+    margin:0 auto;
+}
 
-/*PANEL DE ACCESIBILIDAD*/
-/* ESTILOS GENERALES PARA TUS FORMULARIOS (HTML ORIGINAL) */
+.footer-inicio h2{
+    margin-bottom:12px;
+    font-size:1.15rem;
+}
+
+.footer-inicio p{
+    line-height:1.6;
+}
+
+.footer-inicio-datos,
+.footer-inicio-redes{
+    display:grid;
+    gap:8px;
+    margin-top:12px;
+    list-style:none;
+}
+
+.footer-inicio address{
+    margin-top:12px;
+    font-style:normal;
+}
+
+.footer-inicio-redes{
+    margin-top:18px;
+}
+
+.footer-inicio-contacto button{
+    margin-top:14px;
+}
+
+.header form button:hover,
+.footer-inicio-contacto button:hover{
+    background:var(--color-acento-hover);
+}
+
+.footer-inicio-copyright{
+    margin-top:28px;
+    padding-top:14px;
+    border-top:1px solid var(--color-borde);
+    font-size:.9rem;
+}
+
+/* Formularios */
 .formulario_base {
     max-width: 500px;
     margin: 40px auto;
     padding: 30px;
-    background-color: var(--color-tarjeta);
-    border-radius: 10px;
     box-shadow: 0 8px 20px rgba(69, 10, 10, .16); /* Sombra del formulario */
 }
 
@@ -416,7 +727,6 @@ footer{
 .formulario_base select,
 .formulario_base input:not([type="checkbox"]),
 .formulario_base textarea {
-    padding: 10px;
     border: 1px solid var(--color-borde);
     border-radius: 6px;
     font-family: inherit;
@@ -434,9 +744,6 @@ footer{
     margin-top: 25px;
 }
 
-
-/*Problema con la casilla lo solucionamos asi: 
-/*Preguntarle al profe/investigar sobre lo de que las label sean un contenedor que ocupe toda la linea. 
 
 /* Agrupa y alinea horizontalmente el texto y el checkbox */
 .formulario_base .opcion-checkbox {
@@ -458,59 +765,154 @@ footer{
 }
 
 
-/* =========================================================
-   MÓDULO DE ACCESIBILIDAD - CONTROLADO POR JAVASCRIPT
-   ========================================================= */
-/*Nosotros no estamos reemplazando una clase vieja, sino pegando una etiqueta nueva encima, como tema_oscuro, cuyas
-/*reglas tienen prioridad y sobrescriben temporalmente a las genéricas.
+/* Accesibilidad */
+body.tema_oscuro{
+    --color-principal:#71482c;
+    --color-principal-hover:#8c5c37;
+    --color-secundario:#28201b;
+    --color-acento:#704a2c;
+    --color-acento-hover:#8a613c;
+    --color-fondo:#121212;
+    --color-tarjeta:#1e1e1e;
+    --color-texto:#f5f1ed;
+    --color-texto-inverso:#ffffff;
+    --color-borde:#594738;
+    --color-enlace:#f3c28e;
+    --color-texto-navegacion:#ffffff;
+    --color-fondo-control:#242424;
+    --color-texto-control:#f5f1ed;
+    --color-placeholder:#c6b8aa;
+    --color-foco:#ffd166;
+    color-scheme:dark;
+}
 
-     
+body.alto_contraste{
+    --color-principal:#ffff00;
+    --color-principal-hover:#ffffff;
+    --color-secundario:#000000;
+    --color-acento:#ffff00;
+    --color-acento-hover:#ffffff;
+    --color-fondo:#000000;
+    --color-tarjeta:#000000;
+    --color-texto:#ffffff;
+    --color-texto-inverso:#000000;
+    --color-borde:#ffff00;
+    --color-enlace:#ffff00;
+    --color-texto-navegacion:#ffff00;
+    --color-fondo-control:#000000;
+    --color-texto-control:#ffffff;
+    --color-placeholder:#ffff00;
+    --color-foco:#00ffff;
+    color-scheme:dark;
+}
 
+body.alto_contraste a{
+    text-decoration:underline;
+    text-decoration-thickness:2px;
+    text-underline-offset:2px;
+}
 
+body.alto_contraste .tarjeta,
+body.alto_contraste .formulario_base,
+body.alto_contraste .ver-detalle-contenido{
+    border-width:2px;
+    box-shadow:none;
+}
 
+body.alto_contraste button,
+body.alto_contraste .boton-enlace-inicio{
+    border:2px solid var(--color-borde);
+}
 
-   /*Tema oscuro en la pagina web
-   
-   Si el <body> tiene la clase 'tema-oscuro', cambiamos la paleta de colores. 
-   Fíjate que mantenemos el mismo nombre de las variables originales 
-   para que toda la página cambie de color automáticamente.
-   */
-   body.tema_oscuro{
-    --color-fondo: #171717;     /* Fondo general gris muy oscuro */
-    --color-tarjeta: #1e1e1e;   /* Cajas y formularios ligeramente más claros para destacar */
-    --color-texto: #e0e0e0;     /* Texto gris claro para evitar el contraste excesivo del blanco puro */
-    --color-texto-inverso: #000000;
-    --color-borde: #333333;     /* Bordes apagados */
-   }
+body.fuente_grande{
+    font-size:1.2rem;
+}
 
-   /*Alto constraste
-   Fondo negro absoluto y texto amarillo.
-   */
+body.fuente_pequena{
+    font-size:.85rem;
+}
 
-   body.alto_contraste{
-    --color-fondo: #000000;
-    --color-tarjeta: #ffffff;
-    --color-texto: #000000;     
-    --color-texto-inverso: #000000;
-    --color-principal: #ffff00;
-    --color-secundario: #ffffff;
-    --color-borde: #ffff00;
-   }
+/* Diseño responsive */
+@media (max-width: 760px) {
+    .main-inicio{
+        grid-template-columns:1fr;
+    }
 
-   /* Aseguramos que los bordes de inputs y botones también destaquen */
-   body.alto_contraste *{
-    border-color: #ffff00 !important;
-   }
+    .admin-bienvenida{
+        align-items:flex-start;
+        flex-direction:column;
+        padding:24px;
+    }
 
+    .banner-inicio{
+        margin-top:18px;
+        padding:0 16px;
+    }
 
-   /*Tamaño de la fuente*/
-   body.fuente_grande{
-    font-size: 1.2rem;
-   }
+    .ver-detalle-contenido{
+        padding:16px;
+    }
 
-   /*REVISAR SI HACE FALTA*/
-   body.fuente_pequena {
-    font-size: 0.85rem; 
+    .ver-detalle-con-imagen{
+        grid-template-columns:1fr;
+    }
+
+    .ver-detalle-imagen{
+        min-height:220px;
+        max-height:380px;
+    }
+}
+
+@media (max-width: 600px) {
+    header {
+        flex-direction:column;
+        padding:15px;
+        text-align:center;
+    }
+
+    header h1 {
+        font-size:24px;
+        margin-bottom:10px;
+    }
+
+    header ul {
+        flex-direction:column;
+        width:100%;
+    }
+
+    header a {
+        padding:10px;
+    }
+
+    body {
+        padding:10px;
+    }
+
+    .web{
+        display:none;
+    }
+
+    .movil{
+        display:block;
+    }
+
+    .marca-inicio img{
+        width:min(210px, 70vw);
+        height:54px;
+    }
+
+    .banner-inicio{
+        padding:0 10px;
+    }
+
+    .main-inicio{
+        gap:18px;
+        padding:0 10px;
+    }
+
+    .bienvenida-inicio{
+        padding:20px;
+    }
 }
 
 

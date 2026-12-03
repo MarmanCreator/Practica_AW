@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title><%= titulo %> | CFORMA</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="/img/logos/favicon.png" type="image/png">
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/accesibilidad.js" defer></script>
+    <script src="/js/sesion.js" defer></script>
+    <% const scriptsExtra = Array.isArray(scriptExtra) ? scriptExtra : (scriptExtra ? [scriptExtra] : []); %>
+    <% scriptsExtra.forEach(script => { %>
+        <script src="<%= script %>" defer></script>
+    <% }); %>
+</head>
+<body class="<%= typeof claseBody !== 'undefined' ? claseBody : '' %>">
+    <div class="cabecera-fija">
+    <header class="header-inicio">
+        <a class="marca-inicio" href="/" aria-label="CFORMA, inicio">
+            <img src="/img/logos/logo.png" alt="CFORMA Centro de Formación">
+        </a>
+        <% if (usuario) { %>
+            <p>Has iniciado sesión como <%= usuario.rol %> (<%= usuario.nombre %>).</p>
+        <% } %>
+        <ul>
+            <% if (!usuario) { %>
+                <li><a class="header-action" href="/registro"><span>Registro</span><img src="/img/iconos/icono_registro.png" alt="" aria-hidden="true"></a></li>
+                <li><a class="header-action" href="/inicio_sesion"><span>Iniciar sesión</span><img src="/img/iconos/icono_login.png" alt="" aria-hidden="true"></a></li>
+            <% } else { %>
+                <li><button class="header-action" type="button" onclick="cerrarSesion()"><span>Cerrar sesión</span><img src="/img/iconos/icono_logout.png" alt="" aria-hidden="true"></button></li>
+            <% } %>
+        </ul>
+    </header>
+
+    <nav class="web nav-header">
+        <ul>
+            <li><a href="/"><span>Inicio</span><img class="icono-inicio" src="/img/logos/favicon.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/cursos"><span>Cursos</span><img src="/img/iconos/icono_cursos.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/docentes"><span>Docentes</span><img src="/img/iconos/icono_docentes.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/aulas"><span>Aulas</span><img src="/img/iconos/icono_aulas.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/form_accesibilidad"><span>Accesibilidad</span><img src="/img/iconos/icono_configuracion.png" alt="" aria-hidden="true"></a></li>
+            <% if (usuario) { %>
+                <li><a href="/mis_matriculas"><span>Mis matrículas</span><img src="/img/iconos/icono_matriculas.png" alt="" aria-hidden="true"></a></li>
+                <li><a href="/perfil"><span>Perfil</span><img src="/img/iconos/icono_usuario.png" alt="" aria-hidden="true"></a></li>
+                <% if (usuario.rol === 'admin') { %>
+                    <li><a href="/administracion">Administración</a></li>
+                <% } %>
+            <% } %>
+        </ul>
+    </nav>
+
+    <nav class="movil nav-header">
+        <ul>
+            <li><a href="/"><span>Inicio</span><img class="icono-inicio" src="/img/logos/logo.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/cursos"><span>Cursos</span><img src="/img/iconos/icono_cursos.png" alt="" aria-hidden="true"></a></li>
+            <li><a href="/docentes"><span>Docentes</span><img src="/img/iconos/icono_docentes.png" alt="" aria-hidden="true"></a></li>
+        </ul>
+
+        <input type="checkbox" id="boton_menu" class="boton_menu">
+        <label for="boton_menu" class="boton_menu_label" aria-label="Abrir menu">&#9776;</label>
+
+        <aside class="menu_lateral">
+            <label for="boton_menu" class="cerrar_menu" aria-label="Cerrar menu">&times;</label>
+            <ul>
+                <li><a href="/aulas"><span>Aulas</span><img src="/img/iconos/icono_aulas.png" alt="" aria-hidden="true"></a></li>
+                <li><a href="/accesibilidad"><span>Accesibilidad</span><img src="/img/iconos/icono_configuracion.png" alt="" aria-hidden="true"></a></li>
+                <% if (usuario) { %>
+                    <li><a href="/mis_matriculas"><span>Mis matrículas</span><img src="/img/iconos/icono_matriculas.png" alt="" aria-hidden="true"></a></li>
+                    <li><a href="/perfil"><span>Perfil</span><img src="/img/iconos/icono_usuario.png" alt="" aria-hidden="true"></a></li>
+                    <% if (usuario.rol === 'admin') { %>
+                        <li><a href="/administracion">Administración</a></li>
+                    <% } %>
+                <% } %>
+            </ul>
+        </aside>
+    </nav>
+    </div>
+    <% if (typeof saltarMigas === 'undefined' || !saltarMigas) { %>
+        <%- include('migas', { migas: typeof migas !== 'undefined' ? migas : [] }) %>
+    <% } %>

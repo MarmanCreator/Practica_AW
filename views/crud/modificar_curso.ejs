@@ -1,0 +1,67 @@
+<%- include('../partials/header', {
+    titulo: "Modificar curso",
+    claseBody: "",
+    scriptExtra: ["/js/gestion_cursos.js"]
+}) %>
+
+
+
+
+        <form class="formulario_base" id="modificar_curso" action="#" method="post">
+        <!-- Aqui importante modificar el atributo id ="nombre" para que el input pille la etiqueta. -->
+        <label for="id_curso">Id del curso que se quiere modificar:*</label>
+        <select id="id_curso" name="id_curso" required>
+            <option value="" selected>Selecciona un curso</option>
+        </select>
+        
+        <label for="nombre">Nombre del curso:</label>
+        <input type="text" id="nombre" name="nombre" placeholder="Ejemplo: Introducción a la programación" maxlength="100">
+
+        <label for="fecha_inicio"> Fecha de inicio (ejemplo: 15/09/2026):</label>
+        <input type="date" id="fecha_inicio" name="fecha_inicio">
+
+        <label for="fecha_fin"> Fecha de fin (ejemplo: 20/12/2026):</label>
+        <input type="date" id="fecha_fin" name="fecha_fin">
+
+        <label for="descripcion">Descripción:</label>
+        <textarea id="descripcion" name="descripcion" placeholder="Ejemplo: Curso práctico para aprender los fundamentos de programación."></textarea>
+
+        <label for="plazas">Plazas:</label>
+        <input type="number" id="plazas" name="plazas" placeholder="Ejemplo: 20" min="1">
+
+        <label for="id_aula">Id del aula asignada:</label>
+        <select id="id_aula" name="id_aula">
+            <option value="" selected>Selecciona un aula</option>
+        </select>
+
+        <label for="id_docente">Id del docente asignado:</label>
+        <select id="id_docente" name="id_docente">
+            <option value="" selected>Selecciona un docente</option>
+        </select>
+
+        <label for="dias">Días:</label>
+        <label><input type="checkbox" name="dias" value="lunes"> Lunes</label>
+        <label><input type="checkbox" name="dias" value="martes"> Martes</label>
+        <label><input type="checkbox" name="dias" value="miercoles"> Miércoles</label>
+        <label><input type="checkbox" name="dias" value="jueves"> Jueves</label>
+        <label><input type="checkbox" name="dias" value="viernes"> Viernes</label>
+
+        <label for="hora_inicio">
+            Hora de inicio de la clase (ejemplo: 09:00):
+            <input type="time" id="hora_inicio" name="hora_inicio">
+        </label>
+
+        <label for="hora_final">
+            Hora del final de la clase (ejemplo: 14:00):
+            <input type="time" id="hora_final" name="hora_final">
+        </label>
+
+        <label for="imagen">Ruta de la imagen:</label>
+        <input type="text" id="imagen" name="imagen" placeholder="img/cursos/curso01.png">
+        <label><input type="checkbox" id="limpiar_imagen" name="limpiar_imagen"> Dejar la imagen vacía</label>
+
+        <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_cursos'">Cancelar</button>
+        <button type="submit">Modificar curso</button> 
+    </form>
+
+<%- include('../partials/footer') %>

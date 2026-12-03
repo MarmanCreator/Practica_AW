@@ -70,6 +70,67 @@ export async function autenticarUsuario(email, password) {
     };
 }
 
+export async function obtenerPerfilUsuario(idUsuario) {
+    const usuarios = await query(
+        `SELECT id_usuario, nombre, email, rol, fecha_registro, activo
+        FROM usuarios
+        WHERE id_usuario = ?
+        LIMIT 1`,
+        [idUsuario]
+    );
+    const usuario = usuarios[0];
+    if (!usuario || Number(usuario.activo) !== 1) {
+        throw crearError('La cuenta no está disponible.', 403);
+    }
+
+    return usuarioPublico(usuario);
+}
+
+export async function actualizarPerfilUsuario(idUsuario, datos) {
+    const cambios = validarCambiosPerfil(datos);
+    const usuarios = await query(
+        `SELECT id_usuario, password, rol, fecha_registro, activo
+        FROM usuarios
+        WHERE id_usuario = ?
+        LIMIT 1`,
+        [idUsuario]
+    );
+    const usuario = usuarios[0];
+    if (!usuario || Number(usuario.activo) !== 1) {
+        throw crearError('La cuenta no está disponible.', 403);
+    }
+
+    const passwordEsHash = usuario.password.startsWith('scrypt$');
+    const passwordActualValida = passwordEsHash
+        ? await verifyPassword(cambios.password_actual, usuario.password)
+        : compararTextoConstante(cambios.password_actual, usuario.password);
+    if (!passwordActualValida) {
+        throw crearError('La contraseña actual no es correcta.', 401);
+    }
+
+    const passwordHash = cambios.password_nueva
+        ? await hashPassword(cambios.password_nueva)
+        : passwordEsHash
+            ? usuario.password
+            : await hashPassword(cambios.password_actual);
+
+    try {
+        await query(
+            `UPDATE usuarios
+            SET nombre = ?, email = ?, password = ?
+            WHERE id_usuario = ? AND activo = 1`,
+            [cambios.nombre, cambios.email, passwordHash, idUsuario]
+        );
+    } catch (error) {
+        if (error.code === 'ER_DUP_ENTRY') {
+            throw crearError('Ese correo electrónico ya está registrado.', 409);
+        }
+        throw error;
+    }
+
+    return await obtenerPerfilUsuario(idUsuario);
+}
+
 function validarRegistro(datos) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
         throw crearError('Los datos del registro no son válidos.', 400);
@@ -88,11 +149,69 @@ function validarRegistro(datos) {
     if (!EMAIL_REGEX.test(email) || email.length > 150) {
         throw crearError('El correo electrónico no es válido.', 400);
     }
-    if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
-        throw crearError('La contraseña debe tener entre 8 y 128 caracteres.', 400);
+    if (typeof password !== 'string') {
+        throw crearError('La contraseña es obligatoria.', 400);
     }
+    if (password.length > 128) {
+        throw crearError('La contraseña no puede superar los 128 caracteres.', 400);
+    }
+    validarFortalezaContrasena(password, 'La contraseña');
 
     return { nombre, email, password };
+}
+
+function validarCambiosPerfil(datos) {
+    if (!datos || typeof datos !== 'object' || Array.isArray(datos) ||
+        typeof datos.nombre !== 'string' ||
+        typeof datos.email !== 'string' ||
+        typeof datos.password_actual !== 'string' ||
+        typeof datos.password_nueva !== 'string' ||
+        typeof datos.confirmar_password !== 'string') {
+        throw crearError('Los datos del perfil no son válidos.', 400);
+    }
+
+    const nombre = datos.nombre.trim();
+    const email = datos.email.trim().toLowerCase();
+    const passwordActual = datos.password_actual;
+    const passwordNueva = datos.password_nueva;
+
+    if (!NOMBRE_REGEX.test(nombre) || nombre.length > 100) {
+        throw crearError('El nombre solo puede contener letras y espacios y no superar los 100 caracteres.', 400);
+    }
+    if (!EMAIL_REGEX.test(email) || email.length > 150) {
+        throw crearError('El correo electrónico no es válido.', 400);
+    }
+    if (passwordActual.length === 0 || passwordActual.length > 128) {
+        throw crearError('Debes introducir tu contraseña actual.', 400);
+    }
+    if (passwordNueva.length > 128) {
+        throw crearError('La nueva contraseña no puede superar los 128 caracteres.', 400);
+    }
+    if (passwordNueva.length > 0) {
+        validarFortalezaContrasena(passwordNueva, 'La nueva contraseña');
+    }
+    if (passwordNueva !== datos.confirmar_password) {
+        throw crearError('La nueva contraseña y su confirmación no coinciden.', 400);
+    }
+
+    return {
+        nombre,
+        email,
+        password_actual: passwordActual,
+        password_nueva: passwordNueva
+    };
+}
+
+function validarFortalezaContrasena(password, etiqueta) {
+    const faltantes = [];
+    if (password.length < 8) faltantes.push('al menos 8 caracteres');
+    if (!/\p{Lu}/u.test(password)) faltantes.push('una mayúscula');
+    if (!/[0-9]/.test(password)) faltantes.push('un número');
+    if (!/[^\p{L}\p{N}\s]/u.test(password)) faltantes.push('un carácter especial');
+
+    if (faltantes.length > 0) {
+        throw crearError(`${etiqueta} debe incluir: ${faltantes.join(', ')}.`, 400);
+    }
 }
 
 async function hashPassword(password) {
@@ -122,6 +241,17 @@ function compararTextoConstante(password, storedPassword) {
     const storedBuffer = Buffer.from(storedPassword, 'utf8');
     return passwordBuffer.length === storedBuffer.length &&
         timingSafeEqual(passwordBuffer, storedBuffer);
+}
+
+function usuarioPublico(usuario) {
+    return {
+        id_usuario: Number(usuario.id_usuario),
+        nombre: usuario.nombre,
+        email: usuario.email,
+        rol: usuario.rol,
+        fecha_registro: usuario.fecha_registro,
+        activo: Number(usuario.activo)
+    };
 }
 
 function crearError(mensaje, statusCode) {

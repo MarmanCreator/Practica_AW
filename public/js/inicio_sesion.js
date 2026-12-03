@@ -22,7 +22,7 @@ if (formularioLogin) {
 
             // La identidad no se guarda en sessionStorage: el navegador conserva la cookie HttpOnly.
             alert(`Inicio de sesión exitoso. ¡Bienvenido, ${resultado.usuario.nombre}!`);
-            window.location.href = "/menu_inicio.html";
+            window.location.href = "/menu_inicio";
         } catch (error) {
             console.error("Error al iniciar sesión:", error);
             alert(error.message || "No se pudo conectar con el servidor.");
