@@ -209,6 +209,13 @@ function mostrarAulas(listaAulas) {
         const card = document.createElement('article');
         card.className = 'tarjeta';
 
+        if (aula.imagen) {
+            const imagen = document.createElement('img');
+            imagen.src = aula.imagen.startsWith('/') ? aula.imagen : `/${aula.imagen}`;
+            imagen.alt = `Imagen del aula ${aula.nombre}`;
+            card.appendChild(imagen);
+        }
+
         const titulo = document.createElement('h4');
         titulo.textContent = aula.nombre;
         card.appendChild(titulo);

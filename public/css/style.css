@@ -364,6 +364,19 @@ body > main{
     height:120px;
 } 
 
+.perfil-imagen-contenedor{
+    display:flex;
+    justify-content:center;
+    margin-bottom:8px;
+}
+
+.perfil-imagen{
+    width:160px;
+    height:160px;
+    border-radius:50%;
+    object-fit:cover;
+}
+
 .tarjeta:hover{
     transform:translateY(-4px);
     box-shadow:0 10px 22px rgba(69, 10, 10, .2); /* Sombra al pasar el raton */

@@ -47,7 +47,7 @@ function mostrarDetalleAula(aula) {
     titulo.textContent = aula.nombre;
 
     const contenido = document.createElement("div");
-    contenido.className = "ver-detalle-contenido";
+    contenido.className = "ver-detalle-contenido ver-detalle-con-imagen";
 
     const informacion = document.createElement("div");
     informacion.className = "ver-detalle-informacion";
@@ -58,6 +58,19 @@ function mostrarDetalleAula(aula) {
         crearDatoAula("Capacidad", aula.capacidad),
         crearDatoAula("Equipamiento", aula.equipamiento || "Sin equipamiento especificado")
     );
+
+    if (aula.imagen) {
+        const imagen = document.createElement("img");
+        imagen.className = "ver-detalle-imagen";
+        imagen.src = aula.imagen.startsWith("/") ? aula.imagen : `/${aula.imagen}`;
+        imagen.alt = `Imagen del aula ${aula.nombre}`;
+        contenido.appendChild(imagen);
+    } else {
+        const sinImagen = document.createElement("p");
+        sinImagen.className = "ver-detalle-sin-imagen";
+        sinImagen.textContent = "Este aula no tiene una imagen disponible.";
+        contenido.appendChild(sinImagen);
+    }
 
     contenido.appendChild(informacion);
     contenedorDetalleAula.replaceChildren(titulo, contenido);

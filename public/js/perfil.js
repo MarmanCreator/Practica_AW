@@ -90,6 +90,18 @@ async function leerRespuestaPerfil(respuesta) {
 }
 
 function mostrarPerfil(usuario) {
+    const contenedorImagen = document.getElementById("perfil-imagen-contenedor");
+    contenedorImagen.replaceChildren();
+    if (usuario.imagen) {
+        const imagen = document.createElement("img");
+        imagen.className = "perfil-imagen";
+        imagen.src = usuario.imagen.startsWith("/")
+            ? usuario.imagen
+            : `/${usuario.imagen}`;
+        imagen.alt = `Imagen de perfil de ${usuario.nombre}`;
+        contenedorImagen.appendChild(imagen);
+    }
+
     document.getElementById("perfil-id").textContent = String(usuario.id_usuario);
     document.getElementById("perfil-nombre").textContent = usuario.nombre;
     document.getElementById("perfil-rol").textContent = usuario.rol;

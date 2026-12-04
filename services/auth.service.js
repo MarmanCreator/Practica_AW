@@ -72,7 +72,7 @@ export async function autenticarUsuario(email, password) {
 
 export async function obtenerPerfilUsuario(idUsuario) {
     const usuarios = await query(
-        `SELECT id_usuario, nombre, email, rol, fecha_registro, activo
+        `SELECT id_usuario, nombre, email, rol, fecha_registro, activo, imagen
         FROM usuarios
         WHERE id_usuario = ?
         LIMIT 1`,
@@ -250,7 +250,8 @@ function usuarioPublico(usuario) {
         email: usuario.email,
         rol: usuario.rol,
         fecha_registro: usuario.fecha_registro,
-        activo: Number(usuario.activo)
+        activo: Number(usuario.activo),
+        imagen: usuario.imagen
     };
 }
 
