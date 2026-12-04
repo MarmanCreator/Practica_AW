@@ -448,4 +448,76 @@ export async function obtenerDatosModificarMatriculaAdmin() {
     };
 }
 
+// Obtiene todas las matrículas activas con datos de alumno y curso para el desplegable de eliminar/cancelar
+export async function obtenerMatriculasActivasAdmin() {
+    // Consultamos solo matrículas en estado 'activa' unidas con usuarios y cursos
+    return await query(
+        `SELECT
+            m.id_matricula,
+            m.id_usuario,
+            m.id_curso,
+            m.fecha_matricula,
+            u.nombre AS usuario_nombre,
+            c.nombre AS curso_nombre
+         FROM matriculas m
+         INNER JOIN usuarios u ON m.id_usuario = u.id_usuario
+         INNER JOIN cursos c ON m.id_curso = c.id_curso
+         WHERE m.estado = 'activa'
+         ORDER BY m.id_matricula DESC`
+    );
+}
+
+// Cancela (desactiva) una matrícula activa desde administración dentro de una transacción
+export async function cancelarMatriculaAdmin(idMatricula) {
+    // Validamos que el ID recibido sea un número entero positivo
+    const matriculaId = Number(idMatricula);
+    if (!Number.isInteger(matriculaId) || matriculaId <= 0) {
+        throw crearError(400, 'El identificador de la matrícula no es válido.');
+    }
+
+    let conn;
+    try {
+        // Pedimos una conexión dedicada e iniciamos la transacción
+        conn = await getConnection();
+        await conn.beginTransaction();
+
+        // 1. Buscamos la matrícula y bloqueamos su fila con FOR UPDATE para evitar conflictos concurrentes
+        const filas = await conn.query(
+            'SELECT id_matricula, estado FROM matriculas WHERE id_matricula = ? FOR UPDATE',
+            [matriculaId]
+        );
+        const matricula = filas[0];
+
+        // Si no existe esa fila en la tabla matriculas, devolvemos 404
+        if (!matricula) {
+            throw crearError(404, 'No existe ninguna matrícula con ese ID.');
+        }
+
+        // Comprobamos que esté activa; si ya está cancelada, devolvemos 409
+        if (matricula.estado !== 'activa') {
+            throw crearError(409, 'La matrícula ya se encuentra cancelada.');
+        }
+
+        // 2. Actualizamos el estado a 'cancelada' (esto libera automáticamente la plaza en el cómputo de activas)
+        await conn.query(
+            "UPDATE matriculas SET estado = 'cancelada' WHERE id_matricula = ?",
+            [matriculaId]
+        );
+
+        // Confirmamos la transacción y liberamos el bloqueo de fila
+        await conn.commit();
+
+        return {
+            id_matricula: matriculaId,
+            estado: 'cancelada'
+        };
+    } catch (error) {
+        // Si ocurre cualquier error, deshacemos la transacción
+        if (conn) await conn.rollback();
+        throw error;
+    } finally {
+        // Liberamos siempre la conexión al pool
+        if (conn) conn.release();
+    }
+}
 

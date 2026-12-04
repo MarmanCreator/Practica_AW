@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { requireRole, requireAdmin } from './auth.middleware.js';
-import { matricularAlumno, listarMatriculasPorUsuario, cambiarEstadoMatricula, obtenerReferenciasMatriculaAdmin, modificarMatriculaAdmin, obtenerDatosModificarMatriculaAdmin} from '../services/matriculas.service.js';
+import { matricularAlumno, listarMatriculasPorUsuario, cambiarEstadoMatricula, obtenerReferenciasMatriculaAdmin, 
+    modificarMatriculaAdmin, obtenerDatosModificarMatriculaAdmin, obtenerMatriculasActivasAdmin,
+    cancelarMatriculaAdmin} from '../services/matriculas.service.js';
 
 const router = Router();
 const requireAlumno = requireRole('alumno');
@@ -154,6 +156,42 @@ router.get('/admin/modificar-datos', requireAdmin, async (req, res) => {
     } catch (error) {
         console.error('Error al cargar datos para modificar matrícula:', error);
         return res.status(500).json({ error: 'Error interno al cargar los datos de modificación.' });
+    }
+});
+
+
+
+// Devuelve todas las matrículas activas para el desplegable de cancelar/eliminar matrícula (solo admin)
+router.get('/admin/activas', requireAdmin, async (req, res) => {
+    try {
+        // Consultamos las matrículas activas en el servicio
+        const activas = await obtenerMatriculasActivasAdmin();
+        return res.status(200).json(activas);
+    } catch (error) {
+        console.error('Error al obtener matrículas activas para admin:', error);
+        return res.status(500).json({ error: 'Error interno al cargar las matrículas activas.' });
+    }
+});
+
+// Cancela (desactiva) una matrícula activa desde el panel de administración (solo admin)
+router.patch('/admin/:id/cancelar', requireAdmin, async (req, res) => {
+    try {
+        // Recogemos el ID de la matrícula desde la URL
+        const { id } = req.params;
+        // Ejecutamos la cancelación transaccional en el servicio
+        const resultado = await cancelarMatriculaAdmin(id);
+        return res.status(200).json(resultado);
+    } catch (error) {
+        // Devolvemos el código HTTP del error de negocio (400, 404, 409) o 500 si es error interno
+        const statusCode = error.statusCode || 500;
+        if (statusCode >= 500) {
+            console.error('Error al cancelar matrícula desde admin:', error);
+        }
+        return res.status(statusCode).json({
+            error: statusCode >= 500
+                ? 'Error interno al cancelar la matrícula.'
+                : error.message
+        });
     }
 });
 

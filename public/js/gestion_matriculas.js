@@ -223,26 +223,90 @@ if (formularioAnyadirMatricula &&
 //         window.location.href = "/gestiones_administrador/gestion_matriculas";
 //     });
 // }
-
+// Referencia al formulario de eliminar/cancelar matrícula en la vista de administración
 const formularioEliminarMatricula = document.getElementById("eliminar_matricula");
-if (formularioEliminarMatricula) {
-    formularioEliminarMatricula.addEventListener("submit", event => {
-        event.preventDefault();
-        const id = Number(document.getElementById("id_matricula").value);
-        const matricula = matriculas.find(matriculaActual =>
-            matriculaActual.id_matricula === id && matriculaActual.estado === "activa"
-        );
 
-        if (!Number.isInteger(id) || !matricula) {
-            alert("No existe ninguna matrícula activa con ese ID.");
+// Rellena el <select> #id_matricula con todas las matrículas activas desde la base de datos
+async function cargarMatriculasActivasParaEliminar() {
+    // Buscamos el desplegable de matrículas en el DOM
+    const selectMat = document.getElementById("id_matricula");
+    if (!selectMat) return false;
+
+    try {
+        // Pedimos al backend las matrículas activas evitando caché
+        const respuesta = await fetch("/api/matriculas/admin/activas", { cache: "no-store" });
+        const listaActivas = await respuesta.json().catch(() => ([]));
+
+        // Si la respuesta HTTP no es correcta, lanzamos error con el mensaje del servidor
+        if (!respuesta.ok) {
+            throw new Error(listaActivas.error || `Error HTTP ${respuesta.status}`);
+        }
+
+        // Conservamos la primera <option> ("Selecciona una matrícula") y limpiamos el resto
+        const opcionInicial = selectMat.options[0];
+        selectMat.replaceChildren();
+        if (opcionInicial) selectMat.appendChild(opcionInicial);
+
+        // Creamos una <option> por cada matrícula activa con ID, alumno y curso
+        for (const mat of listaActivas) {
+            const opcion = document.createElement("option");
+            opcion.value = mat.id_matricula;
+            opcion.textContent = `#${mat.id_matricula} - ${mat.usuario_nombre} (${mat.curso_nombre})`;
+            selectMat.appendChild(opcion);
+        }
+
+        return true;
+    } catch (error) {
+        console.error("Error al cargar matrículas activas:", error);
+        alert(error.message || "No se pudieron cargar las matrículas activas desde la base de datos.");
+        return false;
+    }
+}
+
+if (formularioEliminarMatricula) {
+    // Cargamos las matrículas activas al abrir la pantalla
+    const cargaActivas = cargarMatriculasActivasParaEliminar();
+
+    // Escuchamos el envío del formulario para cancelar/desactivar la matrícula elegida
+    formularioEliminarMatricula.addEventListener("submit", async event => {
+        // Evitamos el envío por defecto del navegador
+        event.preventDefault();
+
+        // Esperamos a que se haya completado la carga inicial de matrículas activas
+        if (!await cargaActivas) return;
+
+        // Leemos y validamos el ID de la matrícula seleccionada en el desplegable
+        const id = Number(document.getElementById("id_matricula").value);
+        if (!Number.isInteger(id) || id <= 0) {
+            alert("Debes seleccionar una matrícula activa.");
             return;
         }
 
-        matricula.estado = "cancelada";
-        localStorage.setItem("matriculas", JSON.stringify(matriculas));
-        window.location.href = "/gestiones_administrador/gestion_matriculas";
+        try {
+            // Enviamos la petición PATCH para pasar la matrícula a estado 'cancelada' en MariaDB
+            const respuesta = await fetch(`/api/matriculas/admin/${encodeURIComponent(id)}/cancelar`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" }
+            });
+
+            const resultado = await respuesta.json().catch(() => ({}));
+
+            // Si hubo algún error (por ejemplo, matrícula ya cancelada o inexistente), lo mostramos
+            if (!respuesta.ok) {
+                alert(resultado.error || "No se pudo cancelar la matrícula.");
+                return;
+            }
+
+            // Informamos al administrador y volvemos a la vista principal de gestión de matrículas
+            alert("Matrícula cancelada correctamente.");
+            window.location.href = "/gestiones_administrador/gestion_matriculas";
+        } catch (error) {
+            console.error("Error al cancelar matrícula:", error);
+            alert("Error de conexión al intentar cancelar la matrícula.");
+        }
     });
-}// Referencia al formulario de modificación de matrícula en la vista de administración
+}
+// Referencia al formulario de modificación de matrícula en la vista de administración
 const formularioModificarMatricula = document.getElementById("modificar_matricula");
 
 // Rellena los tres <select> (matrícula, usuario y curso) desde la base de datos
