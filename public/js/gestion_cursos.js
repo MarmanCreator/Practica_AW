@@ -1,31 +1,4 @@
 
-// Los datos de matrículas siguen en localStorage de forma provisional;
-// la identidad del usuario, en cambio, se consulta a la sesión del servidor.
-// esto que queda de localStorage es provisional solo para el boton de matricularse
-// cuando ya este hecho todo el tema de las matriculas con la BBDD ya no hara falta
-const cursosGuardados = localStorage.getItem("cursos");
-
-const cursos = cursosGuardados ? JSON.parse(cursosGuardados) : [];
-
-const matriculasGuardadas = localStorage.getItem("matriculas");
-
-const matriculas = matriculasGuardadas ? JSON.parse(matriculasGuardadas) : [];
-
-//y esto para rellenar el select de cursos en el formulario de añadir matrícula, mostrando solo los cursos activos.
-const selectCurso = document.getElementById("id_curso");
-if (selectCurso) {
-    for (let i = 0; i < cursos.length; i++) {
-        const curso = cursos[i];
-
-        if (esCursoActivo(curso)) {
-            const opcion = document.createElement("option");
-            opcion.value = curso.id_curso;
-            opcion.textContent = `${curso.nombre}`.trim();
-            selectCurso.appendChild(opcion);
-        }
-    }
-}
-
 // AÑADIR CURSO
 
 const formulario_anyadir_curso = document.getElementById("añadir_curso");
@@ -114,6 +87,8 @@ if (formulario_anyadir_curso) {
         }
     });
 }
+
+// PARA CARGAR AULAS Y DOCENTES EN LOS SELECTS DE AÑADIR Y MODIFICAR CURSO
 
 async function cargarReferenciasCurso() {
     try {
@@ -546,8 +521,7 @@ function mostrarCursos(listaCursos) {
         card.appendChild(crearParrafoDato("Aula", nombreAula));
         card.appendChild(crearParrafoDato("Docente", nombreDocente));
 
-        // Si hay un alumno activo logueado, le añadimos el botón de matricularse
-        // (las matrículas siguen usando localStorage de forma provisional hasta la entrega final)
+        // Si hay un alumno activo logueado, le añadimos el botón de matricularse.
         if (usuarioActual && usuarioActual.activo === 1 && usuarioActual.rol === "alumno") {
             const button = document.createElement("button");
             button.type = "button";
@@ -624,10 +598,6 @@ function sanitizarEntrada(texto) {
         .replace(/'/g, "&#039;");
 }
 
-function esCursoActivo(curso) {
-    return curso.estado === "activo";
-}
-
 function crearHorario(dias, horaInicio, horaFinal) {
     const nombresDias = {
         lunes: "lunes",
@@ -673,11 +643,4 @@ function analizarHorario(horario) {
         hora_inicio: coincidencia[2],
         hora_final: coincidencia[3]
     };
-}
-
-function fechaHoraActual() {
-    const ahora = new Date();
-    const formato = numero => String(numero).padStart(2, "0");
-    return `${ahora.getFullYear()}-${formato(ahora.getMonth() + 1)}-${formato(ahora.getDate())} ` +
-        `${formato(ahora.getHours())}:${formato(ahora.getMinutes())}:${formato(ahora.getSeconds())}`;
 }
