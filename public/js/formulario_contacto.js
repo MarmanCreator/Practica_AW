@@ -1,5 +1,6 @@
 const formularioContacto = document.getElementById("formulario_contacto");
 
+// Envía el formulario por API sin recargar la página.
 if (formularioContacto) {
     formularioContacto.addEventListener("submit", enviarConsultaContacto);
 }

@@ -2,6 +2,7 @@ const contenedorDetalleCurso = document.getElementById("detalle-curso");
 const idCursoSolicitado = Number(new URLSearchParams(window.location.search).get("id"));
 const botonVolverCatalogo = document.getElementById("volver-catalogo");
 
+// Configura el regreso al catálogo y consulta los datos solo si existe el contenedor.
 if (botonVolverCatalogo) {
     botonVolverCatalogo.addEventListener("click", () => {
         window.location.href = "/catalogo_cursos";
@@ -43,6 +44,7 @@ async function cargarDetalleCurso() {
     }
 }
 
+// Obtiene la identidad de la sesión sin impedir que se muestre el curso a visitantes.
 async function obtenerUsuarioActual() {
     try {
         const respuesta = await fetch("/api/auth/session", { cache: "no-store" });
@@ -55,6 +57,7 @@ async function obtenerUsuarioActual() {
     }
 }
 
+// Presenta la información del curso y ofrece matrícula solo a alumnos activos.
 function mostrarDetalle(curso, usuario) {
     const titulo = document.createElement("h2");
     titulo.textContent = curso.nombre;
@@ -113,6 +116,7 @@ function formatearFechaDetalle(fecha) {
     return fecha ? String(fecha).slice(0, 10) : "No especificada";
 }
 
+// Sustituye el detalle por un mensaje cuando falla la carga o el ID no es válido.
 function mostrarErrorDetalle(mensaje) {
     const error = document.createElement("p");
     error.className = "error-catalogo";

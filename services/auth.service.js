@@ -6,6 +6,7 @@ const scrypt = promisify(scryptCallback);
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NOMBRE_REGEX = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
 
+// Valida y registra una cuenta de alumno con la contraseña almacenada como hash.
 export async function registrarUsuario(datos) {
     // La validación también se hace en servidor: no se confía solo en el formulario.
     const usuario = validarRegistro(datos);
@@ -28,6 +29,7 @@ export async function registrarUsuario(datos) {
     }
 }
 
+// Comprueba credenciales y devuelve únicamente los datos públicos de la cuenta activa.
 export async function autenticarUsuario(email, password) {
     if (typeof email !== 'string' || typeof password !== 'string' ||
         email.trim() === '' || password === '' || password.length > 128) {
@@ -70,6 +72,7 @@ export async function autenticarUsuario(email, password) {
     };
 }
 
+// Obtiene el perfil actual y rechaza cuentas inexistentes o desactivadas.
 export async function obtenerPerfilUsuario(idUsuario) {
     const usuarios = await query(
         `SELECT id_usuario, nombre, email, rol, fecha_registro, activo, imagen
@@ -86,6 +89,7 @@ export async function obtenerPerfilUsuario(idUsuario) {
     return usuarioPublico(usuario);
 }
 
+// Valida los cambios de perfil, verifica la contraseña actual y guarda las modificaciones.
 export async function actualizarPerfilUsuario(idUsuario, datos) {
     const cambios = validarCambiosPerfil(datos);
     const usuarios = await query(
@@ -131,6 +135,7 @@ export async function actualizarPerfilUsuario(idUsuario, datos) {
     return await obtenerPerfilUsuario(idUsuario);
 }
 
+// Normaliza los datos de alta y aplica las reglas de nombre, correo y contraseña.
 function validarRegistro(datos) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
         throw crearError('Los datos del registro no son válidos.', 400);
@@ -160,6 +165,7 @@ function validarRegistro(datos) {
     return { nombre, email, password };
 }
 
+// Comprueba la forma del formulario y las reglas aplicables a los cambios del perfil.
 function validarCambiosPerfil(datos) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos) ||
         typeof datos.nombre !== 'string' ||
@@ -202,6 +208,7 @@ function validarCambiosPerfil(datos) {
     };
 }
 
+// Reúne los requisitos de robustez de contraseña para registro y actualización.
 function validarFortalezaContrasena(password, etiqueta) {
     const faltantes = [];
     if (password.length < 8) faltantes.push('al menos 8 caracteres');
@@ -214,6 +221,7 @@ function validarFortalezaContrasena(password, etiqueta) {
     }
 }
 
+// Deriva un hash con sal aleatoria para no persistir la contraseña original.
 async function hashPassword(password) {
     // Cada contraseña obtiene una sal aleatoria; no se almacena la contraseña original.
     const salt = randomBytes(16);
@@ -221,6 +229,7 @@ async function hashPassword(password) {
     return `scrypt$${salt.toString('hex')}$${derivedKey.toString('hex')}`;
 }
 
+// Verifica estructura y contenido del hash usando una comparación de tiempo constante.
 async function verifyPassword(password, storedHash) {
     const partes = storedHash.split('$');
     if (partes.length !== 3 ||
@@ -236,6 +245,7 @@ async function verifyPassword(password, storedHash) {
     return timingSafeEqual(expectedKey, actualKey);
 }
 
+// Mantiene una comparación de tiempo constante durante la migración de claves antiguas.
 function compararTextoConstante(password, storedPassword) {
     const passwordBuffer = Buffer.from(password, 'utf8');
     const storedBuffer = Buffer.from(storedPassword, 'utf8');
@@ -243,6 +253,7 @@ function compararTextoConstante(password, storedPassword) {
         timingSafeEqual(passwordBuffer, storedBuffer);
 }
 
+// Construye la representación de usuario que puede exponerse a la aplicación cliente.
 function usuarioPublico(usuario) {
     return {
         id_usuario: Number(usuario.id_usuario),
@@ -255,6 +266,7 @@ function usuarioPublico(usuario) {
     };
 }
 
+// Crea errores de autenticación o validación con su código de respuesta HTTP.
 function crearError(mensaje, statusCode) {
     const error = new Error(mensaje);
     error.statusCode = statusCode;

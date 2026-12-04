@@ -1,4 +1,5 @@
 
+/* Variables globales para reutilizar la paleta y los colores de controles en todo el sitio. */
 :root{
     --color-principal:#8B5E3C; /* Color principal de la pagina */
     --color-principal-hover:#5C3D26; /* Color principal al pasar el raton */
@@ -18,12 +19,14 @@
     --color-foco:#1d4ed8;
 }
 
+/* Elimina márgenes y rellenos predeterminados y hace más predecible el cálculo de tamaños. */
 *{
     margin:0;
     padding:0;
     box-sizing:border-box;
 }
 
+/* Define la tipografía, colores y esquema claro que se aplican por defecto a la página. */
 body {
     font-family: Arial, sans-serif;
     background-color: var(--color-fondo);
@@ -32,10 +35,12 @@ body {
     padding: 0px;  
 }
 
+/* Mantiene el título principal con el color de texto definido para el tema actual. */
 h1 {
     color:var(--color-texto);
 }
 
+/* Unifica los colores de texto y fondo de los controles de formularios. */
 input,
 select,
 textarea,
@@ -44,6 +49,7 @@ option{
     background-color:var(--color-fondo-control);
 }
 
+/* Da espacio interior a los controles de cabecera y formularios principales. */
 header input,
 .formulario_base select,
 .formulario_base input:not([type="checkbox"]),
@@ -51,22 +57,26 @@ header input,
     padding:10px;
 }
 
+/* Asegura que el texto de ayuda de los campos tenga contraste y sea visible. */
 input::placeholder,
 textarea::placeholder{
     color:var(--color-placeholder);
     opacity:1;
 }
 
+/* Usa el color principal del tema para casillas y botones de opción. */
 input[type="checkbox"],
 input[type="radio"]{
     accent-color:var(--color-principal);
 }
 
+/* Define el estilo base de los enlaces del sitio. */
 a {
     text-decoration: none;
     color:var(--color-enlace);
 }
 
+/* Aplica color y forma compartidos a botones y enlaces presentados como botones. */
 button,
 .boton-enlace-inicio{
     background:var(--color-principal);
@@ -74,27 +84,32 @@ button,
     border-radius:6px;
 }
 
+/* Añade interacción de puntero, borde y espacio interno a los botones. */
 button{
     cursor:pointer;
     border:1px solid var(--color-principal);
     padding:10px 15px;
 }
 
+/* Oscurece el fondo de los botones y enlaces-botón cuando se apunta con el ratón. */
 button:hover,
 .boton-enlace-inicio:hover{
     background:var(--color-principal-hover);
 }
 
+/* Refuerza el borde del botón durante el estado hover. */
 button:hover{
     border-color:var(--color-principal-hover);
 }
 
+/* Dibuja un indicador visible al navegar con teclado o enfocar controles accesibles. */
 :focus-visible{
     outline:3px solid var(--color-foco);
     outline-offset:2px;
 }
 
 /* Cabecera y navegación */
+/* Organiza el contenido principal de la cabecera en una fila con espacio entre extremos. */
 header{
     background:var(--color-principal);
     color:var(--color-texto-inverso);
@@ -104,43 +119,51 @@ header{
     padding:20px 40px;
 }
 
+/* Mantiene la cabecera pegada a la parte superior al desplazarse por la página. */
 .cabecera-fija{
     position:sticky;
     top:0;
     z-index:1000;
 }
 
+/* Muestra los elementos de navegación de la cabecera en una fila sin viñetas. */
 header ul{
     display:flex;
     list-style:none;
 }
 
+/* Hace que cada enlace de cabecera ocupe el área pulsable y tenga espacio alrededor. */
 header a{
     display:block;
     color:var(--color-texto-inverso);
     padding:15px 25px;
 }
 
+/* Coloca juntos los elementos del formulario incluido en la cabecera. */
 header form{
     display:flex;
 }
 
+/* Da tamaño y bordes al campo de búsqueda de la cabecera. */
 header input{
     width:220px;
     border:1px solid var(--color-borde);
     border-radius:6px 0 0 6px;
 }
 
+/* Usa el color de acento en los botones de contacto del pie de inicio. */
 header form button,
 .footer-inicio-contacto button{
     background:var(--color-acento);
 }
 
+/* Une visualmente el botón con el campo de búsqueda de la cabecera. */
 header form button{
     border:none;
     border-radius:0 6px 6px 0;
 }
 
+/* Centra iconos y texto dentro de acciones y enlaces de navegación. */
 .header-action,
 .nav-header a{
     display:flex;
@@ -149,35 +172,41 @@ header form button{
     gap:8px;
 }
 
+/* Ajusta el aspecto del botón de acción colocado dentro de la cabecera. */
 header button.header-action{
     padding:15px 25px;
     border:none;
     border-radius:0;
 }
 
+/* Resalta enlaces y acciones de cabecera al pasar el puntero. */
 header a:hover,
 header button.header-action:hover{
     background:var(--color-secundario);
     color:var(--color-texto-navegacion);
 }
 
-.header-action img,
+/* Mantiene los iconos de navegación con tamaño fijo y evita que se encojan. */
+.header-action img, 
 .nav-header a img{
     width:20px;
     height:20px;
     flex:0 0 auto;
 }
 
+/* Oculta por defecto los elementos reservados para la navegación móvil. */
 .movil{
     display:none;
 }
 
+/* Da fondo y sombra a la barra de navegación. */
 nav{
     position:relative;
     background:var(--color-secundario);
     box-shadow:0 8px 20px rgba(69, 10, 10, .16); /* Sombra suave del menu */
 }
 
+/* Alinea horizontalmente los elementos principales de navegación. */
 nav > ul{
     display:flex;
     justify-content:center;
@@ -189,12 +218,13 @@ nav > ul{
     overflow:hidden;
 }
 
+/* Mantiene cada opción de navegación en su posición y permite desplegar submenús. */
 nav > ul > li{
     position:relative;
     flex:0 0 auto;
 }
 
-
+/* Define el área pulsable y la transición de enlaces y botones del menú administrador. */
 nav a,
 .nav-admin button{
     display:block;
@@ -206,20 +236,25 @@ nav a,
 }
 
 
+/* Ajusta el icono de inicio cuando se muestra en el encabezado móvil. */
 .movil.nav-header a img.icono-inicio{
     width:48px;
 }
 
+/* Separa el contenido de cada enlace dentro del menú lateral. */
 .nav-header .menu_lateral a{
     justify-content:space-between;
 }
 
+/* Normaliza los botones del menú administrador para que parezcan enlaces. */
 .nav-admin button{
     background:transparent;
     border:0;
     font:inherit;
 }
 
+
+/* Resalta los elementos habilitados de navegación durante el hover. */
 nav a:hover,
 .nav-admin button:not(:disabled):hover{
     background:var(--color-principal);
@@ -227,24 +262,28 @@ nav a:hover,
     transform:translateY(-1px);
 }
 
+/* Atenúa visualmente los botones deshabilitados y elimina su cursor de acción. */
 .nav-admin button:disabled{
     background:transparent;
     cursor:default;
     opacity:1;
 }
 
+/* Hace que los botones del menú lateral ocupen todo el ancho disponible. */
 .nav-admin .menu_lateral button{
     width:100%;
     text-align:left;
 }
 
 
+/* Esconde la casilla que controla el menú móvil sin deshabilitar su funcionamiento. */
 .boton_menu{
     position:absolute;
     opacity:0;
     pointer-events:none;
 }
 
+/* Da aspecto de botón al control visible que abre y cierra el menú móvil. */
 .boton_menu_label{
     display:block;
     position:absolute;
@@ -259,6 +298,7 @@ nav a:hover,
     font-size:20px;
 }
 
+/* Prepara el panel lateral fuera de la pantalla para animarlo al abrirse. */
 .menu_lateral{
     position:fixed;
     top:0;
@@ -273,6 +313,7 @@ nav a:hover,
     transition:transform .2s ease;
 }
 
+/* Apila verticalmente los enlaces del panel lateral. */
 .menu_lateral ul{
     display:flex;
     flex-direction:column;
@@ -280,11 +321,13 @@ nav a:hover,
     list-style:none;
 }
 
+/* Alinea a la izquierda los enlaces del panel lateral. */
 .menu_lateral a{
     text-align:left;
 }
 
 
+/* Sitúa y dimensiona el control para cerrar el menú lateral. */
 .cerrar_menu{
     display:block;
     width:max-content;
@@ -295,23 +338,27 @@ nav a:hover,
     font-size:28px;
 }
 
+/* Desplaza el menú lateral a la vista cuando se activa su casilla de control. */
 .boton_menu:checked ~ .menu_lateral{
     transform:translateX(0);
 }
 
 
 /* Contenedores principales y páginas de detalle */
+/* Centra y separa el contenido general y las páginas de detalle del borde de la ventana. */
 body > main,
 .ver-detalle{
     margin:30px auto;
     padding:0 20px;
 }
 
+/* Limita el ancho del contenido para conservar una lectura cómoda en pantallas grandes. */
 body > main{
     max-width:1200px;
 }
 
 /* Estilos generales para las tarjetas */
+/* Distribuye las tarjetas en columnas adaptables según el espacio disponible. */
 .tarjetas{
     display:grid;
     grid-template-columns:repeat(auto-fit, minmax(250px, 1fr));
@@ -319,6 +366,7 @@ body > main{
     margin-top:30px;
 }
 
+/* Organiza el buscador en campo y botón, con fondo, borde y separación propios. */
 .barra-busqueda{
     display:grid;
     grid-template-columns:minmax(0, 1fr) auto;
@@ -332,15 +380,18 @@ body > main{
     background-color:var(--color-tarjeta);
 }
 
+/* Hace que la etiqueta y el estado del buscador ocupen la fila completa. */
 .barra-busqueda label,
 .estado-busqueda{
     grid-column:1 / -1;
 }
 
+/* Destaca la etiqueta del campo de búsqueda. */
 .barra-busqueda label{
     font-weight:700;
 }
 
+/* Ajusta el campo de búsqueda al ancho disponible y hereda la tipografía del sitio. */
 .barra-busqueda input{
     width:100%;
     min-width:0;
@@ -350,33 +401,40 @@ body > main{
     font:inherit;
 }
 
+/* Reserva espacio para que el mensaje de estado del buscador no cambie la distribución. */
 .estado-busqueda{
     min-height:1em;
 }
 
+/* Oculta las tarjetas que el buscador marca como no coincidentes. */
 .tarjetas > .tarjeta[hidden]{
     display:none !important;
 }
 
+/* Hace que el título y el contador de resultados ocupen todo el ancho de la cuadrícula. */
 .tarjetas > h3,
 .tarjetas > .total-cursos{
     grid-column:1 / -1;
 }
 
+/* Aplica el color de enlace a encabezados de catálogo y detalle. */
 .tarjetas > h3,
 .admin-areas-titulo,
 .ver-detalle > h2{
     color:var(--color-enlace);
 }
 
+/* Aumenta el tamaño del título que encabeza el listado de tarjetas. */
 .tarjetas > h3{
     font-size:24px;
 }
 
+/* Reduce el espacio entre el título del listado y su contador. */
 .tarjetas > .total-cursos{
     margin-top:-12px;
 }
 
+/* Apila el contenido de cada tarjeta y añade borde y sombra. */
 .tarjeta,
 .ver-detalle-contenido{
     display:flex;
@@ -385,6 +443,7 @@ body > main{
     box-shadow:0 6px 16px rgba(69, 10, 10, .12); /* Sombra de las tarjetas */
 }
 
+/* Comparte fondo y esquinas redondeadas entre tarjetas, detalles y formularios. */
 .tarjeta,
 .ver-detalle-contenido,
 .formulario_base{
@@ -392,23 +451,27 @@ body > main{
     border-radius:10px;
 }
 
+/* Añade separación interna y transición a cada tarjeta del catálogo. */
 .tarjeta{
     gap:12px;
     padding:20px;
     transition:transform .2s ease, box-shadow .2s ease;
 }
 
+/* Ajusta el tamaño del espacio destinado a la imagen de una tarjeta. */
 .tarjeta > img{
     width:100%;
     height:120px;
 } 
 
+/* Centra la imagen del perfil y separa el bloque de su contenido siguiente. */
 .perfil-imagen-contenedor{
     display:flex;
     justify-content:center;
     margin-bottom:8px;
 }
 
+/* Da forma circular y recorte uniforme a la imagen del perfil. */
 .perfil-imagen{
     width:160px;
     height:160px;
@@ -416,18 +479,21 @@ body > main{
     object-fit:cover;
 }
 
+/* Eleva visualmente la tarjeta y refuerza su sombra al pasar el puntero. */
 .tarjeta:hover{
     transform:translateY(-4px);
     box-shadow:0 10px 22px rgba(69, 10, 10, .2); /* Sombra al pasar el raton */
 }
 
 /* Inicio y administración */
+/* Alinea el logotipo de inicio y elimina el relleno innecesario del enlace. */
 .header-inicio .marca-inicio{
     display:inline-flex;
     align-items:center;
     padding:0;
 }
 
+/* Limita el tamaño del logotipo y conserva su proporción dentro de la cabecera. */
 .marca-inicio img{
     display:block;
     width:min(230px, 42vw);
@@ -435,12 +501,14 @@ body > main{
     padding:5px 10px;
 }
 
+/* Centra el banner de inicio y limita su anchura. */
 .banner-inicio{
     max-width:760px;
     margin:20px auto 0;
     padding:0 20px;
 }
 
+/* Escala el banner sin deformarlo y añade esquinas y sombra. */
 .banner-inicio img{
     display:block;
     width:100%;
@@ -449,6 +517,7 @@ body > main{
     box-shadow:0 8px 22px rgba(69, 10, 10, .18);
 }
 
+/* Divide el contenido principal de inicio en contenido y columna informativa. */
 .main-inicio{
     display:grid;
     grid-template-columns:minmax(0, 1fr) 280px;
@@ -456,16 +525,19 @@ body > main{
     gap:26px;
 }
 
+/* Evita que las columnas de información desborden el diseño en pantallas estrechas. */
 .pagina-inicio #contenido-inicio,
 .pagina-inicio #informacion-inicio{
     min-width:0;
 }
 
+/* Da separación y relleno al bloque de bienvenida de la página de inicio. */
 .bienvenida-inicio{
     margin-bottom:24px;
     padding:28px;
 }
 
+/* Estiliza las etiquetas introductorias de bienvenida y administración. */
 .bienvenida-etiqueta,
 .admin-etiqueta{
     margin-bottom:8px;
@@ -475,6 +547,7 @@ body > main{
     letter-spacing:.08em;
 }
 
+/* Distingue los títulos de bienvenida e información con el color principal del tema. */
 .bienvenida-inicio h2,
 .admin-bienvenida h2,
 .pagina-inicio #informacion-inicio h2{
@@ -482,16 +555,19 @@ body > main{
     color:var(--color-enlace);
 }
 
+/* Ajusta el tamaño de los títulos principales de bienvenida. */
 .bienvenida-inicio h2,
 .admin-bienvenida h2{
     font-size:clamp(1.7rem, 3vw, 2.4rem);
 }
 
+/* Limita el ancho del texto de bienvenida y mejora su interlineado. */
 .bienvenida-inicio > p:not(.bienvenida-etiqueta){
     max-width:680px;
     line-height:1.65;
 }
 
+/* Presenta los enlaces de inicio como botones destacados. */
 .boton-enlace-inicio{
     display:inline-block;
     margin-top:18px;
@@ -499,35 +575,42 @@ body > main{
     font-weight:700;
 }
 
+/* Reserva altura para que las tarjetas informativas de inicio mantengan una forma uniforme. */
 .tarjeta-inicio{
     min-height:220px;
 }
 
+/* Da tamaño y espacio a los iconos de las tarjetas de inicio. */
 .tarjeta-inicio > img{
     width:52px;
     height:52px;
     padding:5px;
 }
 
+/* Usa el color de enlace para los títulos de tarjetas. */
 .tarjeta h4,
 .tarjeta-inicio h3{
     color:var(--color-enlace);
 }
 
+/* Aumenta el tamaño del nombre de cada tarjeta. */
 .tarjeta h4{
     font-size:20px;
 }
 
+/* Permite que el texto de las tarjetas de inicio ocupe el espacio sobrante. */
 .tarjeta-inicio p{
     flex:1;
 }
 
+/* Mejora la legibilidad del texto dentro de tarjetas y páginas de detalle. */
 .tarjeta p,
 .tarjeta-inicio p,
 .ver-detalle-informacion p{
     line-height:1.5;
 }
 
+/* Destaca enlaces de tarjetas, información de inicio y migas de pan. */
 .tarjeta-inicio a,
 .pagina-inicio #informacion-inicio > a:not(.boton-enlace-inicio),
 .migas a{
@@ -535,35 +618,42 @@ body > main{
     font-weight:700;
 }
 
+/* Subraya los enlaces informativos para que se distingan del texto normal. */
 .tarjeta-inicio a,
 .pagina-inicio #informacion-inicio > a:not(.boton-enlace-inicio){
     text-decoration:underline;
     text-underline-offset:3px;
 }
 
+/* Mantiene la columna informativa alineada al comienzo del diseño. */
 .pagina-inicio #informacion-inicio{
     align-self:start;
 }
 
+/* Separa los párrafos de información y ajusta su lectura. */
 .pagina-inicio #informacion-inicio p{
     margin-bottom:14px;
     line-height:1.55;
 }
 
+/* Mantiene legible el enlace-botón de información sobre un fondo oscuro. */
 .pagina-inicio #informacion-inicio .boton-enlace-inicio{
     color:var(--color-texto-inverso);
     text-decoration:none;
 }
 
+/* Separa los botones de la información de inicio del texto anterior. */
 .pagina-inicio #informacion-inicio button{
     margin-top:8px;
 }
 
+/* Reduce el tamaño del texto usado como nota complementaria en inicio. */
 .pagina-inicio #informacion-inicio .nota-inicio{
     margin-top:18px;
     font-size:.92rem;
 }
 
+/* Alinea las migas de pan y permite que salten de línea si falta espacio. */
 .migas{
     display:flex;
     align-items:center;
@@ -575,20 +665,24 @@ body > main{
     font-size:.95rem;
 }
 
+/* Retira el ancho y relleno redundantes de las migas dentro del contenido principal. */
 body > main .migas{
     max-width:none;
     padding:0;
 }
 
+/* Subraya los enlaces de navegación de las migas de pan. */
 .migas a{
     text-decoration:underline;
     text-underline-offset:3px;
 }
 
+/* Diferencia el elemento actual de las migas respecto a los enlaces anteriores. */
 .migas [aria-current="page"]{
     color:var(--color-texto);
 }
 
+/* Distribuye el mensaje de bienvenida de administración y su botón de acción. */
 .admin-bienvenida{
     display:flex;
     align-items:center;
@@ -598,47 +692,57 @@ body > main .migas{
     padding:32px;
 }
 
+/* Limita el ancho y ajusta el interlineado del texto de bienvenida administrativa. */
 .admin-bienvenida > div > p:last-child{
     max-width:700px;
     line-height:1.6;
 }
 
+/* Evita que el botón de bienvenida se reduzca y elimina su margen superior. */
 .admin-bienvenida .boton-enlace-inicio{
     flex:0 0 auto;
     margin-top:0;
 }
 
+/* Aumenta el tamaño del título de las áreas de administración. */
 .admin-areas-titulo{
     font-size:1.5rem;
 }
 
+/* Reduce el espacio entre el título de áreas y la cuadrícula que sigue. */
 .admin-areas-titulo + .tarjetas{
     margin-top:16px;
 }
 
+/* Limita el ancho de las páginas que muestran información detallada. */
 .ver-detalle{
     max-width:1100px;
 }
 
+/* Separa el título de detalle del panel de información. */
 .ver-detalle > h2{
     margin-bottom:20px;
 }
 
+/* Ordena los elementos del detalle verticalmente con espacio y relleno. */
 .ver-detalle-contenido{
     gap:28px;
     padding:24px;
 }
 
+/* Divide el panel de detalle en una columna de imagen y otra de datos. */
 .ver-detalle-con-imagen{
     display:grid;
     grid-template-columns:minmax(0, 1.2fr) minmax(280px, .8fr);
 }
 
+/* Limita la altura de la imagen principal del detalle. */
 .ver-detalle-imagen{
     width:100%;
     max-height:560px;
 }
 
+/* Centra el mensaje que sustituye a una imagen ausente. */
 .ver-detalle-sin-imagen{
     display:grid;
     place-items:center;
@@ -647,6 +751,7 @@ body > main .migas{
     text-align:center;
 }
 
+/* Mantiene imágenes y logotipos ajustados al espacio sin deformarlos. */
 .header-action img,
 .nav-header a img,
 .marca-inicio img,
@@ -657,6 +762,7 @@ body > main .migas{
     object-position:center;
 }
 
+/* Redondea los bordes de imágenes, logotipos y áreas de detalle. */
 .header-action img,
 .nav-header a img,
 .header-inicio .marca-inicio,
@@ -668,6 +774,7 @@ body > main .migas{
     border-radius:8px;
 }
 
+/* Añade fondo blanco a elementos gráficos que necesitan contraste con el tema. */
 .header-inicio .marca-inicio,
 .header-inicio .marca-inicio:hover,
 .tarjeta-inicio > img,
@@ -675,11 +782,14 @@ body > main .migas{
     background:#ffffff;
 }
 
+/* Reserva una altura mínima para el área visual del detalle. */
 .ver-detalle-imagen,
 .ver-detalle-sin-imagen{
     min-height:300px;
 }
 
+/* Apila y alinea la información textual de la página de detalle. */
+/* Organiza el panel informativo de detalle en columna y alinea su contenido al inicio. */
 .ver-detalle-informacion{
     display:flex;
     flex-direction:column;
@@ -687,10 +797,12 @@ body > main .migas{
     gap:14px;
 }
 
+/* Separa del texto el botón de acción incluido en la ficha de detalle. */
 .ver-detalle-informacion button{
     margin-top:8px;
 }
 
+/* Da estilo base al pie de página y centra su contenido. */
 footer{
     margin-top:40px;
     padding:20px;
@@ -699,24 +811,29 @@ footer{
     text-align:center;
 }
 
+/* Centra y limita el contenido del pie específico de la página de inicio. */
 .footer-inicio{
     padding:36px max(20px, calc((100% - 1120px) / 2)) 18px;
 }
 
+/* Limita el ancho de la información interna del pie de inicio. */
 .footer-inicio-contenido{
     max-width:760px;
     margin:0 auto;
 }
 
+/* Separa y ajusta el título dentro del pie de inicio. */
 .footer-inicio h2{
     margin-bottom:12px;
     font-size:1.15rem;
 }
 
+/* Mejora la legibilidad del texto del pie de inicio. */
 .footer-inicio p{
     line-height:1.6;
 }
 
+/* Presenta los datos de contacto y enlaces sociales como listas sin viñetas. */
 .footer-inicio-datos,
 .footer-inicio-redes{
     display:grid;
@@ -725,24 +842,29 @@ footer{
     list-style:none;
 }
 
+/* Separa la dirección y elimina el estilo cursivo predeterminado. */
 .footer-inicio address{
     margin-top:12px;
     font-style:normal;
 }
 
+/* Añade espacio antes del bloque de redes sociales. */
 .footer-inicio-redes{
     margin-top:18px;
 }
 
+/* Separa el botón de contacto del contenido anterior. */
 .footer-inicio-contacto button{
     margin-top:14px;
 }
 
+/* Cambia al color de acento oscuro los botones de contacto al pasar el ratón. */
 .header form button:hover,
 .footer-inicio-contacto button:hover{
     background:var(--color-acento-hover);
 }
 
+/* Separa el copyright y lo distingue con una línea y texto más pequeño. */
 .footer-inicio-copyright{
     margin-top:28px;
     padding-top:14px;
@@ -817,7 +939,7 @@ footer{
 }
 
 
-/* Accesibilidad */
+/* Accesibilidad: sustituye los colores de la paleta al activar el tema oscuro. */
 body.tema_oscuro{
     --color-principal:#71482c;
     --color-principal-hover:#8c5c37;
@@ -838,6 +960,7 @@ body.tema_oscuro{
     color-scheme:dark;
 }
 
+/* Accesibilidad: activa una paleta de contraste alto para texto, fondos y controles. */
 body.alto_contraste{
     --color-principal:#ffff00;
     --color-principal-hover:#ffffff;
@@ -858,12 +981,14 @@ body.alto_contraste{
     color-scheme:dark;
 }
 
+/* Subraya los enlaces en alto contraste para identificarlos además del color. */
 body.alto_contraste a{
     text-decoration:underline;
     text-decoration-thickness:2px;
     text-underline-offset:2px;
 }
 
+/* Refuerza los límites de tarjetas y formularios y elimina sombras en alto contraste. */
 body.alto_contraste .tarjeta,
 body.alto_contraste .formulario_base,
 body.alto_contraste .ver-detalle-contenido{
@@ -871,97 +996,119 @@ body.alto_contraste .ver-detalle-contenido{
     box-shadow:none;
 }
 
+/* Añade un borde visible a botones y enlaces-botón en alto contraste. */
 body.alto_contraste button,
 body.alto_contraste .boton-enlace-inicio{
     border:2px solid var(--color-borde);
 }
 
+/* Aumenta el tamaño de texto cuando se activa la opción de fuente grande. */
 body.fuente_grande{
     font-size:1.2rem;
 }
 
+/* Reduce moderadamente el tamaño de texto cuando se activa la opción de fuente pequeña. */
 body.fuente_pequena{
     font-size:.85rem;
 }
 
 /* Diseño responsive */
+/* Reorganiza bienvenida, banners y detalles para tabletas y ventanas estrechas. */
 @media (max-width: 760px) {
+    /* Usa una única columna para el contenido de inicio. */
     .main-inicio{
         grid-template-columns:1fr;
     }
 
+    /* Apila el mensaje administrativo y su acción, alineándolos al comienzo. */
     .admin-bienvenida{
         align-items:flex-start;
         flex-direction:column;
         padding:24px;
     }
 
+    /* Reduce el espacio alrededor del banner en pantallas medianas. */
     .banner-inicio{
         margin-top:18px;
         padding:0 16px;
     }
 
+    /* Reduce el relleno de la ficha de detalle en ventanas estrechas. */
     .ver-detalle-contenido{
         padding:16px;
     }
 
+    /* Apila imagen y datos de detalle en una sola columna. */
     .ver-detalle-con-imagen{
         grid-template-columns:1fr;
     }
 
+    /* Ajusta la altura visible de la imagen de detalle en pantallas pequeñas. */
     .ver-detalle-imagen{
         min-height:220px;
         max-height:380px;
     }
 }
 
+/* Adapta cabecera, navegación y contenido de inicio a móviles pequeños. */
 @media (max-width: 600px) {
+    /* Apila verticalmente los elementos de cabecera y centra su texto. */
     header {
         flex-direction:column;
         padding:15px;
         text-align:center;
     }
 
+    /* Reduce el título principal dentro de la cabecera móvil. */
     header h1 {
         font-size:24px;
         margin-bottom:10px;
     }
 
+    /* Apila las opciones de cabecera y las extiende al ancho disponible. */
     header ul {
         flex-direction:column;
         width:100%;
     }
 
+    /* Reduce el espacio interno de los enlaces de navegación móvil. */
     header a {
         padding:10px;
     }
 
+    /* Añade un margen interior para evitar que el contenido toque los bordes. */
     body {
         padding:10px;
     }
 
+    /* Oculta en móvil los elementos pensados para la vista de escritorio. */
     .web{
         display:none;
     }
 
+    /* Muestra en móvil los elementos que sustituyen a la navegación de escritorio. */
     .movil{
         display:block;
     }
 
+    /* Reduce el tamaño del logotipo en pantallas móviles. */
     .marca-inicio img{
         width:min(210px, 70vw);
         height:54px;
     }
 
+    /* Ajusta los márgenes laterales del banner en móvil. */
     .banner-inicio{
         padding:0 10px;
     }
 
+    /* Reduce el espacio y mantiene el contenido de inicio dentro de la pantalla. */
     .main-inicio{
         gap:18px;
         padding:0 10px;
     }
 
+    /* Reduce el relleno de la bienvenida para aprovechar el espacio móvil. */
     .bienvenida-inicio{
         padding:20px;
     }
@@ -969,6 +1116,7 @@ body.fuente_pequena{
 
 
 /* Estilos específicos para las tarjetas de "Mis matrículas" */
+/* Distribuye las matrículas en tarjetas de ancho mínimo adaptable. */
 .mis_matriculas .tarjetas {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
@@ -976,6 +1124,7 @@ body.fuente_pequena{
     align-items: stretch;
 }
 
+/* Organiza el contenido de cada matrícula y reserva espacio para sus acciones. */
 .mis_matriculas .tarjeta {
     display: flex;
     flex-direction: column;
@@ -986,33 +1135,41 @@ body.fuente_pequena{
     transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
+/* Evita que los datos breves de una matrícula se partan en varias líneas. */
 .mis_matriculas .tarjeta p {
     white-space: nowrap;
 }
 
+/* Mantiene las matrículas activas con su opacidad normal. */
 .mis_matriculas .tarjeta-activa {
     opacity: 1;
 }
 
+/* Atenúa y desatura visualmente las matrículas canceladas. */
 .mis_matriculas .tarjeta-cancelada {
     opacity: 0.55;
     filter: saturate(0.7);
 }
 
+/* Recupera parte de la opacidad de una matrícula cancelada al pasar el puntero. */
 .mis_matriculas .tarjeta-cancelada:hover {
     opacity: 0.8;
 }
 
+/* Separa el botón de estado del resto de datos y lo alinea al inicio de la tarjeta. */
 .mis_matriculas .boton-estado-matricula {
     margin-top: 12px;
     align-self: flex-start;
 }
 
+/* En móviles, muestra las matrículas en una sola columna y permite envolver sus datos. */
 @media (max-width: 480px) {
+    /* Ajusta la cuadrícula de matrículas a una sola columna estrecha. */
     .mis_matriculas .tarjetas {
         grid-template-columns: 1fr;
     }
 
+    /* Permite que los datos largos ocupen varias líneas en pantallas pequeñas. */
     .mis_matriculas .tarjeta p {
         white-space: normal;
     }

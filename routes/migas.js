@@ -3,6 +3,7 @@ const administracion = { texto: 'Administración', href: '/administracion' };
 const actual = (texto) => ({ texto });
 const paginaSimple = (texto) => [inicio, actual(texto)];
 
+// Define las migas de pan de las páginas generales y sus jerarquías.
 const paginas = new Map([
   ['/', [actual('Inicio')]],
   ['/menu_inicio', [actual('Inicio')]],
@@ -35,6 +36,7 @@ const secciones = {
   usuarios: { texto: 'Gestión de usuarios', href: '/gestiones_administrador/gestion_usuarios' }
 };
 
+// Relaciona las vistas administrativas con su etiqueta visible.
 const paginasGestion = new Map([
   ['/gestiones_administrador/gestion_aulas', secciones.aulas.texto],
   ['/gestiones_administrador/gestion_cursos', secciones.cursos.texto],
@@ -63,6 +65,7 @@ const paginasCrud = {
   '/crud/modificar_matricula': { seccion: 'matriculas', texto: 'Modificar matrícula' }
 };
 
+// Genera la navegación contextual para páginas públicas, de gestión y formularios CRUD.
 export function crearMigas(ruta) {
   if (paginas.has(ruta)) return paginas.get(ruta);
 

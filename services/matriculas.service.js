@@ -16,6 +16,7 @@ function crearError(statusCode, message) {
     return error;
 }
 
+// Matricula a un alumno dentro de una transacción que protege el recuento de plazas.
 export async function matricularAlumno(idUsuario, idCurso) {
     const cursoId = Number(idCurso);
     if (!Number.isInteger(cursoId) || cursoId <= 0) {
@@ -141,6 +142,7 @@ export async function listarMatriculasPorUsuario(idUsuario) {
     return await query(sql, [usuarioId]);
 }
 
+// Lista solo matrículas activas con los datos básicos del alumno, curso y fecha.
 export async function listarMatriculasAdmin() {
     return await query(`
         SELECT
@@ -159,6 +161,7 @@ export async function listarMatriculasAdmin() {
     `);
 }
 
+// Devuelve el detalle opcionalmente restringido al propietario indicado.
 export async function obtenerMatriculaPorId(idMatricula, idUsuario = null) {
     const matriculaId = Number(idMatricula);
     if (!Number.isInteger(matriculaId) || matriculaId <= 0) {

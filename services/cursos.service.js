@@ -1,6 +1,7 @@
 //Aquí hacemos la consulta real a las tablas oficiales (cursos, docentes y aulas) usando JOIN para traer los nombres del docente y del aula junto a cada curso activo
 import { query } from '../db/mariadb.js';
 
+// Obtiene cursos activos junto con los nombres de sus aulas y docentes.
 export async function listarCursos() {
     const sql = `
         SELECT
@@ -26,6 +27,7 @@ export async function listarCursos() {
     return await query(sql);
 }
 
+// Carga en paralelo las opciones activas que necesitan los formularios de cursos.
 export async function listarReferenciasCurso() {
     const [aulas, docentes] = await Promise.all([
         query(`
@@ -45,6 +47,7 @@ export async function listarReferenciasCurso() {
     return { aulas, docentes };
 }
 
+// Verifica relaciones y conflictos de agenda antes de crear un curso activo.
 export async function crearCurso(curso) {
     const aula = await query(
         "SELECT id_aula FROM aulas WHERE id_aula = ? AND estado = 'activa' LIMIT 1",
@@ -121,6 +124,7 @@ export async function crearCurso(curso) {
     return { id_curso: Number(resultado.insertId) };
 }
 
+// Aplica los mismos controles de integridad y disponibilidad al editar un curso.
 export async function modificarCurso(idCurso, curso) {
     const cursosEncontrados = await query(
         "SELECT id_curso, id_docente, id_aula FROM cursos WHERE id_curso = ? AND estado = 'activo' LIMIT 1",
@@ -210,6 +214,7 @@ export async function modificarCurso(idCurso, curso) {
     return true;
 }
 
+// Desactiva un curso sin borrar matrículas ni otros datos relacionados.
 export async function desactivarCurso(idCurso) {
     const resultado = await query(
         "UPDATE cursos SET estado = 'inactivo' WHERE id_curso = ? AND estado = 'activo'",
@@ -219,6 +224,7 @@ export async function desactivarCurso(idCurso) {
     return resultado.affectedRows > 0;
 }
 
+// Interpreta el horario guardado para poder comparar días e intervalos.
 function analizarHorario(horario) {
     const coincidencia = horario.match(/^(.+)\s+(\d{2}:\d{2})-(\d{2}:\d{2})$/);
     if (!coincidencia) return null;
@@ -237,6 +243,7 @@ function analizarHorario(horario) {
     };
 }
 
+// Crea errores con código HTTP para que las rutas comuniquen validaciones y conflictos.
 function crearError(mensaje, statusCode) {
     const error = new Error(mensaje);
     error.statusCode = statusCode;

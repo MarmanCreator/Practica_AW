@@ -1,4 +1,5 @@
 // Busca el contenedor que contiene las tarjetas del listado de la página actual.
+// Añade un buscador reutilizable a los listados cuyas tarjetas se cargan dinámicamente.
 const contenedorListado = document.querySelector(".tarjetas");
 
 // Si la página no tiene un listado, no hace falta crear ni ejecutar el buscador.

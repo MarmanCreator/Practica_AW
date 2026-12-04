@@ -11,6 +11,7 @@ import {
 const router = Router();
 
 // La consulta del catálogo y sus referencias es pública.
+// Lista cursos activos con los nombres de aula y docente asociados.
 router.get('/', async (req, res) => {
     try {
         const cursos = await listarCursos();
@@ -21,6 +22,7 @@ router.get('/', async (req, res) => {
     }
 });
 
+// Proporciona aulas y docentes activos para los formularios de cursos.
 router.get('/referencias', async (req, res) => {
     try {
         const referencias = await listarReferenciasCurso();
@@ -32,6 +34,7 @@ router.get('/referencias', async (req, res) => {
 });
 
 // Las operaciones que cambian cursos requieren sesión y rol de administrador.
+// Valida las reglas del curso antes de solicitar su creación al servicio.
 router.post('/', requireAdmin, async (req, res) => {
     try {
         const curso = validarCurso(req.body);
@@ -48,6 +51,7 @@ router.post('/', requireAdmin, async (req, res) => {
     }
 });
 
+// Sustituye los datos de un curso activo después de comprobar el identificador y el contenido.
 router.put('/:id', requireAdmin, async (req, res) => {
     const idCurso = Number(req.params.id);
     if (!Number.isInteger(idCurso) || idCurso <= 0) {
@@ -73,6 +77,7 @@ router.put('/:id', requireAdmin, async (req, res) => {
     }
 });
 
+// Desactiva el curso conservando sus matrículas y referencias previas.
 router.delete('/:id', requireAdmin, async (req, res) => {
     const idCurso = Number(req.params.id);
     if (!Number.isInteger(idCurso) || idCurso <= 0) {
@@ -92,6 +97,7 @@ router.delete('/:id', requireAdmin, async (req, res) => {
     }
 });
 
+// Valida datos obligatorios, relaciones, fechas y horario en una sola entrada normalizada.
 function validarCurso(datos) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
         throw crearErrorValidacion('El cuerpo de la solicitud no es válido.');
@@ -148,6 +154,7 @@ function validarCurso(datos) {
     };
 }
 
+// Comprueba tanto el patrón como que la fecha exista realmente en el calendario.
 function fechaValida(fecha) {
     if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return false;
     const fechaParseada = new Date(`${fecha}T00:00:00Z`);
@@ -155,6 +162,7 @@ function fechaValida(fecha) {
         fechaParseada.toISOString().slice(0, 10) === fecha;
 }
 
+// Extrae días y horas del horario y descarta intervalos inválidos o días repetidos.
 function validarHorario(horario) {
     const coincidencia = horario.match(/^(.+)\s+(\d{2}:\d{2})-(\d{2}:\d{2})$/);
     if (!coincidencia) {
@@ -185,6 +193,7 @@ function validarHorario(horario) {
     };
 }
 
+// Crea un error de dominio que las rutas convierten en respuesta HTTP.
 function crearErrorValidacion(mensaje) {
     const error = new Error(mensaje);
     error.statusCode = 400;

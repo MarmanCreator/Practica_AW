@@ -1,5 +1,6 @@
 import { query } from '../db/mariadb.js';
 
+// Guarda los datos ya validados de contacto y devuelve el identificador generado.
 export async function guardarConsultaContacto(consulta) {
     const resultado = await query(`
         INSERT INTO consultas_contacto (

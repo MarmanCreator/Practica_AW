@@ -3,6 +3,7 @@ const regexEmailDocente = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const regexTelefonoDocente = /^[\d\s]+$/;
 
 // CARGAR DOCENTES PARA LOS SELECTORES
+// Completa el selector con los docentes disponibles para los formularios.
 async function cargarDocentesEnSelector() {
     const selector = document.getElementById("id_docente");
     if (!selector) return;
@@ -30,6 +31,7 @@ async function cargarDocentesEnSelector() {
     }
 }
 
+// Valida los nombres y especialidades antes de enviarlos a la API.
 function validarNombreDocente(valor, etiqueta) {
     if (!valor || valor.length > 100 || !regexLetrasDocente.test(valor)) {
         alert(`${etiqueta} es obligatorio, solo puede contener letras y espacios y no superar los 100 caracteres.`);
@@ -39,6 +41,7 @@ function validarNombreDocente(valor, etiqueta) {
 }
 
 // AÑADIR DOCENTE
+// Valida y registra un docente con los datos del formulario.
 const formularioAnyadirDocente = document.getElementById("añadir_docente");
 if (formularioAnyadirDocente) {
     formularioAnyadirDocente.addEventListener("submit", async event => {
@@ -92,6 +95,7 @@ if (formularioAnyadirDocente) {
 }
 
 // MODIFICAR DOCENTE
+// Construye y envía solo los campos modificados del docente seleccionado.
 const formularioModificarDocente = document.getElementById("modificar_docente");
 if (formularioModificarDocente) {
     formularioModificarDocente.addEventListener("submit", async event => {
@@ -168,6 +172,7 @@ if (formularioModificarDocente) {
 }
 
 // ELIMINAR DOCENTE
+// Desactiva el docente seleccionado y actualiza el listado tras el éxito.
 const formularioEliminarDocente = document.getElementById("eliminar_docente");
 if (formularioEliminarDocente) {
     formularioEliminarDocente.addEventListener("submit", async event => {

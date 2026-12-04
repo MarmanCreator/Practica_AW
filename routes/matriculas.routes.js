@@ -11,6 +11,7 @@ import {
 const router = Router();
 const requireAlumno = requireRole('alumno');
 
+// Proporciona a administración el listado global de matrículas activas.
 router.get('/admin', requireAdmin, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
@@ -22,6 +23,7 @@ router.get('/admin', requireAdmin, async (req, res) => {
     }
 });
 
+// Devuelve un detalle al administrador o al alumno propietario de la matrícula.
 router.get('/:id', requireAuth, async (req, res) => {
     const usuario = req.session.usuario;
     if (usuario.rol !== 'admin' && usuario.rol !== 'alumno') {
@@ -51,6 +53,7 @@ router.get('/:id', requireAuth, async (req, res) => {
 });
 
 // Consulta las matrículas del alumno autenticado
+// El identificador del propietario procede de la sesión, no de parámetros del cliente.
 router.get('/', requireAlumno, async (req, res) => {
     try {
         const idUsuario = req.session.usuario.id_usuario;
@@ -70,6 +73,7 @@ router.get('/', requireAlumno, async (req, res) => {
 });
 
 // Cancela o reactiva una matrícula perteneciente al alumno autenticado
+// El servicio comprueba propiedad, estado del curso y disponibilidad antes del cambio.
 router.patch('/:id/estado', requireAlumno, async (req, res) => {
     try {
         const idUsuario = req.session.usuario.id_usuario;
@@ -93,6 +97,7 @@ router.patch('/:id/estado', requireAlumno, async (req, res) => {
 
 
 // Alta de matrícula (o reactivación si el alumno ya la había cancelado)
+// Distingue entre una fila nueva y la reactivación de una matrícula previa.
 router.post('/', requireAlumno, async (req, res) => {
     try {
         // El id_usuario SIEMPRE sale de la sesión del servidor, nunca del cliente

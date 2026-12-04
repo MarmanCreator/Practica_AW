@@ -12,6 +12,7 @@ const paginasPrivadas = new Set([
 ]);
 
 // El router común sirve muchos HTML; este callback protege solo las páginas privadas.
+// Aplica autenticación o permisos de administración solo a las vistas que lo requieren.
 const paginasRouter = routerDePaginas('', (req, res, next) => {
   const pagina = req.params.pagina;
 
@@ -25,10 +26,12 @@ const paginasRouter = routerDePaginas('', (req, res, next) => {
 
 const router = Router();
 
+// Presenta la portada con el usuario de sesión, si existe.
 router.get('/', (req, res) => {
   res.render('menu_inicio', { usuario: req.session?.usuario ?? null });
 });
 
+// Mantiene disponible el catálogo en su ruta corta.
 router.get('/cursos', (req, res) => {
   res.render('catalogo_cursos', { usuario: req.session?.usuario ?? null });
 });

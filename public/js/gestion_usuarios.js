@@ -9,6 +9,7 @@ if (selectUsuarioInactivo) selectUsuarioInactivo.disabled = true;
 if (selectUsuarioActivo) selectUsuarioActivo.disabled = true;
 
 // CARGAR USUARIOS PARA EL LISTADO Y LOS SELECTORES
+// Carga usuarios una sola vez para el catálogo y los selectores de estado.
 if (contenedorTarjetas || selectUsuarioInactivo || selectUsuarioActivo) {
     cargarUsuarios().catch(error => {
         console.error("No se pudieron cargar los usuarios:", error);
@@ -77,6 +78,7 @@ async function cargarUsuarios() {
             usuarios.filter(usuario => Number(usuario.activo) === 0)
         );
     }
+    // Excluye la cuenta de la sesión actual del selector de desactivación.
     if (selectUsuarioActivo) {
         if (formularioDesactivarUsuario && !sesion?.usuario) {
             throw new Error("No se pudo identificar la sesión actual.");
@@ -203,6 +205,7 @@ async function actualizarEstadoUsuario(selector, activo) {
     }
 }
 
+// Envía los cambios de nombre o correo del usuario activo seleccionado.
 async function modificarDatosUsuario() {
     const idUsuario = Number(selectUsuarioActivo.value);
     const nombre = document.getElementById("nombre").value.trim();

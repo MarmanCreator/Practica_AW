@@ -1,5 +1,6 @@
 import { query } from '../db/mariadb.js';
 
+// Recupera los campos administrativos de todas las cuentas.
 export async function listarUsuarios() {
     return await query(`
         SELECT id_usuario, nombre, email, rol, fecha_registro, activo, imagen
@@ -8,6 +9,7 @@ export async function listarUsuarios() {
     `);
 }
 
+// Busca una cuenta por su clave primaria y devuelve null si no existe.
 export async function obtenerUsuarioPorId(idUsuario) {
     const usuarios = await query(`
         SELECT id_usuario, nombre, email, rol, fecha_registro, activo, imagen
@@ -19,6 +21,7 @@ export async function obtenerUsuarioPorId(idUsuario) {
     return usuarios[0] || null;
 }
 
+// Cambia el estado de una cuenta sin eliminar sus datos asociados.
 export async function cambiarEstadoUsuario(idUsuario, activo) {
     const usuarios = await query(
         'SELECT activo FROM usuarios WHERE id_usuario = ? LIMIT 1',
@@ -36,6 +39,7 @@ export async function cambiarEstadoUsuario(idUsuario, activo) {
     return true;
 }
 
+// Actualiza nombre y correo de una cuenta activa, controlando correos duplicados.
 export async function modificarUsuario(idUsuario, cambios) {
     const usuarios = await query(
         `SELECT nombre, email

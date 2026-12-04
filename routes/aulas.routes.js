@@ -9,6 +9,7 @@ import {
 
 const router = Router();
 
+// Publica únicamente las aulas activas para catálogos y selectores.
 router.get('/', async (req, res) => {
     try {
         const aulas = await listarAulas();
@@ -19,6 +20,7 @@ router.get('/', async (req, res) => {
     }
 });
 
+// Crea un aula tras validar los campos proporcionados por el administrador.
 router.post('/', requireAdmin, async (req, res) => {
     try {
         const aula = validarAula(req.body);
@@ -29,6 +31,7 @@ router.post('/', requireAdmin, async (req, res) => {
     }
 });
 
+// Aplica cambios parciales a un aula activa identificada por su ID.
 router.patch('/:id', requireAdmin, async (req, res) => {
     const idAula = Number(req.params.id);
     if (!Number.isInteger(idAula) || idAula <= 0) {
@@ -48,6 +51,7 @@ router.patch('/:id', requireAdmin, async (req, res) => {
     }
 });
 
+// Da de baja el aula sin borrar el registro histórico.
 router.delete('/:id', requireAdmin, async (req, res) => {
     const idAula = Number(req.params.id);
     if (!Number.isInteger(idAula) || idAula <= 0) {
@@ -67,6 +71,7 @@ router.delete('/:id', requireAdmin, async (req, res) => {
     }
 });
 
+// Admite altas completas y modificaciones parciales, validando solo los campos recibidos.
 function validarAula(datos, parcial = false) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
         throw crearErrorAula('Los datos del aula no son válidos.');
@@ -138,12 +143,14 @@ function validarAula(datos, parcial = false) {
     return aula;
 }
 
+// Crea errores de validación con el código que usará la respuesta HTTP.
 function crearErrorAula(mensaje, statusCode = 400) {
     const error = new Error(mensaje);
     error.statusCode = statusCode;
     return error;
 }
 
+// Mantiene un formato de error uniforme y evita revelar detalles internos al cliente.
 function responderErrorAula(res, error, accion) {
     const statusCode = error.statusCode || 500;
     if (statusCode >= 500) {

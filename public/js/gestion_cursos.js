@@ -1,5 +1,6 @@
 
 // AÑADIR CURSO
+// Valida los datos del formulario y crea el curso cuando sus referencias están cargadas.
 
 const formulario_anyadir_curso = document.getElementById("añadir_curso");
 const cargaReferenciasCurso = formulario_anyadir_curso
@@ -89,6 +90,7 @@ if (formulario_anyadir_curso) {
 }
 
 // PARA CARGAR AULAS Y DOCENTES EN LOS SELECTS DE AÑADIR Y MODIFICAR CURSO
+// Rellena los selectores de aula y docente compartidos por los formularios de curso.
 
 async function cargarReferenciasCurso() {
     try {
@@ -131,6 +133,7 @@ async function cargarReferenciasCurso() {
 }
 
 // ELIMINAR CURSO
+// Carga los cursos disponibles y gestiona su eliminación desde el formulario.
 
 const formulario_eliminar_curso = document.getElementById("eliminar_curso");
 if (formulario_eliminar_curso) {
@@ -167,6 +170,7 @@ if (formulario_eliminar_curso) {
 }
 
 // esta funcion carga los cursos que se muestran en el select del formulario de eliminar curso, mostrando solo los cursos activos.
+// Carga los cursos activos en el selector del formulario de eliminación.
 async function cargarCursosParaEliminar() {
     try {
         const respuesta = await fetch("/api/cursos");
@@ -199,6 +203,7 @@ async function cargarCursosParaEliminar() {
 }
 
 // MODIFICAR CURSO
+// Prepara los valores actuales, valida los cambios y actualiza el curso seleccionado.
 
 const formulario_modificar_curso = document.getElementById("modificar_curso");
 let cursosParaModificar = [];
@@ -599,6 +604,7 @@ function sanitizarEntrada(texto) {
         .replace(/'/g, "&#039;");
 }
 
+// Normaliza los días seleccionados y crea el texto de horario que se almacena para el curso.
 function crearHorario(dias, horaInicio, horaFinal) {
     const nombresDias = {
         lunes: "lunes",
@@ -620,6 +626,7 @@ function crearHorario(dias, horaInicio, horaFinal) {
     return `${diasTexto} ${horaInicio}-${horaFinal}`;
 }
 
+// Descompone el horario guardado para poder editar por separado sus días y horas.
 function analizarHorario(horario) {
     if (typeof horario !== "string") return null;
     const coincidencia = horario.trim().match(/^(.*?)\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/);

@@ -2,6 +2,7 @@ const contenedorDetalleUsuario = document.getElementById("detalle-usuario");
 const idUsuarioSolicitado = Number(new URLSearchParams(window.location.search).get("id"));
 const botonVolverUsuarios = document.getElementById("volver-usuarios");
 
+// Gestiona el regreso al panel y consulta el usuario identificado en la URL.
 if (botonVolverUsuarios) {
     botonVolverUsuarios.addEventListener("click", () => {
         window.location.href = "/gestiones_administrador/gestion_usuarios";
@@ -66,6 +67,7 @@ function mostrarDetalleUsuario(usuario) {
     contenedorDetalleUsuario.replaceChildren(titulo, contenido);
 }
 
+// Genera cada dato del perfil como texto para evitar interpretar contenido como HTML.
 function crearDatoUsuario(etiqueta, valor) {
     const parrafo = document.createElement("p");
     const fuerte = document.createElement("strong");
@@ -78,6 +80,7 @@ function formatearFechaUsuario(fecha) {
     return fecha ? String(fecha).replace("T", " ").slice(0, 19) : "No especificada";
 }
 
+// Muestra un estado de error en el área destinada al detalle.
 function mostrarErrorDetalleUsuario(mensaje) {
     const error = document.createElement("p");
     error.className = "error-catalogo";
