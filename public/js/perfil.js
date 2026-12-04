@@ -1,6 +1,5 @@
 const formularioPerfil = document.getElementById("form-perfil");
 const camposPerfil = document.getElementById("campos-perfil");
-const mensajePerfil = document.getElementById("mensaje-perfil");
 
 if (formularioPerfil) {
     cargarPerfil();
@@ -15,7 +14,7 @@ async function cargarPerfil() {
         camposPerfil.disabled = false;
     } catch (error) {
         console.error("No se pudo cargar el perfil:", error);
-        mostrarMensajePerfil(error.message || "No se pudo cargar tu perfil.", true);
+        alert(error.message || "No se pudo cargar tu perfil.");
     }
 }
 
@@ -26,20 +25,17 @@ async function guardarCambiosPerfil(event) {
     const confirmarPassword = document.getElementById("confirmar_password").value;
 
     if (passwordNueva !== confirmarPassword) {
-        mostrarMensajePerfil("La nueva contraseña y su confirmación no coinciden.", true);
+        alert("La nueva contraseña y su confirmación no coinciden.");
         return;
     }
     if (passwordNueva.length > 128) {
-        mostrarMensajePerfil("La nueva contraseña no puede superar los 128 caracteres.", true);
+        alert("La nueva contraseña no puede superar los 128 caracteres.");
         return;
     }
     if (passwordNueva) {
         const requisitosPendientes = requisitosContrasenaPendientes(passwordNueva);
         if (requisitosPendientes.length > 0) {
-            mostrarMensajePerfil(
-                `La nueva contraseña debe incluir: ${requisitosPendientes.join(", ")}.`,
-                true
-            );
+            alert(`La nueva contraseña debe incluir: ${requisitosPendientes.join(", ")}.`);
             return;
         }
     }
@@ -53,7 +49,6 @@ async function guardarCambiosPerfil(event) {
     };
 
     botonGuardar.disabled = true;
-    mostrarMensajePerfil("");
 
     try {
         const respuesta = await fetch("/api/auth/profile", {
@@ -67,7 +62,7 @@ async function guardarCambiosPerfil(event) {
         document.getElementById("password_actual").value = "";
         document.getElementById("password_nueva").value = "";
         document.getElementById("confirmar_password").value = "";
-        mostrarMensajePerfil("Tus datos se han actualizado correctamente.");
+        alert("Tus datos se han actualizado correctamente.");
 
         const saludo = document.querySelector(".header-inicio > p");
         if (saludo) {
@@ -75,7 +70,7 @@ async function guardarCambiosPerfil(event) {
         }
     } catch (error) {
         console.error("No se pudo actualizar el perfil:", error);
-        mostrarMensajePerfil(error.message || "No se pudieron guardar los cambios.", true);
+        alert(error.message || "No se pudieron guardar los cambios.");
     } finally {
         botonGuardar.disabled = false;
     }
@@ -114,11 +109,6 @@ function mostrarPerfil(usuario) {
 
 function formatearFechaPerfil(fecha) {
     return fecha ? String(fecha).replace("T", " ").slice(0, 19) : "No disponible";
-}
-
-function mostrarMensajePerfil(mensaje, esError = false) {
-    mensajePerfil.textContent = mensaje;
-    mensajePerfil.classList.toggle("error-catalogo", esError);
 }
 
 function requisitosContrasenaPendientes(contrasena) {

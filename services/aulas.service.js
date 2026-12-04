@@ -9,3 +9,60 @@ export async function listarAulas() {
     `;
     return await query(sql);
 }
+
+export async function crearAula(aula) {
+    const resultado = await query(`
+        INSERT INTO aulas (
+            nombre, edificio, planta, capacidad, equipamiento, imagen, estado
+        )
+        VALUES (?, ?, ?, ?, ?, ?, 'activa')
+    `, [
+        aula.nombre,
+        aula.edificio,
+        aula.planta,
+        aula.capacidad,
+        aula.equipamiento,
+        aula.imagen
+    ]);
+
+    return { id_aula: Number(resultado.insertId) };
+}
+
+export async function modificarAula(idAula, cambios) {
+    const aulas = await query(
+        "SELECT id_aula FROM aulas WHERE id_aula = ? AND estado = 'activa' LIMIT 1",
+        [idAula]
+    );
+    if (aulas.length === 0) return false;
+
+    const camposActualizables = [
+        'nombre',
+        'edificio',
+        'planta',
+        'capacidad',
+        'equipamiento',
+        'imagen'
+    ];
+    const campos = camposActualizables.filter(campo =>
+        Object.prototype.hasOwnProperty.call(cambios, campo)
+    );
+    const asignaciones = campos.map(campo => `${campo} = ?`);
+    const valores = campos.map(campo => cambios[campo]);
+
+    await query(
+        `UPDATE aulas SET ${asignaciones.join(', ')}
+        WHERE id_aula = ? AND estado = 'activa'`,
+        [...valores, idAula]
+    );
+
+    return true;
+}
+
+export async function desactivarAula(idAula) {
+    const resultado = await query(
+        "UPDATE aulas SET estado = 'inactiva' WHERE id_aula = ? AND estado = 'activa'",
+        [idAula]
+    );
+
+    return Number(resultado.affectedRows) > 0;
+}

@@ -106,6 +106,7 @@ if (formularioAnyadirMatricula &&
             estado: "activa"
         });
         localStorage.setItem("matriculas", JSON.stringify(matriculas));
+        alert("La matrícula se ha añadido correctamente.");
         window.location.href = "/gestiones_administrador/gestion_matriculas";
     });
 }
@@ -126,6 +127,7 @@ if (formularioEliminarMatricula) {
 
         matricula.estado = "cancelada";
         localStorage.setItem("matriculas", JSON.stringify(matriculas));
+        alert("La matrícula se ha cancelado correctamente.");
         window.location.href = "/gestiones_administrador/gestion_matriculas";
     });
 }
@@ -181,6 +183,7 @@ if (formularioModificarMatricula) {
         matricula.id_usuario = id_usuario;
         matricula.id_curso = id_curso;
         localStorage.setItem("matriculas", JSON.stringify(matriculas));
+        alert("La matrícula se ha modificado correctamente.");
         window.location.href = "/gestiones_administrador/gestion_matriculas";
     });
 }

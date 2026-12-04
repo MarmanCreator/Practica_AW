@@ -8,6 +8,7 @@ const selectUsuarioActivo = document.getElementById("id_usuario_activo");
 if (selectUsuarioInactivo) selectUsuarioInactivo.disabled = true;
 if (selectUsuarioActivo) selectUsuarioActivo.disabled = true;
 
+// CARGAR USUARIOS PARA EL LISTADO Y LOS SELECTORES
 if (contenedorTarjetas || selectUsuarioInactivo || selectUsuarioActivo) {
     cargarUsuarios().catch(error => {
         console.error("No se pudieron cargar los usuarios:", error);
@@ -20,6 +21,7 @@ if (contenedorTarjetas || selectUsuarioInactivo || selectUsuarioActivo) {
     });
 }
 
+// ACTIVAR USUARIO
 if (formularioActivarUsuario) {
     formularioActivarUsuario.addEventListener("submit", event => {
         event.preventDefault();
@@ -27,6 +29,7 @@ if (formularioActivarUsuario) {
     });
 }
 
+// DESACTIVAR USUARIO
 if (formularioDesactivarUsuario) {
     formularioDesactivarUsuario.addEventListener("submit", event => {
         event.preventDefault();
@@ -34,6 +37,7 @@ if (formularioDesactivarUsuario) {
     });
 }
 
+// MODIFICAR USUARIO
 if (formularioModificarUsuario) {
     formularioModificarUsuario.addEventListener("submit", event => {
         event.preventDefault();
@@ -42,15 +46,28 @@ if (formularioModificarUsuario) {
 }
 
 async function cargarUsuarios() {
-    const [usuarios, sesion] = await Promise.all([
-        obtenerJSON("/api/usuarios"),
+    const [respuestaUsuarios, respuestaSesion] = await Promise.all([
+        fetch("/api/usuarios", { cache: "no-store" }),
         formularioDesactivarUsuario
-            ? obtenerJSON("/api/auth/session")
+            ? fetch("/api/auth/session", { cache: "no-store" })
             : Promise.resolve(null)
     ]);
 
+    if (!respuestaUsuarios.ok) {
+        throw new Error(`Error HTTP ${respuestaUsuarios.status}`);
+    }
+
+    const usuarios = await respuestaUsuarios.json();
     if (!Array.isArray(usuarios)) {
         throw new Error("La respuesta de usuarios no tiene un formato válido.");
+    }
+
+    let sesion = null;
+    if (respuestaSesion) {
+        if (!respuestaSesion.ok) {
+            throw new Error(`Error HTTP ${respuestaSesion.status}`);
+        }
+        sesion = await respuestaSesion.json();
     }
 
     if (contenedorTarjetas) mostrarUsuarios(usuarios);
@@ -73,26 +90,6 @@ async function cargarUsuarios() {
             )
         );
     }
-}
-
-async function obtenerJSON(url, opciones = {}) {
-    const respuesta = await fetch(url, {
-        cache: "no-store",
-        ...opciones
-    });
-
-    let datos;
-    try {
-        datos = await respuesta.json();
-    } catch {
-        throw new Error("El servidor devolvió una respuesta no válida.");
-    }
-
-    if (!respuesta.ok) {
-        throw new Error(datos.error || `Error HTTP ${respuesta.status}`);
-    }
-
-    return datos;
 }
 
 function mostrarUsuarios(listaUsuarios) {
@@ -146,6 +143,7 @@ function mostrarUsuarios(listaUsuarios) {
     contenedorTarjetas.prepend(tituloUsuarios, totalUsuarios);
 }
 
+// MÉTODOS AUXILIARES DEL LISTADO Y LOS SELECTORES
 function rellenarSelector(selector, listaUsuarios) {
     while (selector.options.length > 1) {
         selector.remove(1);
@@ -184,11 +182,20 @@ async function actualizarEstadoUsuario(selector, activo) {
     }
 
     try {
-        await obtenerJSON(`/api/usuarios/${idUsuario}/estado`, {
+        const respuesta = await fetch(`/api/usuarios/${idUsuario}/estado`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ activo })
         });
+
+        const resultado = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || "No se pudo cambiar el estado del usuario.");
+        }
+
+        alert(activo === 1
+            ? "El usuario se ha activado correctamente."
+            : "El usuario se ha desactivado correctamente.");
         window.location.href = "/gestiones_administrador/gestion_usuarios";
     } catch (error) {
         console.error("No se pudo cambiar el estado del usuario:", error);
@@ -211,11 +218,18 @@ async function modificarDatosUsuario() {
     }
 
     try {
-        await obtenerJSON(`/api/usuarios/${idUsuario}`, {
+        const respuesta = await fetch(`/api/usuarios/${idUsuario}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ nombre, email })
         });
+
+        const resultado = await respuesta.json().catch(() => ({}));
+        if (!respuesta.ok) {
+            throw new Error(resultado.error || "No se pudo modificar el usuario.");
+        }
+
+        alert("Los datos del usuario se han modificado correctamente.");
         window.location.href = "/gestiones_administrador/gestion_usuarios";
     } catch (error) {
         console.error("No se pudo modificar el usuario:", error);
