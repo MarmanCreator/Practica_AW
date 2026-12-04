@@ -11,6 +11,7 @@
 
             <section class="tarjeta" aria-labelledby="titulo-datos-cuenta">
                 <h3 id="titulo-datos-cuenta">Información de la cuenta</h3>
+                <div id="perfil-imagen-contenedor" class="perfil-imagen-contenedor"></div>
                 <p><strong>ID:</strong> <span id="perfil-id">Cargando...</span></p>
                 <p><strong>Nombre:</strong> <span id="perfil-nombre">Cargando...</span></p>
                 <p><strong>Rol:</strong> <span id="perfil-rol">Cargando...</span></p>
@@ -23,26 +24,25 @@
                     <legend>Editar mis datos</legend>
 
                     <label for="nombre">Nombre:</label>
-                    <input type="text" id="nombre" name="nombre" autocomplete="name" maxlength="100" required>
+                    <input type="text" id="nombre" name="nombre" autocomplete="name" maxlength="100" placeholder="Ejemplo: Ana García" required>
 
                     <label for="email">Correo electrónico:</label>
-                    <input type="email" id="email" name="email" autocomplete="email" maxlength="150" required>
+                    <input type="email" id="email" name="email" autocomplete="email" maxlength="150" placeholder="ejemplo@correo.com" required>
 
                     <p>Para guardar los cambios, confirma tu contraseña actual. Deja los campos de nueva contraseña vacíos si no quieres cambiarla.</p>
 
                     <label for="password_actual">Contraseña actual:*</label>
-                    <input type="password" id="password_actual" name="password_actual" autocomplete="current-password" maxlength="128" required>
+                    <input type="password" id="password_actual" name="password_actual" autocomplete="current-password" maxlength="128" placeholder="Introduce tu contraseña actual" required>
 
                     <label for="password_nueva">Nueva contraseña:</label>
                     <p id="requisitos-password-perfil">Debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial.</p>
-                    <input type="password" id="password_nueva" name="password_nueva" autocomplete="new-password" maxlength="128" aria-describedby="requisitos-password-perfil">
+                    <input type="password" id="password_nueva" name="password_nueva" autocomplete="new-password" maxlength="128" placeholder="Deja vacío si no quieres cambiarla" aria-describedby="requisitos-password-perfil">
 
                     <label for="confirmar_password">Confirmar nueva contraseña:</label>
-                    <input type="password" id="confirmar_password" name="confirmar_password" autocomplete="new-password" maxlength="128" aria-describedby="requisitos-password-perfil">
+                    <input type="password" id="confirmar_password" name="confirmar_password" autocomplete="new-password" maxlength="128" placeholder="Repite la nueva contraseña" aria-describedby="requisitos-password-perfil">
 
                     <button type="submit">Guardar cambios</button>
                 </fieldset>
-                <p id="mensaje-perfil" role="status" aria-live="polite"></p>
             </form>
         </section>
     </main>

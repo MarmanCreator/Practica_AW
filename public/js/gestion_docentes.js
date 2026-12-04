@@ -1,170 +1,197 @@
-const docentesGuardados = localStorage.getItem("docentes");
+const regexLetrasDocente = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+const regexEmailDocente = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const regexTelefonoDocente = /^[\d\s]+$/;
 
-const docentes = docentesGuardados
-    ? JSON.parse(docentesGuardados)
-    : [
-        {
-            id_docente: 0,
-            nombre: "Marcos García",
-            especialidad: "Matemáticas",
-            email: "garcia@example.com",
-            telefono: "123456789",
-            foto: "",
-            activo: 1
-        },
-        {
-            id_docente: 1,
-            nombre: "Pepe López",
-            especialidad: "Física",
-            email: "lopez@example.com",
-            telefono: "987654321",
-            foto: "",
-            activo: 1
-        },
-        {
-            id_docente: 2,
-            nombre: "Antonio Martínez",
-            especialidad: "Química",
-            email: "martinez@example.com",
-            telefono: "555555555",
-            foto: "",
-            activo: 1
+// CARGAR DOCENTES PARA LOS SELECTORES
+// Completa el selector con los docentes disponibles para los formularios.
+async function cargarDocentesEnSelector() {
+    const selector = document.getElementById("id_docente");
+    if (!selector) return;
+
+    try {
+        const respuesta = await fetch("/api/docentes");
+        if (!respuesta.ok) {
+            throw new Error(`Error HTTP ${respuesta.status}`);
         }
-    ];
 
-localStorage.setItem("docentes", JSON.stringify(docentes));
+        const docentes = await respuesta.json();
+        if (!Array.isArray(docentes)) {
+            throw new Error("La respuesta de docentes no tiene el formato esperado.");
+        }
 
-const selectDocente = document.getElementById("id_docente");
-
-if (selectDocente) {
-    for (let i = 0; i < docentes.length; i++) {
-        const doc = docentes[i];
-
-        if (esActivo(doc)) {
+        for (const docente of docentes) {
             const opcion = document.createElement("option");
-            opcion.value = doc.id_docente;
-            opcion.textContent = `${doc.nombre}`.trim();
-            selectDocente.appendChild(opcion);
+            opcion.value = docente.id_docente;
+            opcion.textContent = docente.nombre;
+            selector.appendChild(opcion);
         }
+    } catch (error) {
+        console.error("Error al cargar docentes para los selectores:", error);
+        alert("No se pudieron cargar los docentes desde la base de datos.");
     }
 }
 
+// Valida los nombres y especialidades antes de enviarlos a la API.
+function validarNombreDocente(valor, etiqueta) {
+    if (!valor || valor.length > 100 || !regexLetrasDocente.test(valor)) {
+        alert(`${etiqueta} es obligatorio, solo puede contener letras y espacios y no superar los 100 caracteres.`);
+        return false;
+    }
+    return true;
+}
+
+// AÑADIR DOCENTE
+// Valida y registra un docente con los datos del formulario.
 const formularioAnyadirDocente = document.getElementById("añadir_docente");
 if (formularioAnyadirDocente) {
-    formularioAnyadirDocente.addEventListener("submit", event => {
+    formularioAnyadirDocente.addEventListener("submit", async event => {
         event.preventDefault();
-        
-       // 1. LECTURA Y SANITIZACIÓN
-        const nombre = sanitizarEntrada(document.getElementById("nombre").value.trim());
-        const especialidad = sanitizarEntrada(document.getElementById("especialidad").value.trim()); 
-        const email = sanitizarEntrada(document.getElementById("email").value.trim());
+        const nombre = document.getElementById("nombre").value.trim();
+        const especialidad = document.getElementById("especialidad").value.trim();
+        const email = document.getElementById("email").value.trim();
         const telefono = document.getElementById("telefono").value.trim();
 
-        // 2. VALIDACIONES DE SEGURIDAD (REGEX)
-        const regexLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
-        const regexTelefono = /^[\d\s]+$/; 
-        const regexEmail = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/; 
-
-        // Agrupamos la validación de todos los campos de texto
-        if (!regexLetras.test(nombre) || !regexLetras.test(especialidad)) {
-            alert("Error: En los campos de nombre y especialidad solo están permitidos letras y espacios.");
+        if (!validarNombreDocente(nombre, "El nombre") ||
+            !validarNombreDocente(especialidad, "La especialidad")) return;
+        if (email.length > 150 || !regexEmailDocente.test(email)) {
+            alert("Introduce un correo electrónico válido de hasta 150 caracteres.");
             return;
         }
-
-        // Agrupamos la validación de los datos de contacto
-        if (!regexEmail.test(email) || !regexTelefono.test(telefono)) {
-            alert("Error: El formato del correo electrónico o del teléfono no es válido.");
+        if (!telefono || telefono.length > 20 || !regexTelefonoDocente.test(telefono)) {
+            alert("El teléfono es obligatorio, solo puede contener números y espacios y no superar los 20 caracteres.");
             return;
         }
+        try {
+            const respuesta = await fetch("/api/docentes", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    nombre,
+                    email,
+                    especialidad,
+                    telefono
+                })
+            });
 
-        // 3. EJECUCIÓN (Solo si ha superado todos los return anteriores)
-        docentes.push({
-            id_docente: docentes.reduce((mayorId, docente) => Math.max(mayorId, docente.id_docente), -1) + 1,
-            nombre: nombre,
-            especialidad: especialidad, 
-            email: email,
-            telefono: telefono,
-            foto: "",
-            activo: 1
-        });
+            const resultado = await respuesta.json().catch(() => ({}));
+            if (!respuesta.ok) {
+                throw new Error(resultado.error || "No se pudo añadir el docente.");
+            }
 
-        localStorage.setItem("docentes", JSON.stringify(docentes));
-        window.location.href = "/gestiones_administrador/gestion_docentes";
+            alert("El docente se ha añadido correctamente.");
+            window.location.href = "/gestiones_administrador/gestion_docentes";
+        } catch (error) {
+            console.error("Error al añadir el docente:", error);
+            alert(error.message || "No se pudo conectar con el servidor.");
+        }
     });
 }
 
-const formularioEliminarDocente = document.getElementById("eliminar_docente");
-if (formularioEliminarDocente) {
-    formularioEliminarDocente.addEventListener("submit", event => {
-        event.preventDefault();
-        const id = Number(document.getElementById("id_docente").value);
-        const docente = docentes.find(docenteActual => docenteActual.id_docente === id);
-
-        if (!Number.isInteger(id) || !docente || !esActivo(docente)) {
-            alert("No existe ningún docente con ese ID.");
-            return;
-        }
-
-        docente.activo = 0;
-        localStorage.setItem("docentes", JSON.stringify(docentes));
-        window.location.href = "/gestiones_administrador/gestion_docentes";
-    });
-}
-
+// MODIFICAR DOCENTE
+// Construye y envía solo los campos modificados del docente seleccionado.
 const formularioModificarDocente = document.getElementById("modificar_docente");
 if (formularioModificarDocente) {
-    formularioModificarDocente.addEventListener("submit", event => {
+    formularioModificarDocente.addEventListener("submit", async event => {
         event.preventDefault();
-        const id = Number(document.getElementById("id_docente").value);
-        const docente = docentes.find(docenteActual => docenteActual.id_docente === id && esActivo(docenteActual));
-
-        if (!Number.isInteger(id) || !docente) {
-            alert("No existe ningún docente con ese ID.");
-            return;
-        }
-        // 1. LECTURA Y SANITIZACIÓN
-        const nombreIntroducido = sanitizarEntrada(document.getElementById("nombre").value.trim());
-        const especialidadIntroducida = sanitizarEntrada(document.getElementById("especialidad").value.trim());
-        const emailIntroducido = sanitizarEntrada(document.getElementById("email").value.trim());
-        const telefonoIntroducido = document.getElementById("telefono").value.trim();
-        const fotoIntroducida = sanitizarEntrada(document.getElementById("foto").value.trim());
-        const limpiarFoto = document.getElementById("limpiar_foto").checked;
-
-        // 2. VALIDACIONES DE SEGURIDAD (REGEX)
-        const regexLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
-        const regexTelefono = /^[\d\s]+$/;
-        const regexEmail = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-        // Comprobación de campos de texto agrupados (Solo si han escrito algo nuevo)
-        if ((nombreIntroducido !== "" && !regexLetras.test(nombreIntroducido)) ||
-            (especialidadIntroducida !== "" && !regexLetras.test(especialidadIntroducida))) {
-            alert("Error: En los campos de nombre y especialidad solo están permitidos letras y espacios.");
+        const idDocente = Number(document.getElementById("id_docente").value);
+        if (!Number.isInteger(idDocente) || idDocente <= 0) {
+            alert("Selecciona un docente válido.");
             return;
         }
 
-        // Comprobación de datos de contacto (Solo si han escrito algo nuevo)
-        if (emailIntroducido !== "" && !regexEmail.test(emailIntroducido)) {
-            alert("Error: El formato del correo electrónico no es válido.");
+        const cambios = {};
+        const nombre = document.getElementById("nombre").value.trim();
+        const especialidad = document.getElementById("especialidad").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const telefono = document.getElementById("telefono").value.trim();
+        const foto = document.getElementById("foto").value.trim();
+
+        if (nombre) {
+            if (!validarNombreDocente(nombre, "El nombre")) return;
+            cambios.nombre = nombre;
+        }
+        if (especialidad) {
+            if (!validarNombreDocente(especialidad, "La especialidad")) return;
+            cambios.especialidad = especialidad;
+        }
+        if (email) {
+            if (email.length > 150 || !regexEmailDocente.test(email)) {
+                alert("Introduce un correo electrónico válido de hasta 150 caracteres.");
+                return;
+            }
+            cambios.email = email;
+        }
+        if (telefono) {
+            if (telefono.length > 20 || !regexTelefonoDocente.test(telefono)) {
+                alert("El teléfono solo puede contener números y espacios y no superar los 20 caracteres.");
+                return;
+            }
+            cambios.telefono = telefono;
+        }
+        if (foto) {
+            if (foto.length > 255) {
+                alert("La ruta de la foto no puede superar los 255 caracteres.");
+                return;
+            }
+            cambios.foto = foto;
+        } else if (document.getElementById("limpiar_foto").checked) {
+            cambios.foto = null;
+        }
+
+        if (Object.keys(cambios).length === 0) {
+            alert("Introduce al menos un cambio antes de modificar el docente.");
             return;
         }
 
-        if (telefonoIntroducido !== "" && !regexTelefono.test(telefonoIntroducido)) {
-            alert("Error: El teléfono solo puede contener números y espacios.");
-            return;
+        try {
+            const respuesta = await fetch(`/api/docentes/${idDocente}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(cambios)
+            });
+
+            const resultado = await respuesta.json().catch(() => ({}));
+            if (!respuesta.ok) {
+                throw new Error(resultado.error || "No se pudo modificar el docente.");
+            }
+
+            alert("El docente se ha modificado correctamente.");
+            window.location.href = "/gestiones_administrador/gestion_docentes";
+        } catch (error) {
+            console.error("Error al modificar el docente:", error);
+            alert(error.message || "No se pudo conectar con el servidor.");
         }
-
-        
-        if (nombreIntroducido !== "") docente.nombre = nombreIntroducido;
-        if (especialidadIntroducida !== "") docente.especialidad = especialidadIntroducida;
-        if (emailIntroducido !== "") docente.email = emailIntroducido;
-        if (telefonoIntroducido !== "") docente.telefono = telefonoIntroducido;
-        if (fotoIntroducida !== "") docente.foto = fotoIntroducida;
-        else if (limpiarFoto) docente.foto = "";
-
-        localStorage.setItem("docentes", JSON.stringify(docentes));
-        window.location.href = "/gestiones_administrador/gestion_docentes";
     });
 }
+
+// ELIMINAR DOCENTE
+// Desactiva el docente seleccionado y actualiza el listado tras el éxito.
+const formularioEliminarDocente = document.getElementById("eliminar_docente");
+if (formularioEliminarDocente) {
+    formularioEliminarDocente.addEventListener("submit", async event => {
+        event.preventDefault();
+        const idDocente = Number(document.getElementById("id_docente").value);
+        if (!Number.isInteger(idDocente) || idDocente <= 0) {
+            alert("Selecciona un docente válido.");
+            return;
+        }
+
+        try {
+            const respuesta = await fetch(`/api/docentes/${idDocente}`, { method: "DELETE" });
+            const resultado = await respuesta.json().catch(() => ({}));
+            if (!respuesta.ok) {
+                throw new Error(resultado.error || "No se pudo desactivar el docente.");
+            }
+
+            alert("El docente se ha desactivado correctamente.");
+            window.location.href = "/gestiones_administrador/gestion_docentes";
+        } catch (error) {
+            console.error("Error al desactivar el docente:", error);
+            alert(error.message || "No se pudo conectar con el servidor.");
+        }
+    });
+}
+
 const contenedorTarjetas = document.querySelector(".tarjetas");
 
 // 1. Crea un párrafo <p><strong>Etiqueta: </strong>Valor</p> sin usar innerHTML (evita XSS)
@@ -201,11 +228,14 @@ function mostrarDocentes(listaDocentes) {
         const docenteActual = listaDocentes[i];
         const card = document.createElement("article");
         card.className = "tarjeta";
+        card.dataset.busqueda = docenteActual.nombre || "";
 
         // Si el docente tiene foto en la BD, aseguramos que la ruta empiece por "/"
         if (docenteActual.foto) {
             const img = document.createElement("img");
-            img.src = docenteActual.foto.startsWith("/") ? docenteActual.foto : "/" + docenteActual.foto;
+            img.src = /^https?:\/\//i.test(docenteActual.foto) || docenteActual.foto.startsWith("/")
+                ? docenteActual.foto
+                : "/" + docenteActual.foto;
             img.alt = "Foto de " + docenteActual.nombre;
             card.appendChild(img);
         }
@@ -248,16 +278,4 @@ if (contenedorTarjetas) {
         .catch(() => mostrarErrorDocentes("No se pudo cargar el listado de docentes."));
 }
 
-// Función para neutralizar etiquetas HTML y evitar inyecciones XSS
-function sanitizarEntrada(texto) {
-    return String(texto)
-        .replace(/&(?!(amp|lt|gt|quot|#039);)/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-}
-
-function esActivo(docente) {
-    return docente.activo === 1;
-}
+cargarDocentesEnSelector();

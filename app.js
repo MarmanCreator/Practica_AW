@@ -11,6 +11,8 @@ import authRouter from './routes/auth.routes.js';
 import { requireAdmin } from './routes/auth.middleware.js';
 import docentesApiRouter from './routes/docentes.routes.js';
 import matriculasApiRouter from './routes/matriculas.routes.js';
+import usuariosApiRouter from './routes/usuarios.routes.js';
+import contactoApiRouter from './routes/contacto.routes.js';
 import { crearMigas } from './routes/migas.js';
 
 
@@ -33,9 +35,11 @@ app.set('view engine', 'ejs');
 
 // ---------- Middlewares ----------
 app.use((req, res, next) => {
+  // Registra el método y la ruta para facilitar el seguimiento de las peticiones.
   console.log(req.method, req.url);
   next();
 });
+// Decodifica formularios y JSON antes de que los reciban las rutas.
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
@@ -63,6 +67,7 @@ app.use(express.static(PUBLIC));
 app.use('/public', express.static(PUBLIC));
 
 app.use((req, res, next) => {
+  // Expone migas de pan calculadas para la ruta actual a las plantillas EJS.
   res.locals.migas = crearMigas(req.path);
   next();
 });
@@ -74,20 +79,25 @@ app.use('/gestiones_administrador', requireAdmin, adminRouter);
 app.use('/api/cursos', cursosApiRouter);
 app.use('/api/docentes', docentesApiRouter);
 app.use('/api/aulas', aulasApiRouter);
+app.use('/api/usuarios', usuariosApiRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/matriculas', matriculasApiRouter);
+app.use('/api/contacto', contactoApiRouter);
 app.use('/', publicasRouter);                           // /  y  /aulas, /catalogo_cursos...
 
 // ---------- 404 y errores (siempre al final) ----------
+// Responde a rutas que no han sido atendidas por ninguno de los routers.
 app.use((req, res) => {
   res.status(404).send('404 - Página no encontrada');
 });
 
+// Evita exponer detalles internos de los errores al cliente.
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).send('Error interno del servidor');
 });
 
+// Inicia el servidor en el puerto configurado o en el puerto local predeterminado.
 app.listen(PORT, () => {
   console.log(`Servidor en http://localhost:${PORT}`);
 });

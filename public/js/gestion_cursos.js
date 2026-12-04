@@ -1,32 +1,6 @@
 
-// Los datos de matrículas siguen en localStorage de forma provisional;
-// la identidad del usuario, en cambio, se consulta a la sesión del servidor.
-// esto que queda de localStorage es provisional solo para el boton de matricularse
-// cuando ya este hecho todo el tema de las matriculas con la BBDD ya no hara falta
-const cursosGuardados = localStorage.getItem("cursos");
-
-const cursos = cursosGuardados ? JSON.parse(cursosGuardados) : [];
-
-const matriculasGuardadas = localStorage.getItem("matriculas");
-
-const matriculas = matriculasGuardadas ? JSON.parse(matriculasGuardadas) : [];
-
-//y esto para rellenar el select de cursos en el formulario de añadir matrícula, mostrando solo los cursos activos.
-const selectCurso = document.getElementById("id_curso");
-if (selectCurso) {
-    for (let i = 0; i < cursos.length; i++) {
-        const curso = cursos[i];
-
-        if (esCursoActivo(curso)) {
-            const opcion = document.createElement("option");
-            opcion.value = curso.id_curso;
-            opcion.textContent = `${curso.nombre}`.trim();
-            selectCurso.appendChild(opcion);
-        }
-    }
-}
-
 // AÑADIR CURSO
+// Valida los datos del formulario y crea el curso cuando sus referencias están cargadas.
 
 const formulario_anyadir_curso = document.getElementById("añadir_curso");
 const cargaReferenciasCurso = formulario_anyadir_curso
@@ -115,6 +89,9 @@ if (formulario_anyadir_curso) {
     });
 }
 
+// PARA CARGAR AULAS Y DOCENTES EN LOS SELECTS DE AÑADIR Y MODIFICAR CURSO
+// Rellena los selectores de aula y docente compartidos por los formularios de curso.
+
 async function cargarReferenciasCurso() {
     try {
         const respuesta = await fetch("/api/cursos/referencias");
@@ -156,6 +133,7 @@ async function cargarReferenciasCurso() {
 }
 
 // ELIMINAR CURSO
+// Carga los cursos disponibles y gestiona su eliminación desde el formulario.
 
 const formulario_eliminar_curso = document.getElementById("eliminar_curso");
 if (formulario_eliminar_curso) {
@@ -192,6 +170,7 @@ if (formulario_eliminar_curso) {
 }
 
 // esta funcion carga los cursos que se muestran en el select del formulario de eliminar curso, mostrando solo los cursos activos.
+// Carga los cursos activos en el selector del formulario de eliminación.
 async function cargarCursosParaEliminar() {
     try {
         const respuesta = await fetch("/api/cursos");
@@ -224,6 +203,7 @@ async function cargarCursosParaEliminar() {
 }
 
 // MODIFICAR CURSO
+// Prepara los valores actuales, valida los cambios y actualiza el curso seleccionado.
 
 const formulario_modificar_curso = document.getElementById("modificar_curso");
 let cursosParaModificar = [];
@@ -511,12 +491,15 @@ function mostrarCursos(listaCursos) {
         const cursoActual = listaCursos[i];
         const card = document.createElement('article');
         card.className = 'tarjeta';
+        card.dataset.busqueda = cursoActual.nombre || "";
 
         // Si el curso tiene ruta de imagen en la BD, creamos la etiqueta <img>
         if (cursoActual.imagen) {
             const img = document.createElement('img');
             // Nos aseguramos de que la ruta empiece por "/" para que Express la busque desde la carpeta public/
-            img.src = cursoActual.imagen.startsWith('/') ? cursoActual.imagen : '/' + cursoActual.imagen;
+            img.src = /^https?:\/\//i.test(cursoActual.imagen) || cursoActual.imagen.startsWith('/')
+                ? cursoActual.imagen
+                : '/' + cursoActual.imagen;
             img.alt = 'Imagen del curso ' + cursoActual.nombre;
             card.appendChild(img);
         }
@@ -546,8 +529,7 @@ function mostrarCursos(listaCursos) {
         card.appendChild(crearParrafoDato("Aula", nombreAula));
         card.appendChild(crearParrafoDato("Docente", nombreDocente));
 
-        // Si hay un alumno activo logueado, le añadimos el botón de matricularse
-        // (las matrículas siguen usando localStorage de forma provisional hasta la entrega final)
+        // Si hay un alumno activo logueado, le añadimos el botón de matricularse.
         if (usuarioActual && usuarioActual.activo === 1 && usuarioActual.rol === "alumno") {
             const button = document.createElement("button");
             button.type = "button";
@@ -624,10 +606,7 @@ function sanitizarEntrada(texto) {
         .replace(/'/g, "&#039;");
 }
 
-function esCursoActivo(curso) {
-    return curso.estado === "activo";
-}
-
+// Normaliza los días seleccionados y crea el texto de horario que se almacena para el curso.
 function crearHorario(dias, horaInicio, horaFinal) {
     const nombresDias = {
         lunes: "lunes",
@@ -649,6 +628,7 @@ function crearHorario(dias, horaInicio, horaFinal) {
     return `${diasTexto} ${horaInicio}-${horaFinal}`;
 }
 
+// Descompone el horario guardado para poder editar por separado sus días y horas.
 function analizarHorario(horario) {
     if (typeof horario !== "string") return null;
     const coincidencia = horario.trim().match(/^(.*?)\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/);
@@ -673,11 +653,4 @@ function analizarHorario(horario) {
         hora_inicio: coincidencia[2],
         hora_final: coincidencia[3]
     };
-}
-
-function fechaHoraActual() {
-    const ahora = new Date();
-    const formato = numero => String(numero).padStart(2, "0");
-    return `${ahora.getFullYear()}-${formato(ahora.getMonth() + 1)}-${formato(ahora.getDate())} ` +
-        `${formato(ahora.getHours())}:${formato(ahora.getMinutes())}:${formato(ahora.getSeconds())}`;
 }

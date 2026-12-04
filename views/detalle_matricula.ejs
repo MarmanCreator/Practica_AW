@@ -1,0 +1,19 @@
+<%- include('partials/header', {
+    titulo: "Detalle de la matrícula",
+    claseBody: "",
+    scriptExtra: ["/js/detalle_matricula.js"]
+}) %>
+
+        <main>
+            <button
+                type="button"
+                id="volver-matriculas"
+                data-destino="<%= usuario && usuario.rol === 'admin' ? '/gestiones_administrador/gestion_matriculas' : '/mis_matriculas' %>">
+                Volver a las matrículas
+            </button>
+            <section class="ver-detalle" id="detalle-matricula" aria-live="polite">
+                <p>Cargando el detalle de la matrícula...</p>
+            </section>
+        </main>
+
+<%- include('partials/footer') %>

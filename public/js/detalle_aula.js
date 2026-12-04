@@ -2,6 +2,7 @@ const contenedorDetalleAula = document.getElementById("detalle-aula");
 const idAulaSolicitada = Number(new URLSearchParams(window.location.search).get("id"));
 const botonVolverAulas = document.getElementById("volver-aulas");
 
+// Devuelve al listado y carga el detalle únicamente en la página correspondiente.
 if (botonVolverAulas) {
     botonVolverAulas.addEventListener("click", () => {
         window.location.href = "/aulas";
@@ -42,12 +43,13 @@ async function cargarDetalleAula() {
     }
 }
 
+// Construye el detalle con nodos de texto y muestra un estado alternativo si falta la imagen.
 function mostrarDetalleAula(aula) {
     const titulo = document.createElement("h2");
     titulo.textContent = aula.nombre;
 
     const contenido = document.createElement("div");
-    contenido.className = "ver-detalle-contenido";
+    contenido.className = "ver-detalle-contenido ver-detalle-con-imagen";
 
     const informacion = document.createElement("div");
     informacion.className = "ver-detalle-informacion";
@@ -58,6 +60,21 @@ function mostrarDetalleAula(aula) {
         crearDatoAula("Capacidad", aula.capacidad),
         crearDatoAula("Equipamiento", aula.equipamiento || "Sin equipamiento especificado")
     );
+
+    if (aula.imagen) {
+        const imagen = document.createElement("img");
+        imagen.className = "ver-detalle-imagen";
+        imagen.src = /^https?:\/\//i.test(aula.imagen) || aula.imagen.startsWith("/")
+            ? aula.imagen
+            : `/${aula.imagen}`;
+        imagen.alt = `Imagen del aula ${aula.nombre}`;
+        contenido.appendChild(imagen);
+    } else {
+        const sinImagen = document.createElement("p");
+        sinImagen.className = "ver-detalle-sin-imagen";
+        sinImagen.textContent = "Este aula no tiene una imagen disponible.";
+        contenido.appendChild(sinImagen);
+    }
 
     contenido.appendChild(informacion);
     contenedorDetalleAula.replaceChildren(titulo, contenido);
@@ -71,6 +88,7 @@ function crearDatoAula(etiqueta, valor) {
     return parrafo;
 }
 
+// Reemplaza el contenido del detalle por un mensaje de error legible.
 function mostrarErrorDetalleAula(mensaje) {
     const error = document.createElement("p");
     error.className = "error-catalogo";

@@ -1,4 +1,5 @@
 
+// Prepara el contenido del inicio y adapta los accesos según la página y la sesión.
 document.addEventListener("DOMContentLoaded", () => {
     const contenidoInicio = document.getElementById("contenido-inicio");
     const informacionInicio = document.getElementById("informacion-inicio");

@@ -1,5 +1,4 @@
-// Matrículas, usuarios y cursos siguen leyéndose de localStorage en esta pantalla.
-// Esto es independiente de la sesión, que ahora se consulta al servidor.
+// Los formularios de alta/modificación y sus selectores aún usan localStorage.
 const matriculasGuardadas = localStorage.getItem("matriculas");
 
 const matriculas = matriculasGuardadas
@@ -172,6 +171,7 @@ if (formularioAnyadirMatricula &&
             console.error("Error al añadir matrícula:", error);
             alert("Error de conexión al registrar la matrícula.");
         }
+
     });
 }
 
@@ -304,6 +304,7 @@ if (formularioEliminarMatricula) {
             console.error("Error al cancelar matrícula:", error);
             alert("Error de conexión al intentar cancelar la matrícula.");
         }
+
     });
 }
 // Referencia al formulario de modificación de matrícula en la vista de administración
@@ -457,6 +458,7 @@ if (formularioModificarMatricula) {
             console.error("Error al modificar matrícula:", error);
             alert("Error de conexión al intentar modificar la matrícula.");
         }
+
     });
 }
 
@@ -483,54 +485,78 @@ if (es_mis_matriculas) {
             contenedorTarjetas.textContent = error.message || "No se pudieron cargar tus matrículas.";
         });
 } else if (contenedorTarjetas) {
-    // Esta rama pinta todas las matrículas activas de la pantalla de gestión;
-    // Express restringe esa página a administradores.
-    const fragmento = new DocumentFragment();
+    fetch("/api/matriculas/admin", { cache: "no-store" })
+        .then(async respuesta => {
+            const datos = await respuesta.json().catch(() => ({}));
+            if (!respuesta.ok) {
+                throw new Error(datos.error || `Error HTTP ${respuesta.status}`);
+            }
+            if (!Array.isArray(datos)) {
+                throw new Error("La respuesta de matrículas no tiene un formato válido.");
+            }
+            return datos;
+        })
+        .then(mostrarMatriculasAdmin)
+        .catch(error => {
+            console.error("No se pudieron cargar las matrículas:", error);
+            mostrarErrorMatriculas("No se pudo cargar la información de las matrículas.");
+        });
+}
 
+function mostrarMatriculasAdmin(listaMatriculas) {
+    const fragmento = document.createDocumentFragment();
     const titulo = document.createElement("h3");
-    titulo.textContent = "Matrículas disponibles";
+    titulo.textContent = "Matrículas activas";
 
     const total = document.createElement("p");
     total.className = "total-cursos";
     total.id = "total-matriculas";
-    const matriculasActivas = matriculas.filter(matricula => matricula.estado === "activa");
-    total.textContent = "Matrículas disponibles: " + matriculasActivas.length;
+    total.textContent = `Matrículas activas: ${listaMatriculas.length}`;
 
-    for (let i = 0; i < matriculasActivas.length; i++) {
-        const matriculaActual = matriculasActivas[i];
-        const usuarioId = matriculaActual.id_usuario;
-        const usuario = usuarios.find(usuarioActual =>
-            usuarioActual.id_usuario === usuarioId
+    if (listaMatriculas.length === 0) {
+        const vacio = document.createElement("p");
+        vacio.textContent = "No hay matrículas activas.";
+        fragmento.appendChild(vacio);
+    }
+
+    for (const matricula of listaMatriculas) {
+        const tarjeta = document.createElement("article");
+        tarjeta.className = "tarjeta";
+        tarjeta.dataset.busqueda = [
+            matricula.usuario_nombre,
+            matricula.curso_nombre
+        ].filter(Boolean).join(" ");
+
+        const cabecera = document.createElement("h4");
+        cabecera.textContent = `Matrícula ${matricula.id_matricula}`;
+        tarjeta.append(
+            cabecera,
+            crearParrafoMatricula("Alumno", matricula.usuario_nombre),
+            crearParrafoMatricula("ID del alumno", matricula.id_usuario),
+            crearParrafoMatricula("Curso", matricula.curso_nombre),
+            crearParrafoMatricula("ID del curso", matricula.id_curso),
+            crearParrafoMatricula("Fecha de matrícula", formatearFechaCorta(matricula.fecha_matricula))
         );
-        const curso = cursos.find(cursoActual =>
-            cursoActual.id_curso === matriculaActual.id_curso
-        );
-        const nombreUsuario = usuario ? usuario.nombre : "Usuario no encontrado";
-        const nombreCurso = curso ? curso.nombre : "Curso no encontrado";
-        const card = document.createElement("article");
-        card.className = "tarjeta";
 
-        card.innerHTML = `
-            <h4>Matrícula ${matriculaActual.id_matricula}</h4>
-            <p><strong>Usuario:</strong> ${sanitizarEntrada(nombreUsuario)}</p>
-            <p><strong>Id del usuario:</strong> ${usuarioId}</p>
-            <p><strong>Curso:</strong> ${nombreCurso}</p>
-            <p><strong>Id del curso:</strong> ${matriculaActual.id_curso}</p>
-            <p><strong>Fecha de matrícula:</strong> ${matriculaActual.fecha_matricula || "No disponible"}</p>
-        `;
-
-        const button = document.createElement("button");
-        button.textContent = "Editar";
-        button.addEventListener("click", () => {
-            window.location.href = `/crud/modificar_matricula?id=${matriculaActual.id_matricula}`;
+        const botonDetalle = document.createElement("button");
+        botonDetalle.type = "button";
+        botonDetalle.textContent = "Ver en detalle";
+        botonDetalle.addEventListener("click", () => {
+            window.location.href = `/detalle_matricula?id=${encodeURIComponent(matricula.id_matricula)}`;
         });
-
-        card.appendChild(button);
-        fragmento.appendChild(card);
+        tarjeta.appendChild(botonDetalle);
+        fragmento.appendChild(tarjeta);
     }
 
     contenedorTarjetas.replaceChildren(fragmento);
     contenedorTarjetas.prepend(titulo, total);
+}
+
+function mostrarErrorMatriculas(mensaje) {
+    const error = document.createElement("p");
+    error.className = "error-catalogo";
+    error.textContent = mensaje;
+    contenedorTarjetas.replaceChildren(error);
 }
 
 function mostrarMisMatriculas(listaMatriculas) {
@@ -558,6 +584,7 @@ function mostrarMisMatriculas(listaMatriculas) {
 
         const card = document.createElement("article");
         card.className = `tarjeta ${esCancelada ? "tarjeta-cancelada" : "tarjeta-activa"}`;
+        card.dataset.busqueda = matriculaActual.curso_nombre || "";
 
         // 1º Título: Matrícula "Nombre del curso"
         const cabecera = document.createElement("h4");
@@ -571,6 +598,14 @@ function mostrarMisMatriculas(listaMatriculas) {
         card.appendChild(crearParrafoMatricula("Horario", matriculaActual.horario || "No especificado"));
         card.appendChild(crearParrafoMatricula("Fechas del curso", fechasCurso));
         card.appendChild(crearParrafoMatricula("Fecha de matrícula", formatearFechaCorta(matriculaActual.fecha_matricula)));
+
+        const botonDetalle = document.createElement("button");
+        botonDetalle.type = "button";
+        botonDetalle.textContent = "Ver en detalle";
+        botonDetalle.addEventListener("click", () => {
+            window.location.href = `/detalle_matricula?id=${encodeURIComponent(matriculaActual.id_matricula)}`;
+        });
+        card.appendChild(botonDetalle);
 
         // 3º Botón de cancelar/reactivar debajo de todos los datos
         const botonEstado = document.createElement("button");
@@ -621,15 +656,6 @@ function fechaHoraActual() {
     const formato = numero => String(numero).padStart(2, "0");
     return `${ahora.getFullYear()}-${formato(ahora.getMonth() + 1)}-${formato(ahora.getDate())} ` +
         `${formato(ahora.getHours())}:${formato(ahora.getMinutes())}:${formato(ahora.getSeconds())}`;
-}
-
-function sanitizarEntrada(texto) {
-    return String(texto)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
 }
 
 async function actualizarEstadoMatricula(idMatricula, nuevoEstado, boton) {

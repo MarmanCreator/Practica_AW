@@ -1,6 +1,7 @@
 
 const formularioRegistro = document.getElementById("registro");
 
+// Comprueba los campos antes de enviar el registro al servidor.
 // Estas comprobaciones dan respuesta rápida en la interfaz; el servidor las repite
 // porque cualquier cliente podría enviar la petición sin usar este formulario.
 //Escuchamos el evento de envio del formulario. 

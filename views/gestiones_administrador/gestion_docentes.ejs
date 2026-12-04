@@ -1,7 +1,7 @@
 <%- include('../partials/header', {
     titulo: "Gestion de docentes",
     claseBody: "",
-    scriptExtra: ["/js/gestion_docentes.js"],
+    scriptExtra: ["/js/gestion_docentes.js", "/js/opcion_buscar.js"],
     saltarMigas: true
 }) %>
 <%- include('../partials/nav_admin') %>
@@ -14,7 +14,7 @@
                     <h3>Opciones de gestión</h3>
                     <button type="button" onclick="window.location.href = '/crud/anyadir_docente'">Añadir docente</button>
                     <button type="button" onclick="window.location.href = '/crud/eliminar_docente'">Eliminar docente</button>
-                    <button type="button" onclick="window.location.href = '/docentes'">Consultar docentes</button>
+                    <button type="button" onclick="document.querySelector('.tarjetas').scrollIntoView({ behavior: 'smooth' })">Consultar docentes</button>
                     <button type="button" onclick="window.location.href = '/crud/modificar_docente'">Modificar docente</button>
                 </section>
                 <section class="tarjetas"></section>

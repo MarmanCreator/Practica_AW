@@ -10,6 +10,7 @@ import {
 const router = Router();
 
 // El registro crea la cuenta, pero no inicia una sesión: después el usuario debe hacer login.
+// Devuelve el identificador recién creado y traduce errores de dominio a códigos HTTP.
 router.post('/register', async (req, res) => {
     try {
         const usuario = await registrarUsuario(req.body);
@@ -27,6 +28,7 @@ router.post('/register', async (req, res) => {
     }
 });
 
+// Verifica las credenciales y crea una sesión nueva tras autenticar al usuario.
 router.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body || {};
@@ -56,6 +58,7 @@ router.post('/login', async (req, res) => {
     }
 });
 
+// Obtiene los datos actuales del perfil autenticado y los refresca en la sesión.
 router.get('/profile', requireAuth, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
@@ -78,6 +81,7 @@ router.get('/profile', requireAuth, async (req, res) => {
     }
 });
 
+// Actualiza el perfil y mantiene sincronizada la información de sesión.
 router.put('/profile', requireAuth, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {

@@ -1,6 +1,7 @@
 //Aquí hacemos la consulta real a las tablas oficiales (cursos, docentes y aulas) usando JOIN para traer los nombres del docente y del aula junto a cada curso activo
-import { query } from '../db/mariadb.js';
+import { getConnection, query } from '../db/mariadb.js';
 
+// Obtiene cursos activos junto con los nombres de sus aulas y docentes.
 export async function listarCursos() {
     const sql = `
         SELECT
@@ -26,6 +27,7 @@ export async function listarCursos() {
     return await query(sql);
 }
 
+// Carga en paralelo las opciones activas que necesitan los formularios de cursos.
 export async function listarReferenciasCurso() {
     const [aulas, docentes] = await Promise.all([
         query(`
@@ -45,171 +47,207 @@ export async function listarReferenciasCurso() {
     return { aulas, docentes };
 }
 
+// Verifica relaciones y conflictos de agenda antes de crear un curso activo.
 export async function crearCurso(curso) {
-    const aula = await query(
-        "SELECT id_aula FROM aulas WHERE id_aula = ? AND estado = 'activa' LIMIT 1",
-        [curso.id_aula]
-    );
-    if (aula.length === 0) {
-        throw crearError("El aula seleccionada no existe o está inactiva.", 400);
-    }
+    let conn;
+    try {
+        conn = await getConnection();
+        await conn.beginTransaction();
 
-    const docente = await query(
-        "SELECT id_docente FROM docentes WHERE id_docente = ? AND activo = 1 LIMIT 1",
-        [curso.id_docente]
-    );
-    if (docente.length === 0) {
-        throw crearError("El docente seleccionado no existe o está inactivo.", 400);
-    }
-
-    const cursoConNombre = await query(
-        "SELECT id_curso FROM cursos WHERE LOWER(nombre) = LOWER(?) AND estado = 'activo' LIMIT 1",
-        [curso.nombre]
-    );
-    if (cursoConNombre.length > 0) {
-        throw crearError("Ya existe un curso activo con ese nombre.", 409);
-    }
-
-    const mismoDocenteEnAula = await query(
-        `SELECT id_curso
-        FROM cursos
-        WHERE id_aula = ? AND id_docente = ? AND estado = 'activo'
-            AND fecha_inicio <= ? AND fecha_fin >= ?
-        LIMIT 1`,
-        [curso.id_aula, curso.id_docente, curso.fecha_fin, curso.fecha_inicio]
-    );
-    if (mismoDocenteEnAula.length > 0) {
-        throw crearError("Ya existe un curso activo en esa aula con ese docente.", 409);
-    }
-
-    const cursosEnAula = await query(
-        `SELECT horario
-        FROM cursos
-        WHERE id_aula = ? AND estado = 'activo'
-            AND fecha_inicio <= ? AND fecha_fin >= ?`,
-        [curso.id_aula, curso.fecha_fin, curso.fecha_inicio]
-    );
-    const horarioNuevo = analizarHorario(curso.horario);
-    const horarioSolapado = cursosEnAula.some(cursoExistente => {
-        const horarioExistente = analizarHorario(cursoExistente.horario);
-        return horarioExistente &&
-            horarioExistente.dias.some(dia => horarioNuevo.dias.includes(dia)) &&
-            curso.hora_inicio < horarioExistente.hora_final &&
-            curso.hora_final > horarioExistente.hora_inicio;
-    });
-    if (horarioSolapado) {
-        throw crearError("Ya existe un curso en esa aula en ese horario.", 409);
-    }
-
-    const resultado = await query(
-        `INSERT INTO cursos
-            (nombre, descripcion, fecha_inicio, fecha_fin, horario, plazas, imagen, estado, id_docente, id_aula)
-        VALUES (?, ?, ?, ?, ?, ?, ?, 'activo', ?, ?)`,
-        [
-            curso.nombre,
-            curso.descripcion,
-            curso.fecha_inicio,
-            curso.fecha_fin,
-            curso.horario,
-            curso.plazas,
-            "",
-            curso.id_docente,
-            curso.id_aula
-        ]
-    );
-
-    return { id_curso: Number(resultado.insertId) };
-}
-
-export async function modificarCurso(idCurso, curso) {
-    const cursosEncontrados = await query(
-        "SELECT id_curso, id_docente, id_aula FROM cursos WHERE id_curso = ? AND estado = 'activo' LIMIT 1",
-        [idCurso]
-    );
-    if (cursosEncontrados.length === 0) return false;
-
-    const cursoActual = cursosEncontrados[0];
-    if (curso.id_aula !== cursoActual.id_aula) {
-        const aula = await query(
-            "SELECT id_aula FROM aulas WHERE id_aula = ? AND estado = 'activa' LIMIT 1",
+        const aulas = await conn.query(
+            "SELECT id_aula, capacidad FROM aulas WHERE id_aula = ? AND estado = 'activa' FOR UPDATE",
             [curso.id_aula]
         );
-        if (aula.length === 0) {
+        const aula = aulas[0];
+        if (!aula) {
             throw crearError("El aula seleccionada no existe o está inactiva.", 400);
         }
-    }
+        if (Number(curso.plazas) > Number(aula.capacidad)) {
+            throw crearError("Las plazas del curso no pueden superar la capacidad del aula.", 409);
+        }
 
-    if (curso.id_docente !== cursoActual.id_docente) {
-        const docente = await query(
+        const docentes = await conn.query(
             "SELECT id_docente FROM docentes WHERE id_docente = ? AND activo = 1 LIMIT 1",
             [curso.id_docente]
         );
-        if (docente.length === 0) {
+        if (docentes.length === 0) {
             throw crearError("El docente seleccionado no existe o está inactivo.", 400);
         }
+
+        const cursoConNombre = await conn.query(
+            "SELECT id_curso FROM cursos WHERE LOWER(nombre) = LOWER(?) AND estado = 'activo' LIMIT 1",
+            [curso.nombre]
+        );
+        if (cursoConNombre.length > 0) {
+            throw crearError("Ya existe un curso activo con ese nombre.", 409);
+        }
+
+        const mismoDocenteEnAula = await conn.query(
+            `SELECT id_curso
+            FROM cursos
+            WHERE id_aula = ? AND id_docente = ? AND estado = 'activo'
+                AND fecha_inicio <= ? AND fecha_fin >= ?
+            LIMIT 1`,
+            [curso.id_aula, curso.id_docente, curso.fecha_fin, curso.fecha_inicio]
+        );
+        if (mismoDocenteEnAula.length > 0) {
+            throw crearError("Ya existe un curso activo en esa aula con ese docente.", 409);
+        }
+
+        const cursosEnAula = await conn.query(
+            `SELECT horario
+            FROM cursos
+            WHERE id_aula = ? AND estado = 'activo'
+                AND fecha_inicio <= ? AND fecha_fin >= ?`,
+            [curso.id_aula, curso.fecha_fin, curso.fecha_inicio]
+        );
+        const horarioNuevo = analizarHorario(curso.horario);
+        const horarioSolapado = cursosEnAula.some(cursoExistente => {
+            const horarioExistente = analizarHorario(cursoExistente.horario);
+            return horarioExistente &&
+                horarioExistente.dias.some(dia => horarioNuevo.dias.includes(dia)) &&
+                curso.hora_inicio < horarioExistente.hora_final &&
+                curso.hora_final > horarioExistente.hora_inicio;
+        });
+        if (horarioSolapado) {
+            throw crearError("Ya existe un curso en esa aula en ese horario.", 409);
+        }
+
+        const resultado = await conn.query(
+            `INSERT INTO cursos
+                (nombre, descripcion, fecha_inicio, fecha_fin, horario, plazas, imagen, estado, id_docente, id_aula)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'activo', ?, ?)`,
+            [
+                curso.nombre,
+                curso.descripcion,
+                curso.fecha_inicio,
+                curso.fecha_fin,
+                curso.horario,
+                curso.plazas,
+                "",
+                curso.id_docente,
+                curso.id_aula
+            ]
+        );
+
+        await conn.commit();
+        return { id_curso: Number(resultado.insertId) };
+    } catch (error) {
+        if (conn) await conn.rollback();
+        throw error;
+    } finally {
+        if (conn) conn.release();
     }
-
-    const cursoConNombre = await query(
-        "SELECT id_curso FROM cursos WHERE LOWER(nombre) = LOWER(?) AND estado = 'activo' AND id_curso <> ? LIMIT 1",
-        [curso.nombre, idCurso]
-    );
-    if (cursoConNombre.length > 0) {
-        throw crearError("Ya existe otro curso activo con ese nombre.", 409);
-    }
-
-    const mismoDocenteEnAula = await query(
-        `SELECT id_curso
-        FROM cursos
-        WHERE id_aula = ? AND id_docente = ? AND estado = 'activo'
-            AND id_curso <> ? AND fecha_inicio <= ? AND fecha_fin >= ?
-        LIMIT 1`,
-        [curso.id_aula, curso.id_docente, idCurso, curso.fecha_fin, curso.fecha_inicio]
-    );
-    if (mismoDocenteEnAula.length > 0) {
-        throw crearError("Ya existe un curso activo en esa aula con ese docente.", 409);
-    }
-
-    const cursosEnAula = await query(
-        `SELECT horario
-        FROM cursos
-        WHERE id_aula = ? AND estado = 'activo' AND id_curso <> ?
-            AND fecha_inicio <= ? AND fecha_fin >= ?`,
-        [curso.id_aula, idCurso, curso.fecha_fin, curso.fecha_inicio]
-    );
-    const horarioNuevo = analizarHorario(curso.horario);
-    const horarioSolapado = cursosEnAula.some(cursoExistente => {
-        const horarioExistente = analizarHorario(cursoExistente.horario);
-        return horarioExistente &&
-            horarioExistente.dias.some(dia => horarioNuevo.dias.includes(dia)) &&
-            curso.hora_inicio < horarioExistente.hora_final &&
-            curso.hora_final > horarioExistente.hora_inicio;
-    });
-    if (horarioSolapado) {
-        throw crearError("Ya existe otro curso en esa aula con un horario que se solapa.", 409);
-    }
-
-    await query(
-        `UPDATE cursos
-        SET nombre = ?, descripcion = ?, fecha_inicio = ?, fecha_fin = ?,
-            horario = ?, plazas = ?, imagen = ?, id_docente = ?, id_aula = ?
-        WHERE id_curso = ? AND estado = 'activo'`,
-        [
-            curso.nombre,
-            curso.descripcion,
-            curso.fecha_inicio,
-            curso.fecha_fin,
-            curso.horario,
-            curso.plazas,
-            curso.imagen,
-            curso.id_docente,
-            curso.id_aula,
-            idCurso
-        ]
-    );
-
-    return true;
 }
 
+// Aplica los mismos controles de integridad y disponibilidad al editar un curso.
+export async function modificarCurso(idCurso, curso) {
+    let conn;
+    try {
+        conn = await getConnection();
+        await conn.beginTransaction();
+
+        const cursosEncontrados = await conn.query(
+            "SELECT id_curso, id_docente, id_aula FROM cursos WHERE id_curso = ? AND estado = 'activo' LIMIT 1 FOR UPDATE",
+            [idCurso]
+        );
+        if (cursosEncontrados.length === 0) {
+            await conn.rollback();
+            return false;
+        }
+
+        const cursoActual = cursosEncontrados[0];
+        const aulas = await conn.query(
+            "SELECT id_aula, capacidad, estado FROM aulas WHERE id_aula = ? FOR UPDATE",
+            [curso.id_aula]
+        );
+        const aula = aulas[0];
+        if (!aula || (Number(curso.id_aula) !== Number(cursoActual.id_aula) && aula.estado !== 'activa')) {
+            throw crearError("El aula seleccionada no existe o está inactiva.", 400);
+        }
+        if (Number(curso.plazas) > Number(aula.capacidad)) {
+            throw crearError("Las plazas del curso no pueden superar la capacidad del aula.", 409);
+        }
+
+        if (curso.id_docente !== cursoActual.id_docente) {
+            const docentes = await conn.query(
+                "SELECT id_docente FROM docentes WHERE id_docente = ? AND activo = 1 LIMIT 1",
+                [curso.id_docente]
+            );
+            if (docentes.length === 0) {
+                throw crearError("El docente seleccionado no existe o está inactivo.", 400);
+            }
+        }
+
+        const cursoConNombre = await conn.query(
+            "SELECT id_curso FROM cursos WHERE LOWER(nombre) = LOWER(?) AND estado = 'activo' AND id_curso <> ? LIMIT 1",
+            [curso.nombre, idCurso]
+        );
+        if (cursoConNombre.length > 0) {
+            throw crearError("Ya existe otro curso activo con ese nombre.", 409);
+        }
+
+        const mismoDocenteEnAula = await conn.query(
+            `SELECT id_curso
+            FROM cursos
+            WHERE id_aula = ? AND id_docente = ? AND estado = 'activo'
+                AND id_curso <> ? AND fecha_inicio <= ? AND fecha_fin >= ?
+            LIMIT 1`,
+            [curso.id_aula, curso.id_docente, idCurso, curso.fecha_fin, curso.fecha_inicio]
+        );
+        if (mismoDocenteEnAula.length > 0) {
+            throw crearError("Ya existe un curso activo en esa aula con ese docente.", 409);
+        }
+
+        const cursosEnAula = await conn.query(
+            `SELECT horario
+            FROM cursos
+            WHERE id_aula = ? AND estado = 'activo' AND id_curso <> ?
+                AND fecha_inicio <= ? AND fecha_fin >= ?`,
+            [curso.id_aula, idCurso, curso.fecha_fin, curso.fecha_inicio]
+        );
+        const horarioNuevo = analizarHorario(curso.horario);
+        const horarioSolapado = cursosEnAula.some(cursoExistente => {
+            const horarioExistente = analizarHorario(cursoExistente.horario);
+            return horarioExistente &&
+                horarioExistente.dias.some(dia => horarioNuevo.dias.includes(dia)) &&
+                curso.hora_inicio < horarioExistente.hora_final &&
+                curso.hora_final > horarioExistente.hora_inicio;
+        });
+        if (horarioSolapado) {
+            throw crearError("Ya existe otro curso en esa aula con un horario que se solapa.", 409);
+        }
+
+        await conn.query(
+            `UPDATE cursos
+            SET nombre = ?, descripcion = ?, fecha_inicio = ?, fecha_fin = ?,
+                horario = ?, plazas = ?, imagen = ?, id_docente = ?, id_aula = ?
+            WHERE id_curso = ? AND estado = 'activo'`,
+            [
+                curso.nombre,
+                curso.descripcion,
+                curso.fecha_inicio,
+                curso.fecha_fin,
+                curso.horario,
+                curso.plazas,
+                curso.imagen,
+                curso.id_docente,
+                curso.id_aula,
+                idCurso
+            ]
+        );
+
+        await conn.commit();
+        return true;
+    } catch (error) {
+        if (conn) await conn.rollback();
+        throw error;
+    } finally {
+        if (conn) conn.release();
+    }
+}
+
+// Desactiva un curso sin borrar matrículas ni otros datos relacionados.
 export async function desactivarCurso(idCurso) {
     const resultado = await query(
         "UPDATE cursos SET estado = 'inactivo' WHERE id_curso = ? AND estado = 'activo'",
@@ -219,6 +257,7 @@ export async function desactivarCurso(idCurso) {
     return resultado.affectedRows > 0;
 }
 
+// Interpreta el horario guardado para poder comparar días e intervalos.
 function analizarHorario(horario) {
     const coincidencia = horario.match(/^(.+)\s+(\d{2}:\d{2})-(\d{2}:\d{2})$/);
     if (!coincidencia) return null;
@@ -237,6 +276,7 @@ function analizarHorario(horario) {
     };
 }
 
+// Crea errores con código HTTP para que las rutas comuniquen validaciones y conflictos.
 function crearError(mensaje, statusCode) {
     const error = new Error(mensaje);
     error.statusCode = statusCode;

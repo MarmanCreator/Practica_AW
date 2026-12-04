@@ -1,15 +1,64 @@
 import { Router } from 'express';
-import { requireRole, requireAdmin } from './auth.middleware.js';
-import { matricularAlumno, listarMatriculasPorUsuario, cambiarEstadoMatricula, obtenerReferenciasMatriculaAdmin, 
-    modificarMatriculaAdmin, obtenerDatosModificarMatriculaAdmin, obtenerMatriculasActivasAdmin,
+
+import { requireAdmin, requireAuth, requireRole } from './auth.middleware.js';
+import { matricularAlumno, 
+    listarMatriculasPorUsuario, 
+    listarMatriculasAdmin,
+    obtenerMatriculaPorId,
+    cambiarEstadoMatricula, 
+    obtenerReferenciasMatriculaAdmin, 
+    modificarMatriculaAdmin, 
+    obtenerDatosModificarMatriculaAdmin, 
+    obtenerMatriculasActivasAdmin,
     cancelarMatriculaAdmin} from '../services/matriculas.service.js';
+
 
 const router = Router();
 const requireAlumno = requireRole('alumno');
 
+// Proporciona a administración el listado global de matrículas activas.
+router.get('/admin', requireAdmin, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        const matriculas = await listarMatriculasAdmin();
+        return res.status(200).json(matriculas);
+    } catch (error) {
+        console.error('Error al consultar matrículas para administración:', error);
+        return res.status(500).json({ error: 'Error interno al obtener las matrículas.' });
+    }
+});
 
+// Devuelve un detalle al administrador o al alumno propietario de la matrícula.
+router.get('/:id', requireAuth, async (req, res) => {
+    const usuario = req.session.usuario;
+    if (usuario.rol !== 'admin' && usuario.rol !== 'alumno') {
+        return res.status(403).json({ error: 'No tienes permiso para consultar esta matrícula.' });
+    }
+
+    try {
+        const idUsuario = usuario.rol === 'admin' ? null : usuario.id_usuario;
+        const matricula = await obtenerMatriculaPorId(req.params.id, idUsuario);
+        if (!matricula) {
+            return res.status(404).json({ error: 'No se encontró la matrícula solicitada.' });
+        }
+
+        res.set('Cache-Control', 'no-store');
+        return res.status(200).json(matricula);
+    } catch (error) {
+        const statusCode = error.statusCode || 500;
+        if (statusCode >= 500) {
+            console.error('Error al consultar el detalle de la matrícula:', error);
+        }
+        return res.status(statusCode).json({
+            error: statusCode >= 500
+                ? 'Error interno al obtener la matrícula.'
+                : error.message
+        });
+    }
+});
 
 // Consulta las matrículas del alumno autenticado
+// El identificador del propietario procede de la sesión, no de parámetros del cliente.
 router.get('/', requireAlumno, async (req, res) => {
     try {
         const idUsuario = req.session.usuario.id_usuario;
@@ -29,6 +78,7 @@ router.get('/', requireAlumno, async (req, res) => {
 });
 
 // Cancela o reactiva una matrícula perteneciente al alumno autenticado
+// El servicio comprueba propiedad, estado del curso y disponibilidad antes del cambio.
 router.patch('/:id/estado', requireAlumno, async (req, res) => {
     try {
         const idUsuario = req.session.usuario.id_usuario;
@@ -52,6 +102,7 @@ router.patch('/:id/estado', requireAlumno, async (req, res) => {
 
 
 // Alta de matrícula (o reactivación si el alumno ya la había cancelado)
+// Distingue entre una fila nueva y la reactivación de una matrícula previa.
 router.post('/', requireAlumno, async (req, res) => {
     try {
         // El id_usuario SIEMPRE sale de la sesión del servidor, nunca del cliente

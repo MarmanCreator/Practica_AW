@@ -1,5 +1,6 @@
 const formularioLogin = document.getElementById("inicio_sesion");
 
+// Envía las credenciales al servidor y redirige solo cuando inicia la sesión correctamente.
 if (formularioLogin) {
     formularioLogin.addEventListener("submit", async function (event) {
         event.preventDefault();

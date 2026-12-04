@@ -16,6 +16,7 @@ function crearError(statusCode, message) {
     return error;
 }
 
+// Matricula a un alumno dentro de una transacción que protege el recuento de plazas.
 export async function matricularAlumno(idUsuario, idCurso) {
     const cursoId = Number(idCurso);
     if (!Number.isInteger(cursoId) || cursoId <= 0) {
@@ -139,6 +140,60 @@ export async function listarMatriculasPorUsuario(idUsuario) {
     `;
 
     return await query(sql, [usuarioId]);
+}
+
+// Lista solo matrículas activas con los datos básicos del alumno, curso y fecha.
+export async function listarMatriculasAdmin() {
+    return await query(`
+        SELECT
+            m.id_matricula,
+            m.id_usuario,
+            u.nombre AS usuario_nombre,
+            m.id_curso,
+            c.nombre AS curso_nombre,
+            m.fecha_matricula,
+            m.estado
+        FROM matriculas AS m
+        INNER JOIN usuarios AS u ON u.id_usuario = m.id_usuario
+        INNER JOIN cursos AS c ON c.id_curso = m.id_curso
+        WHERE m.estado = 'activa'
+        ORDER BY m.fecha_matricula DESC, m.id_matricula DESC
+    `);
+}
+
+// Devuelve el detalle opcionalmente restringido al propietario indicado.
+export async function obtenerMatriculaPorId(idMatricula, idUsuario = null) {
+    const matriculaId = Number(idMatricula);
+    if (!Number.isInteger(matriculaId) || matriculaId <= 0) {
+        throw crearError(400, 'El identificador de la matrícula no es válido.');
+    }
+
+    const filtroPropietario = idUsuario === null ? '' : 'AND m.id_usuario = ?';
+    const parametros = idUsuario === null
+        ? [matriculaId]
+        : [matriculaId, idUsuario];
+    const filas = await query(`
+        SELECT
+            m.id_matricula,
+            m.id_usuario,
+            u.nombre AS usuario_nombre,
+            m.id_curso,
+            c.nombre AS curso_nombre,
+            c.descripcion,
+            c.horario,
+            c.fecha_inicio,
+            c.fecha_fin,
+            c.estado AS curso_estado,
+            m.fecha_matricula,
+            m.estado
+        FROM matriculas AS m
+        INNER JOIN usuarios AS u ON u.id_usuario = m.id_usuario
+        INNER JOIN cursos AS c ON c.id_curso = m.id_curso
+        WHERE m.id_matricula = ? ${filtroPropietario}
+        LIMIT 1
+    `, parametros);
+
+    return filas[0] || null;
 }
 
 

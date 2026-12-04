@@ -32,6 +32,7 @@ function aplicarPreferencias(preferencias){
 
 
 //Vamos ahora a recuperar los datos al abrir la pagina 
+// Restaura las preferencias guardadas y sincroniza los controles si el formulario está presente.
 //El evento DOMContentLoaded es un aviso de radio automático
 // que dispara el navegador cuando termina de leer y construir todo tu esqueleto HTML en memoria.
 document.addEventListener('DOMContentLoaded', () => {
@@ -66,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
 }); 
 
 //Guardar datos al pulsar guardar en el formulario 
+// Guarda y aplica las preferencias solo en páginas que incluyen este formulario.
 
 const formAccesibilidad = document.getElementById('form_accesibilidad');
 

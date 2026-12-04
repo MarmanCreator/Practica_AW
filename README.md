@@ -1,120 +1,162 @@
-# Practica AW
+# CFORMA - Aplicaciones Web
 
-Aplicacion web desarrollada con Node.js, Express, EJS y MariaDB.
+Aplicacion web de gestion de un centro de formacion, desarrollada con Node.js,
+Express, EJS y MariaDB. Permite consultar cursos, docentes y aulas; gestionar
+cuentas y cursos segun el rol; y realizar matriculas de alumnos.
 
 ## Requisitos
 
-- Node.js 20.6 o superior.
-- MariaDB instalado y en ejecucion.
-- Una base de datos MariaDB creada con el esquema oficial de la practica.
+- Node.js 20.6 o posterior.
+- npm (incluido con Node.js).
+- MariaDB y un cliente para importar scripts SQL, como phpMyAdmin o `mariadb`.
+- Un navegador web actualizado.
 
 ## Instalacion
 
-Desde la carpeta raiz del proyecto, instala las dependencias:
+1. Descarga o descomprime el proyecto en una carpeta local.
+2. Desde la raiz del proyecto, instala las dependencias fijadas en el lockfile:
 
-```powershell
-npm install
+   ```powershell
+   npm ci
+   ```
+
+3. Inicia MariaDB y prepara la base de datos siguiendo la seccion siguiente.
+4. Crea y configura el archivo `.env` siguiendo la seccion «Configuracion».
+5. Inicia la aplicacion con `npm start`.
+
+## Preparacion de la base de datos
+
+Los scripts estan en `db/` y deben importarse en este orden, una sola vez sobre
+una base de datos nueva:
+
+1. `db/aw_practica.sql`: crea la base `aw_practica` y las tablas base.
+2. `db/aw_datos.sql`: carga los datos de demostracion. Requiere el esquema y no
+   debe importarse mas de una vez porque utiliza identificadores fijos.
+3. `db/nuevas_columnas_y_tabla.sql`: incorpora las columnas adicionales de
+   imagen y la tabla usada por el formulario de contacto.
+4. `db/nuevos_datos_columnas_faltantes.sql`: asigna rutas de imagen a los datos
+   de demostracion. Requiere las columnas creadas en el paso anterior.
+
+Se pueden importar los archivos desde phpMyAdmin o ejecutarlos con un cliente
+MariaDB. En Windows, estos comandos se ejecutan desde el Simbolo del sistema
+(CMD), no desde PowerShell:
+
+```bat
+mariadb -u USUARIO_MARIADB -p < db\aw_practica.sql
+mariadb -u USUARIO_MARIADB -p < db\aw_datos.sql
+mariadb -u USUARIO_MARIADB -p < db\nuevas_columnas_y_tabla.sql
+mariadb -u USUARIO_MARIADB -p < db\nuevos_datos_columnas_faltantes.sql
 ```
+
+Sustituye `USUARIO_MARIADB` por un usuario con permisos para crear la base de
+datos y modificar sus tablas. El cliente solicitara la contrasena. Si utilizas
+phpMyAdmin, selecciona/importa cada archivo en el orden indicado.
+
+Los scripts de datos estan preparados para una instalacion local limpia. No los
+vuelvas a importar sobre una base de datos que ya tenga esos registros. Si una
+importacion se interrumpe, comprueba el estado de la base de datos antes de
+repetirla. Los datos y las contrasenas de ejemplo son exclusivamente para
+pruebas locales; no los reutilices en sistemas reales o publicos.
 
 ## Configuracion
 
-Crea un archivo `.env` en la raiz del proyecto. La aplicacion lee las variables
-de ese archivo al ejecutar `npm start` o `npm run dev`.
+Crea un archivo llamado `.env` en la raiz del proyecto con los datos de tu
+instalacion MariaDB:
 
 ```dotenv
 PORT=3000
-SESSION_SECRET=REEMPLAZAR_POR_UN_SECRETO_ALEATORIO_DE_AL_MENOS_32_CARACTERES
 NODE_ENV=development
+SESSION_SECRET=REEMPLAZAR_POR_UN_SECRETO_ALEATORIO_DE_AL_MENOS_32_CARACTERES
 DB_HOST=localhost
 DB_USER=USUARIO_MARIADB
 DB_PASS=CONTRASENA_MARIADB
 DB_NAME=aw_practica
 ```
 
-Genera un secreto de sesion aleatorio en PowerShell con:
+Puedes generar un secreto de sesion aleatorio desde PowerShell:
 
 ```powershell
 node -e "console.log(require('node:crypto').randomBytes(64).toString('hex'))"
 ```
 
-Sustituye los valores de ejemplo por los de tu instalacion local. No compartas
-ni subas el archivo `.env`: esta excluido del repositorio mediante `.gitignore`.
-La aplicacion no inicia si `SESSION_SECRET` falta o tiene menos de 32 caracteres.
-
-## Base de datos
-
-Los scripts de inicializacion estan en `db/`:
-
-1. Inicia MariaDB.
-2. Importa `db/aw_practica.sql`. Este script crea y selecciona la base de datos
-   `aw_practica` y sus tablas oficiales.
-3. Importa `db/aw_datos.sql` para cargar los datos de demostracion. Debe
-   ejecutarse despues del esquema y solo una vez en una base de datos nueva,
-   porque inserta identificadores fijos.
-4. Configura `DB_HOST`, `DB_USER`, `DB_PASS` y `DB_NAME=aw_practica` en `.env`.
-5. Comprueba que el usuario de MariaDB tenga permisos sobre `aw_practica`.
-
-Puedes importar ambos archivos desde la opcion **Importar** de phpMyAdmin o
-con un cliente MariaDB. No cambies los nombres, campos o relaciones definidos
-en el esquema oficial ni anadas tablas adicionales.
-
-La conexion de la aplicacion se configura en `db/mariadb.js`. El registro web
-solo crea cuentas con rol `alumno`; las cuentas `admin` se crean directamente
-en la base de datos. `db/aw_datos.sql` incluye cuentas de demostracion para el
-entorno local. Sus credenciales son unicamente para la practica: no las uses
-en sistemas publicos ni las reutilices. El script de datos esta pensado para
-una instalacion local nueva y contiene contrasenas de demostracion en texto
-claro, tal como indica el propio archivo.
-
-Cuando una de esas cuentas inicia sesion correctamente, la aplicacion migra
-su contrasena a un hash scrypt.
+Configura `DB_HOST`, `DB_USER`, `DB_PASS` y `DB_NAME` de acuerdo con MariaDB.
+La aplicacion no inicia si `SESSION_SECRET` no esta definido o tiene menos de
+32 caracteres. No compartas ni incluyas `.env` en la entrega: esta excluido
+mediante `.gitignore`.
 
 ## Ejecucion
 
-Inicia la aplicacion:
+Inicia el servidor:
 
 ```powershell
 npm start
 ```
 
-Para desarrollo, con reinicio automatico al cambiar archivos:
+Para desarrollo, con reinicio automatico al detectar cambios:
 
 ```powershell
 npm run dev
 ```
 
-Por defecto, la aplicacion queda disponible en `http://localhost:3000`. Si se
-define `PORT` en `.env`, se utilizara ese puerto.
+La aplicacion estara disponible en `http://localhost:3000`, salvo que se haya
+configurado otro valor para `PORT`. Para detenerla, pulsa `Ctrl+C` en la
+terminal donde se esta ejecutando.
 
-## Vistas EJS
+## Funcionalidades
 
-Express busca las vistas en `views/` y usa EJS como motor de plantillas. Para
-renderizar una vista `.ejs` desde una ruta:
+- Catalogo publico de cursos activos, docentes y aulas, con paginas de detalle.
+- Registro de alumnos e inicio/cierre de sesion.
+- Consulta y actualizacion del perfil del usuario autenticado.
+- Matriculacion de alumnos en cursos activos, consulta de sus matriculas,
+  cancelacion y reactivacion sujeta a plazas disponibles.
+- Gestion administrativa de cursos, aulas, docentes y usuarios.
+- Formulario de contacto y preferencias de accesibilidad.
 
-```js
-res.render('nombre-de-vista', { titulo: 'Mi pagina' });
-```
+El acceso a las operaciones administrativas se controla en el servidor. Las
+cuentas creadas desde el formulario de registro tienen rol `alumno`; los
+usuarios de ejemplo incluyen cuentas administrativas para pruebas locales.
+Consulta `db/aw_datos.sql` para ver los registros de demostracion. En el primer
+inicio de sesion valido, las contrasenas de demostracion en texto claro se
+actualizan a hashes scrypt.
 
-Por ejemplo, `views/catalogo_cursos.ejs` se sirve desde `/catalogo_cursos`.
-Para incluir el parcial de cabecera existente desde una vista:
+## Estructura del proyecto
 
-```ejs
-<%- include('partials/header', { titulo: 'Inicio', usuario: null }) %>
-```
+- `app.js`: configuracion e inicio de Express.
+- `routes/`: rutas de paginas, API y middleware de autenticacion/autorizacion.
+- `services/`: validacion de reglas de negocio y acceso a datos.
+- `db/`: conexion MariaDB y scripts de esquema/datos.
+- `views/`: paginas y componentes EJS.
+- `public/css/`, `public/js/`, `public/img/`, `public/images/`: estilos,
+  JavaScript del navegador e imagenes estaticas.
 
-## Sesiones
+## Sesiones y seguridad
 
-Las sesiones se gestionan en el servidor mediante `express-session`. La cookie
-usa `httpOnly`, `SameSite=Lax` y una duracion de ocho horas. Se utiliza el
-almacen de memoria predeterminado, que es adecuado solo para desarrollo local:
-las sesiones se pierden al reiniciar el servidor y no se recomienda ese almacen
-para produccion.
+Las sesiones se gestionan en el servidor con `express-session`. La cookie usa
+`HttpOnly`, `SameSite=Lax` y una duracion de ocho horas. El secreto se obtiene
+de `.env`; el codigo rota el identificador de sesion al iniciar sesion y no
+devuelve la contrasena en las respuestas de autenticacion. Las consultas de
+datos usan parametros SQL.
 
-En produccion configura `NODE_ENV=production` y sirve la aplicacion mediante
-HTTPS para que la cookie requiera una conexion segura. Tambien se necesita
-configurar un almacen de sesiones persistente.
+La aplicacion utiliza el almacen de sesiones en memoria predeterminado de
+`express-session`, adecuado solo para desarrollo local: las sesiones se pierden
+al reiniciar el servidor y este almacen no se recomienda para produccion. Para
+un despliegue real se necesita configurar un almacen persistente, HTTPS,
+`NODE_ENV=production` y un `SESSION_SECRET` propio y seguro.
 
 ## Pruebas
 
-Actualmente no hay una suite de pruebas configurada. El comando `npm test`
-termina con un mensaje de que las pruebas no estan definidas.
+No hay una suite automatizada configurada actualmente. El comando `npm test`
+no ejecuta pruebas; la comprobacion funcional requiere preparar MariaDB e
+interactuar con la aplicacion.
+
+## Preparacion de la entrega
+
+- Incluye el codigo fuente, los recursos estaticos, los scripts SQL, este
+  `README.md` y el `Manual.pdf` solicitado.
+- Incluye tambien `README.txt` para la entrega: contiene estas mismas
+  instrucciones en formato de texto.
+- No incluyas `node_modules/`, `.env` ni datos/secretos personales.
+- Comprueba que los cuatro scripts SQL se ejecutan en el orden documentado y
+  que la aplicacion inicia en el entorno de destino.
+- Genera el archivo de entrega con el nombre y formato que indique el
+  enunciado de la practica.
