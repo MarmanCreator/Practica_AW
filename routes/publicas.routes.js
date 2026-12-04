@@ -2,26 +2,19 @@ import { Router } from 'express';
 import { routerDePaginas } from './paginas.js';
 import { requireAdmin, requireAuth } from './auth.middleware.js';
 
-// Páginas de views/  ->  /aulas, /catalogo_cursos, /inicio_sesion ...
-const paginasPrivadas = new Set([
-  'cerrar_sesion',
-  'consultar_perfil',
-  'mis_matriculas',
-  'perfil',
-  'detalle_matricula'
-]);
+// Sin sesión solo se dejan públicas las vistas necesarias para entrar o registrarse.
+const paginasPublicas = new Set(['inicio_sesion', 'registro']);
 
-// El router común sirve muchos HTML; este callback protege solo las páginas privadas.
-// Aplica autenticación o permisos de administración solo a las vistas que lo requieren.
+// El router común exige sesión para las páginas y conserva las restricciones de rol.
 const paginasRouter = routerDePaginas('', (req, res, next) => {
   const pagina = req.params.pagina;
 
-  if (paginasPrivadas.has(pagina)) return requireAuth(req, res, next);
+  if (paginasPublicas.has(pagina)) return next();
   if (pagina === 'administracion' || pagina === 'detalle_usuario') {
     return requireAdmin(req, res, next);
   }
 
-  return next();
+  return requireAuth(req, res, next);
 });
 
 const router = Router();
@@ -31,8 +24,8 @@ router.get('/', (req, res) => {
   res.render('menu_inicio', { usuario: req.session?.usuario ?? null });
 });
 
-// Mantiene disponible el catálogo en su ruta corta.
-router.get('/cursos', (req, res) => {
+// El catálogo en su ruta corta también requiere una sesión.
+router.get('/cursos', requireAuth, (req, res) => {
   res.render('catalogo_cursos', { usuario: req.session?.usuario ?? null });
 });
 

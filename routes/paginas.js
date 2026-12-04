@@ -12,18 +12,20 @@ export function routerDePaginas(subcarpeta = '', autorizar = (req, res, next) =>
   const router = Router();
   const raiz = path.join(VIEWS, subcarpeta);
 
-  // La autorización se ejecuta antes de renderizar la vista solicitada.
-  // Solo se renderizan archivos existentes con un nombre de página seguro.
-  router.get('/:pagina', autorizar, (req, res, next) => {
+  // Solo se autorizan y renderizan archivos existentes con un nombre de página seguro.
+  router.get('/:pagina', (req, res, next) => {
     const nombre = req.params.pagina;
 
     // Solo letras, números, guion y guion bajo: evita rutas raras (../ etc.)
-    if (!/^[\w-]+$/.test(nombre)) return next();
+    if (!/^[\w-]+$/.test(nombre)) return next('route');
 
     const vistaEjs = path.join(raiz, `${nombre}.ejs`);
-    if (!existsSync(vistaEjs)) return next();
+    if (!existsSync(vistaEjs)) return next('route');
 
-    return res.render(vistaEjs, { usuario: req.session?.usuario ?? null });
+    res.locals.vistaPagina = vistaEjs;
+    return next();
+  }, autorizar, (req, res) => {
+    return res.render(res.locals.vistaPagina, { usuario: req.session?.usuario ?? null });
   });
 
   return router;
