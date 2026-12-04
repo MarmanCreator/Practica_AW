@@ -1,65 +1,3 @@
-// Los formularios de alta/modificación y sus selectores aún usan localStorage.
-const matriculasGuardadas = localStorage.getItem("matriculas");
-
-const matriculas = matriculasGuardadas
-    ? JSON.parse(matriculasGuardadas)
-    : [];
-localStorage.setItem("matriculas", JSON.stringify(matriculas));
-
-const usuariosGuardados = localStorage.getItem("usuarios");
-
-const usuarios = usuariosGuardados ? JSON.parse(usuariosGuardados) : [];
-
-const cursosGuardados = localStorage.getItem("cursos");
-
-const cursos = cursosGuardados ? JSON.parse(cursosGuardados) : [ ];
-
-
-// Rellena los selectores con matrículas activas y entidades relacionadas disponibles.
-const selectMatricula = document.getElementById("id_matricula");
-
-if (selectMatricula) {
-    for (let i = 0; i < matriculas.length; i++) {
-        const matric = matriculas[i];
-
-        if (matric.estado === "activa") {
-            const opcion = document.createElement("option");
-            opcion.value = matric.id_matricula;
-            opcion.textContent = `${matric.id_matricula}`.trim();
-            selectMatricula.appendChild(opcion);
-        }
-    }
-}
-// Rellena el selector con usuarios activos de tipo alumno.
-const selectUsuario = document.getElementById("id_usuario");
-
-if (selectUsuario) {
-    for (let i = 0; i < usuarios.length; i++) {
-        const user = usuarios[i];
-
-        if (user.activo === 1 && user.rol === "alumno") {
-            const opcion = document.createElement("option");
-            opcion.value = obtenerIdUsuario(user);
-            opcion.textContent = user.nombre;
-            selectUsuario.appendChild(opcion);
-        }
-    }
-}
-//y esto para rellenar el select de cursos en el formulario de añadir matrícula, mostrando solo los cursos activos.
-const selectCurso = document.getElementById("id_curso");
-if (selectCurso) {
-    for (let i = 0; i < cursos.length; i++) {
-        const curso = cursos[i];
-
-        if (curso.estado === "activo") {
-            const opcion = document.createElement("option");
-            opcion.value = curso.id_curso;
-            opcion.textContent = `${curso.nombre}`.trim();
-            selectCurso.appendChild(opcion);
-        }
-    }
-}
-
 // Referencia al formulario de alta de matrícula en la vista de administración
 const formularioAnyadirMatricula = document.getElementById("anyadir_matricula");
 
@@ -175,54 +113,6 @@ if (formularioAnyadirMatricula &&
     });
 }
 
-// const formularioAnyadirMatricula = document.getElementById("anyadir_matricula");
-// if (formularioAnyadirMatricula &&
-//     document.getElementById("id_usuario") &&
-//     document.getElementById("id_curso")) {
-//     formularioAnyadirMatricula.addEventListener("submit", event => {
-//         event.preventDefault();
-//         const id_usuario = Number(document.getElementById("id_usuario").value);
-//         const id_curso = Number(document.getElementById("id_curso").value);
-//         const usuario = usuarios.find(usuarioActual =>
-//             usuarioActual.id_usuario === id_usuario && usuarioActual.activo === 1
-//         );
-//         const curso = cursos.find(cursoActual =>
-//             cursoActual.id_curso === id_curso &&
-//             cursoActual.estado === "activo"
-//         );
-
-//         if (!Number.isInteger(id_usuario) || !usuario) {
-//             alert("No existe ningún usuario activo con ese ID.");
-//             return;
-//         }
-//         if (!Number.isInteger(id_curso) || !curso) {
-//             alert("No existe ningún curso activo con ese ID.");
-//             return;
-//         }
-//         if (matriculas.some(matricula =>
-//             matricula.id_usuario === id_usuario &&
-//             matricula.id_curso === id_curso &&
-//             matricula.estado === "activa"
-//         )) {
-//             alert("Ese usuario ya está matriculado en ese curso.");
-//             return;
-//         }
-//         if (usuario.rol !== "alumno") {
-//             alert("No se puede matricular a un administrador en un curso.");
-//             return;
-//         }
-
-//         matriculas.push({
-//             id_matricula: matriculas.reduce((mayorId, matricula) => Math.max(mayorId, matricula.id_matricula), 0) + 1,
-//             id_usuario: id_usuario,
-//             id_curso: id_curso,
-//             fecha_matricula: fechaHoraActual(),
-//             estado: "activa"
-//         });
-//         localStorage.setItem("matriculas", JSON.stringify(matriculas));
-//         window.location.href = "/gestiones_administrador/gestion_matriculas";
-//     });
-// }
 // Referencia al formulario de eliminar/cancelar matrícula en la vista de administración
 const formularioEliminarMatricula = document.getElementById("eliminar_matricula");
 
@@ -650,13 +540,6 @@ function formatearFechaCorta(fecha) {
 
 
 
-
-function fechaHoraActual() {
-    const ahora = new Date();
-    const formato = numero => String(numero).padStart(2, "0");
-    return `${ahora.getFullYear()}-${formato(ahora.getMonth() + 1)}-${formato(ahora.getDate())} ` +
-        `${formato(ahora.getHours())}:${formato(ahora.getMinutes())}:${formato(ahora.getSeconds())}`;
-}
 
 async function actualizarEstadoMatricula(idMatricula, nuevoEstado, boton) {
     if (boton) boton.disabled = true;
