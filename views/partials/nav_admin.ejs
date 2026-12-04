@@ -10,6 +10,26 @@
         <li><button type="button" disabled>Estadísticas</button></li>
     </ul>
 </nav>
+<nav class="tablet nav-admin" aria-label="Menú de administración para tablet">
+    <ul>
+        <li><button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_cursos'">Gestión de cursos</button></li>
+        <li><button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_docentes'">Gestión de docentes</button></li>
+    </ul>
+
+    <input type="checkbox" id="boton_menu_admin_tablet" class="boton_menu">
+    <label for="boton_menu_admin_tablet" class="boton_menu_label" aria-label="Abrir menú de administración">&#9776;</label>
+
+    <aside class="menu_lateral">
+        <label for="boton_menu_admin_tablet" class="cerrar_menu" aria-label="Cerrar menú">&times;</label>
+        <ul>
+            <li><button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_aulas'">Gestión de aulas</button></li>
+            <li><button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_usuarios'">Gestión de usuarios</button></li>
+            <li><button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_matriculas'">Gestión de matrículas</button></li>
+            <li><button type="button" disabled>Importación de datos</button></li>
+            <li><button type="button" disabled>Estadísticas</button></li>
+        </ul>
+    </aside>
+</nav>
 <nav class="movil nav-admin" aria-label="Menú móvil de administración">
     <ul>
         <li><button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_cursos'">Gestión de cursos</button></li>

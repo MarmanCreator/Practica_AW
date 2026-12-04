@@ -199,6 +199,10 @@ header button.header-action:hover{
     display:none;
 }
 
+.tablet{
+    display:none;
+}
+
 /* Da fondo y sombra a la barra de navegación. */
 nav{
     position:relative;
@@ -252,12 +256,6 @@ nav a,
     border:0;
     font:inherit;
 }
-
-/* Sitúa la navegación móvil de administración por encima de la cabecera fija. */
-.nav-admin.movil{
-    z-index:1001;
-}
-
 
 /* Resalta los elementos habilitados de navegación durante el hover. */
 nav a:hover,
@@ -316,6 +314,12 @@ nav a:hover,
     box-shadow:-8px 0 20px rgba(69, 10, 10, .24);
     transform:translateX(100%);
     transition:transform .2s ease;
+}
+
+/* Eleva solo el panel lateral de administración; su barra queda bajo la cabecera fija. */
+.nav-admin.movil .menu_lateral,
+.nav-admin.tablet .menu_lateral{
+    z-index:1001;
 }
 
 /* Apila verticalmente los enlaces del panel lateral. */
@@ -1055,6 +1059,45 @@ body.fuente_pequena{
     }
 }
 
+/* Muestra una navegación propia en tabletas, con menú lateral y enlaces principales visibles. */
+@media (min-width: 601px) and (max-width: 1024px) {
+    .web{
+        display:none;
+    }
+
+    .tablet{
+        display:block;
+    }
+
+    .movil{
+        display:none;
+    }
+
+    .tablet.nav-header > ul{
+        justify-content:flex-start;
+        padding-right:80px;
+    }
+
+    .tablet.nav-header a img.icono-inicio{
+        width:36px;
+    }
+
+    .tablet .boton_menu_label{
+        top:8px;
+        right:20px;
+        font-size:24px;
+    }
+
+    .tablet .menu_lateral{
+        width:min(360px, 70vw);
+    }
+
+    .tablet .menu_lateral a,
+    .tablet.nav-admin .menu_lateral button{
+        padding:14px 18px;
+    }
+}
+
 /* Adapta cabecera, navegación y contenido de inicio a móviles pequeños. */
 @media (max-width: 600px) {
     /* Apila verticalmente los elementos de cabecera y centra su texto. */
@@ -1088,6 +1131,11 @@ body.fuente_pequena{
 
     /* Oculta en móvil los elementos pensados para la vista de escritorio. */
     .web{
+        display:none;
+    }
+
+    /* Oculta la navegación de tablet para conservar la versión móvil en pantallas estrechas. */
+    .tablet{
         display:none;
     }
 
