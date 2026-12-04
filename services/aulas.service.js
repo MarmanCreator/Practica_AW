@@ -1,4 +1,4 @@
-import { query } from '../db/mariadb.js';
+import { getConnection, query } from '../db/mariadb.js';
 
 // Devuelve las aulas activas en el orden estable de su identificador.
 export async function listarAulas() {
@@ -31,33 +31,62 @@ export async function crearAula(aula) {
 
 // Actualiza solo los campos proporcionados y limita el cambio a aulas activas.
 export async function modificarAula(idAula, cambios) {
-    const aulas = await query(
-        "SELECT id_aula FROM aulas WHERE id_aula = ? AND estado = 'activa' LIMIT 1",
-        [idAula]
-    );
-    if (aulas.length === 0) return false;
+    let conn;
+    try {
+        conn = await getConnection();
+        await conn.beginTransaction();
 
-    const camposActualizables = [
-        'nombre',
-        'edificio',
-        'planta',
-        'capacidad',
-        'equipamiento',
-        'imagen'
-    ];
-    const campos = camposActualizables.filter(campo =>
-        Object.prototype.hasOwnProperty.call(cambios, campo)
-    );
-    const asignaciones = campos.map(campo => `${campo} = ?`);
-    const valores = campos.map(campo => cambios[campo]);
+        const aulas = await conn.query(
+            "SELECT id_aula FROM aulas WHERE id_aula = ? AND estado = 'activa' LIMIT 1 FOR UPDATE",
+            [idAula]
+        );
+        if (aulas.length === 0) {
+            await conn.rollback();
+            return false;
+        }
 
-    await query(
-        `UPDATE aulas SET ${asignaciones.join(', ')}
-        WHERE id_aula = ? AND estado = 'activa'`,
-        [...valores, idAula]
-    );
+        if (Object.prototype.hasOwnProperty.call(cambios, 'capacidad')) {
+            const cursos = await conn.query(
+                'SELECT MAX(plazas) AS plazas_maximas FROM cursos WHERE id_aula = ?',
+                [idAula]
+            );
+            const plazasMaximas = cursos[0].plazas_maximas;
+            if (plazasMaximas !== null && Number(cambios.capacidad) < Number(plazasMaximas)) {
+                throw crearErrorAula(
+                    `La capacidad del aula no puede ser inferior a las ${plazasMaximas} plazas del curso con mayor aforo.`,
+                    409
+                );
+            }
+        }
 
-    return true;
+        const camposActualizables = [
+            'nombre',
+            'edificio',
+            'planta',
+            'capacidad',
+            'equipamiento',
+            'imagen'
+        ];
+        const campos = camposActualizables.filter(campo =>
+            Object.prototype.hasOwnProperty.call(cambios, campo)
+        );
+        const asignaciones = campos.map(campo => `${campo} = ?`);
+        const valores = campos.map(campo => cambios[campo]);
+
+        await conn.query(
+            `UPDATE aulas SET ${asignaciones.join(', ')}
+            WHERE id_aula = ? AND estado = 'activa'`,
+            [...valores, idAula]
+        );
+
+        await conn.commit();
+        return true;
+    } catch (error) {
+        if (conn) await conn.rollback();
+        throw error;
+    } finally {
+        if (conn) conn.release();
+    }
 }
 
 // Desactiva el aula de forma lógica para conservar sus relaciones históricas.
@@ -68,4 +97,10 @@ export async function desactivarAula(idAula) {
     );
 
     return Number(resultado.affectedRows) > 0;
+}
+
+function crearErrorAula(mensaje, statusCode) {
+    const error = new Error(mensaje);
+    error.statusCode = statusCode;
+    return error;
 }
