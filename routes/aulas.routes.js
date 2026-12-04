@@ -84,7 +84,6 @@ function validarAula(datos, parcial = false) {
         'capacidad',
         'equipamiento'
     ];
-    if (parcial) camposPermitidos.push('imagen');
     if (Object.keys(datos).some(campo => !camposPermitidos.includes(campo))) {
         throw crearErrorAula('El formulario contiene campos no permitidos.');
     }
@@ -105,8 +104,7 @@ function validarAula(datos, parcial = false) {
             throw crearErrorAula('La capacidad debe ser un número entero positivo.');
         }
     }
-    for (const campo of ['equipamiento', 'imagen']) {
-        if (campo === 'imagen' && !parcial) continue;
+    for (const campo of ['equipamiento']) {
         if (!parcial || Object.prototype.hasOwnProperty.call(datos, campo)) {
             if (datos[campo] !== null && typeof datos[campo] !== 'string') {
                 throw crearErrorAula(`El campo ${campo} no es válido.`);
@@ -134,10 +132,6 @@ function validarAula(datos, parcial = false) {
             throw crearErrorAula('La planta es obligatoria y no puede superar los 20 caracteres.');
         }
     }
-    if (aula.imagen && (aula.imagen.length > 255 || !esRutaImagenValida(aula.imagen))) {
-        throw crearErrorAula('La URL de la imagen no es válida o supera los 255 caracteres.');
-    }
-
     if (Object.keys(aula).length === 0) {
         throw crearErrorAula('Introduce al menos un dato para modificar el aula.');
     }
@@ -145,19 +139,6 @@ function validarAula(datos, parcial = false) {
 }
 
 // Crea errores de validación con el código que usará la respuesta HTTP.
-function esRutaImagenValida(imagen) {
-    if (/^https?:\/\//i.test(imagen)) {
-        try {
-            const url = new URL(imagen);
-            return Boolean(url.hostname);
-        } catch {
-            return false;
-        }
-    }
-
-    return !/^[a-z][a-z\d+.-]*:/i.test(imagen) && !imagen.startsWith('//');
-}
-
 function crearErrorAula(mensaje, statusCode = 400) {
     const error = new Error(mensaje);
     error.statusCode = statusCode;

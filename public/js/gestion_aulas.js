@@ -105,7 +105,6 @@ if (formularioModificarAula) {
         const planta = document.getElementById("planta").value.trim();
         const capacidad = document.getElementById("capacidad").value.trim();
         const equipamiento = document.getElementById("equipamiento").value.trim();
-        const imagen = document.getElementById("imagen").value.trim();
 
         if (nombre) {
             if (!validarTextoAula(nombre, "El nombre", 50)) return;
@@ -131,15 +130,6 @@ if (formularioModificarAula) {
         }
         if (equipamiento) cambios.equipamiento = equipamiento;
         else if (document.getElementById("limpiar_equipamiento").checked) cambios.equipamiento = null;
-        if (imagen) {
-            if (imagen.length > 255) {
-                alert("La ruta de la imagen no puede superar los 255 caracteres.");
-                return;
-            }
-            cambios.imagen = imagen;
-        } else if (document.getElementById("limpiar_imagen").checked) {
-            cambios.imagen = null;
-        }
 
         if (Object.keys(cambios).length === 0) {
             alert("Introduce al menos un cambio antes de modificar el aula.");

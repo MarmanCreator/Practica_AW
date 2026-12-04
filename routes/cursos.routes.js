@@ -102,14 +102,12 @@ function validarCurso(datos) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
         throw crearErrorValidacion('El cuerpo de la solicitud no es válido.');
     }
+    if (Object.prototype.hasOwnProperty.call(datos, 'imagen')) {
+        throw crearErrorValidacion('La imagen del curso solo se puede gestionar directamente en la base de datos.');
+    }
 
     const nombre = typeof datos.nombre === 'string' ? datos.nombre.trim() : '';
     const descripcion = typeof datos.descripcion === 'string' ? datos.descripcion.trim() : '';
-    const imagen = datos.imagen === undefined
-        ? ''
-        : typeof datos.imagen === 'string'
-            ? datos.imagen.trim()
-            : null;
     const fecha_inicio = datos.fecha_inicio;
     const fecha_fin = datos.fecha_fin;
     const horario = typeof datos.horario === 'string' ? datos.horario.trim() : '';
@@ -122,10 +120,6 @@ function validarCurso(datos) {
     }
     if (nombre.length > 100) {
         throw crearErrorValidacion('El nombre del curso no puede superar los 100 caracteres.');
-    }
-    if (imagen === null || imagen.length > 255 ||
-        (imagen !== '' && !esRutaImagenValida(imagen))) {
-        throw crearErrorValidacion('La URL de la imagen no es válida o supera los 255 caracteres.');
     }
     if (!Number.isInteger(plazas) || plazas <= 0) {
         throw crearErrorValidacion('Las plazas deben ser un número entero mayor que cero.');
@@ -147,25 +141,11 @@ function validarCurso(datos) {
         fecha_fin,
         horario,
         plazas,
-        imagen,
         id_aula,
         id_docente,
         hora_inicio: horarioValidado.hora_inicio,
         hora_final: horarioValidado.hora_final
     };
-}
-
-function esRutaImagenValida(imagen) {
-    if (/^https?:\/\//i.test(imagen)) {
-        try {
-            const url = new URL(imagen);
-            return Boolean(url.hostname);
-        } catch {
-            return false;
-        }
-    }
-
-    return !/^[a-z][a-z\d+.-]*:/i.test(imagen) && !imagen.startsWith('//');
 }
 
 // Comprueba tanto el patrón como que la fecha exista realmente en el calendario.

@@ -221,7 +221,7 @@ export async function modificarCurso(idCurso, curso) {
         await conn.query(
             `UPDATE cursos
             SET nombre = ?, descripcion = ?, fecha_inicio = ?, fecha_fin = ?,
-                horario = ?, plazas = ?, imagen = ?, id_docente = ?, id_aula = ?
+                horario = ?, plazas = ?, id_docente = ?, id_aula = ?
             WHERE id_curso = ? AND estado = 'activo'`,
             [
                 curso.nombre,
@@ -230,7 +230,6 @@ export async function modificarCurso(idCurso, curso) {
                 curso.fecha_fin,
                 curso.horario,
                 curso.plazas,
-                curso.imagen,
                 curso.id_docente,
                 curso.id_aula,
                 idCurso

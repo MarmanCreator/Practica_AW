@@ -104,7 +104,6 @@ if (formularioModificarDocente) {
         const especialidad = document.getElementById("especialidad").value.trim();
         const email = document.getElementById("email").value.trim();
         const telefono = document.getElementById("telefono").value.trim();
-        const foto = document.getElementById("foto").value.trim();
 
         if (nombre) {
             if (!validarNombreDocente(nombre, "El nombre")) return;
@@ -127,15 +126,6 @@ if (formularioModificarDocente) {
                 return;
             }
             cambios.telefono = telefono;
-        }
-        if (foto) {
-            if (foto.length > 255) {
-                alert("La ruta de la foto no puede superar los 255 caracteres.");
-                return;
-            }
-            cambios.foto = foto;
-        } else if (document.getElementById("limpiar_foto").checked) {
-            cambios.foto = null;
         }
 
         if (Object.keys(cambios).length === 0) {

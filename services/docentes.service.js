@@ -56,7 +56,7 @@ export async function modificarDocente(idDocente, cambios) {
     );
     if (docentes.length === 0) return false;
 
-    const camposActualizables = ['nombre', 'email', 'especialidad', 'telefono', 'foto'];
+    const camposActualizables = ['nombre', 'email', 'especialidad', 'telefono'];
     const campos = camposActualizables.filter(campo =>
         Object.prototype.hasOwnProperty.call(cambios, campo)
     );

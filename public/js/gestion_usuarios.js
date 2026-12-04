@@ -210,8 +210,6 @@ async function modificarDatosUsuario() {
     const idUsuario = Number(selectUsuarioActivo.value);
     const nombre = document.getElementById("nombre").value.trim();
     const email = document.getElementById("email").value.trim();
-    const imagen = document.getElementById("imagen").value.trim();
-    const limpiarImagen = document.getElementById("limpiar_imagen").checked;
 
     if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
         alert("Selecciona un usuario válido.");
@@ -220,11 +218,9 @@ async function modificarDatosUsuario() {
     const cambios = {};
     if (nombre) cambios.nombre = nombre;
     if (email) cambios.email = email;
-    if (imagen) cambios.imagen = imagen;
-    else if (limpiarImagen) cambios.imagen = null;
 
     if (Object.keys(cambios).length === 0) {
-        alert("Introduce al menos un cambio o marca la opción para dejar la imagen vacía.");
+        alert("Introduce al menos un cambio antes de guardar.");
         return;
     }
 

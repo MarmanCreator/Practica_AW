@@ -325,12 +325,6 @@ if (formulario_modificar_curso) {
             return;
         }
 
-        let imagen = curso.imagen || "";
-        const imagenIntroducida = sanitizarEntrada(document.getElementById("imagen").value.trim());
-        const limpiarImagen = document.getElementById("limpiar_imagen").checked;
-        if (imagenIntroducida !== "") imagen = imagenIntroducida;
-        else if (limpiarImagen) imagen = "";
-
         try {
             const respuesta = await fetch(`/api/cursos/${id}`, {
                 method: "PUT",
@@ -343,8 +337,7 @@ if (formulario_modificar_curso) {
                     horario,
                     plazas,
                     id_aula,
-                    id_docente,
-                    imagen
+                    id_docente
                 })
             });
             const resultado = await respuesta.json().catch(() => ({}));

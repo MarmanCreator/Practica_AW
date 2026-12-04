@@ -64,8 +64,7 @@ export async function modificarAula(idAula, cambios) {
             'edificio',
             'planta',
             'capacidad',
-            'equipamiento',
-            'imagen'
+            'equipamiento'
         ];
         const campos = camposActualizables.filter(campo =>
             Object.prototype.hasOwnProperty.call(cambios, campo)
