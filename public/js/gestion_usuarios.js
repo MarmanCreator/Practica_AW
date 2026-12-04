@@ -114,7 +114,7 @@ function mostrarUsuarios(listaUsuarios) {
 
         if (usuario.imagen) {
             const imagen = document.createElement("img");
-            imagen.src = usuario.imagen.startsWith("/")
+            imagen.src = /^https?:\/\//i.test(usuario.imagen) || usuario.imagen.startsWith("/")
                 ? usuario.imagen
                 : `/${usuario.imagen}`;
             imagen.alt = `Imagen de ${usuario.nombre}`;
@@ -205,18 +205,26 @@ async function actualizarEstadoUsuario(selector, activo) {
     }
 }
 
-// Envía los cambios de nombre o correo del usuario activo seleccionado.
+// Envía los cambios del usuario activo seleccionado.
 async function modificarDatosUsuario() {
     const idUsuario = Number(selectUsuarioActivo.value);
     const nombre = document.getElementById("nombre").value.trim();
     const email = document.getElementById("email").value.trim();
+    const imagen = document.getElementById("imagen").value.trim();
+    const limpiarImagen = document.getElementById("limpiar_imagen").checked;
 
     if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
         alert("Selecciona un usuario válido.");
         return;
     }
-    if (!nombre && !email) {
-        alert("Introduce un nombre o un correo electrónico para modificar.");
+    const cambios = {};
+    if (nombre) cambios.nombre = nombre;
+    if (email) cambios.email = email;
+    if (imagen) cambios.imagen = imagen;
+    else if (limpiarImagen) cambios.imagen = null;
+
+    if (Object.keys(cambios).length === 0) {
+        alert("Introduce al menos un cambio o marca la opción para dejar la imagen vacía.");
         return;
     }
 
@@ -224,7 +232,7 @@ async function modificarDatosUsuario() {
         const respuesta = await fetch(`/api/usuarios/${idUsuario}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ nombre, email })
+            body: JSON.stringify(cambios)
         });
 
         const resultado = await respuesta.json().catch(() => ({}));

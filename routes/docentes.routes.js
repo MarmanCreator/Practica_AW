@@ -78,7 +78,8 @@ function validarDocente(datos, parcial = false) {
         throw crearErrorDocente('Los datos del docente no son válidos.');
     }
 
-    const camposPermitidos = ['nombre', 'email', 'especialidad', 'telefono', 'foto'];
+    const camposPermitidos = ['nombre', 'email', 'especialidad', 'telefono'];
+    if (parcial) camposPermitidos.push('foto');
     if (Object.keys(datos).some(campo => !camposPermitidos.includes(campo))) {
         throw crearErrorDocente('El formulario contiene campos no permitidos.');
     }
@@ -93,6 +94,7 @@ function validarDocente(datos, parcial = false) {
         }
     }
     for (const campo of ['telefono', 'foto']) {
+        if (campo === 'foto' && !parcial) continue;
         if (!parcial || Object.prototype.hasOwnProperty.call(datos, campo)) {
             if (datos[campo] !== null && typeof datos[campo] !== 'string') {
                 throw crearErrorDocente(`El campo ${campo} no es válido.`);
@@ -128,14 +130,27 @@ function validarDocente(datos, parcial = false) {
             throw crearErrorDocente('El teléfono no es válido y no puede superar los 20 caracteres.');
         }
     }
-    if (docente.foto && docente.foto.length > 255) {
-        throw crearErrorDocente('La ruta de la foto no puede superar los 255 caracteres.');
+    if (docente.foto && (docente.foto.length > 255 || !esRutaImagenValida(docente.foto))) {
+        throw crearErrorDocente('La URL de la foto no es válida o supera los 255 caracteres.');
     }
 
     if (Object.keys(docente).length === 0) {
         throw crearErrorDocente('Introduce al menos un dato para modificar el docente.');
     }
     return docente;
+}
+
+function esRutaImagenValida(imagen) {
+    if (/^https?:\/\//i.test(imagen)) {
+        try {
+            const url = new URL(imagen);
+            return Boolean(url.hostname);
+        } catch {
+            return false;
+        }
+    }
+
+    return !/^[a-z][a-z\d+.-]*:/i.test(imagen) && !imagen.startsWith('//');
 }
 
 // Adjunta el estado HTTP al error que se devolverá a la ruta.

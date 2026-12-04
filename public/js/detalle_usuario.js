@@ -43,7 +43,9 @@ function mostrarDetalleUsuario(usuario) {
     if (usuario.imagen) {
         const imagen = document.createElement("img");
         imagen.className = "ver-detalle-imagen";
-        imagen.src = usuario.imagen.startsWith("/") ? usuario.imagen : `/${usuario.imagen}`;
+        imagen.src = /^https?:\/\//i.test(usuario.imagen) || usuario.imagen.startsWith("/")
+            ? usuario.imagen
+            : `/${usuario.imagen}`;
         imagen.alt = `Imagen de ${usuario.nombre}`;
         contenido.appendChild(imagen);
     } else {

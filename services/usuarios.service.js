@@ -39,10 +39,10 @@ export async function cambiarEstadoUsuario(idUsuario, activo) {
     return true;
 }
 
-// Actualiza nombre y correo de una cuenta activa, controlando correos duplicados.
+// Actualiza los datos permitidos de una cuenta activa, controlando correos duplicados.
 export async function modificarUsuario(idUsuario, cambios) {
     const usuarios = await query(
-        `SELECT nombre, email
+        `SELECT nombre, email, imagen
         FROM usuarios
         WHERE id_usuario = ? AND activo = 1
         LIMIT 1`,
@@ -53,13 +53,16 @@ export async function modificarUsuario(idUsuario, cambios) {
     const usuarioActual = usuarios[0];
     const nombre = cambios.nombre || usuarioActual.nombre;
     const email = cambios.email || usuarioActual.email;
+    const imagen = cambios.imagen === undefined
+        ? usuarioActual.imagen
+        : cambios.imagen || '';
 
     try {
         await query(
             `UPDATE usuarios
-            SET nombre = ?, email = ?
+            SET nombre = ?, email = ?, imagen = ?
             WHERE id_usuario = ? AND activo = 1`,
-            [nombre, email, idUsuario]
+            [nombre, email, imagen, idUsuario]
         );
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') {
@@ -70,5 +73,5 @@ export async function modificarUsuario(idUsuario, cambios) {
         throw error;
     }
 
-    return { id_usuario: Number(idUsuario), nombre, email };
+    return { id_usuario: Number(idUsuario), nombre, email, imagen };
 }

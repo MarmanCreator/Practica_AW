@@ -120,19 +120,25 @@ function validarCambiosUsuario(datos) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
         throw crearErrorValidacion('Los datos del usuario no son válidos.');
     }
-    if (Object.keys(datos).some(campo => !['nombre', 'email'].includes(campo))) {
-        throw crearErrorValidacion('Solo se pueden modificar el nombre y el correo electrónico.');
+    if (Object.keys(datos).some(campo => !['nombre', 'email', 'imagen'].includes(campo))) {
+        throw crearErrorValidacion('Solo se pueden modificar el nombre, el correo electrónico y la imagen.');
     }
     if (datos.nombre !== undefined && typeof datos.nombre !== 'string' ||
-        datos.email !== undefined && typeof datos.email !== 'string') {
-        throw crearErrorValidacion('El nombre o el correo electrónico no son válidos.');
+        datos.email !== undefined && typeof datos.email !== 'string' ||
+        datos.imagen !== undefined && datos.imagen !== null && typeof datos.imagen !== 'string') {
+        throw crearErrorValidacion('El nombre, el correo electrónico o la imagen no son válidos.');
     }
 
     const nombre = typeof datos.nombre === 'string' ? datos.nombre.trim() : '';
     const email = typeof datos.email === 'string' ? datos.email.trim().toLowerCase() : '';
+    const imagen = datos.imagen === undefined
+        ? undefined
+        : datos.imagen === null
+            ? ''
+            : datos.imagen.trim();
 
-    if (!nombre && !email) {
-        throw crearErrorValidacion('Introduce un nombre o un correo electrónico para modificar.');
+    if (!nombre && !email && imagen === undefined) {
+        throw crearErrorValidacion('Introduce un nombre, correo electrónico o imagen para modificar.');
     }
     if (nombre && (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(nombre) || nombre.length > 100)) {
         throw crearErrorValidacion('El nombre solo puede contener letras y espacios y no superar los 100 caracteres.');
@@ -140,8 +146,25 @@ function validarCambiosUsuario(datos) {
     if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 150)) {
         throw crearErrorValidacion('El correo electrónico no es válido.');
     }
+    if (imagen !== undefined &&
+        (imagen.length > 255 || (imagen !== '' && !esRutaImagenValida(imagen)))) {
+        throw crearErrorValidacion('La URL de la imagen no es válida o supera los 255 caracteres.');
+    }
 
-    return { nombre, email };
+    return { nombre, email, imagen };
+}
+
+function esRutaImagenValida(imagen) {
+    if (/^https?:\/\//i.test(imagen)) {
+        try {
+            const url = new URL(imagen);
+            return Boolean(url.hostname);
+        } catch {
+            return false;
+        }
+    }
+
+    return !/^[a-z][a-z\d+.-]*:/i.test(imagen) && !imagen.startsWith('//');
 }
 
 // Asocia un código HTTP al error de validación para que las rutas respondan de forma coherente.

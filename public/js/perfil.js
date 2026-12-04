@@ -94,7 +94,7 @@ function mostrarPerfil(usuario) {
     if (usuario.imagen) {
         const imagen = document.createElement("img");
         imagen.className = "perfil-imagen";
-        imagen.src = usuario.imagen.startsWith("/")
+        imagen.src = /^https?:\/\//i.test(usuario.imagen) || usuario.imagen.startsWith("/")
             ? usuario.imagen
             : `/${usuario.imagen}`;
         imagen.alt = `Imagen de perfil de ${usuario.nombre}`;

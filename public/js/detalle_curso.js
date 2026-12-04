@@ -68,7 +68,9 @@ function mostrarDetalle(curso, usuario) {
     if (curso.imagen) {
         const imagen = document.createElement("img");
         imagen.className = "ver-detalle-imagen";
-        imagen.src = curso.imagen.startsWith("/") ? curso.imagen : `/${curso.imagen}`;
+        imagen.src = /^https?:\/\//i.test(curso.imagen) || curso.imagen.startsWith("/")
+            ? curso.imagen
+            : `/${curso.imagen}`;
         imagen.alt = `Imagen del curso ${curso.nombre}`;
         contenido.appendChild(imagen);
     } else {

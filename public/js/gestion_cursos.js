@@ -497,7 +497,9 @@ function mostrarCursos(listaCursos) {
         if (cursoActual.imagen) {
             const img = document.createElement('img');
             // Nos aseguramos de que la ruta empiece por "/" para que Express la busque desde la carpeta public/
-            img.src = cursoActual.imagen.startsWith('/') ? cursoActual.imagen : '/' + cursoActual.imagen;
+            img.src = /^https?:\/\//i.test(cursoActual.imagen) || cursoActual.imagen.startsWith('/')
+                ? cursoActual.imagen
+                : '/' + cursoActual.imagen;
             img.alt = 'Imagen del curso ' + cursoActual.nombre;
             card.appendChild(img);
         }

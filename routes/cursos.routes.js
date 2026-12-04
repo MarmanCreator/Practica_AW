@@ -123,8 +123,9 @@ function validarCurso(datos) {
     if (nombre.length > 100) {
         throw crearErrorValidacion('El nombre del curso no puede superar los 100 caracteres.');
     }
-    if (imagen === null || imagen.length > 255) {
-        throw crearErrorValidacion('La ruta de la imagen no puede superar los 255 caracteres.');
+    if (imagen === null || imagen.length > 255 ||
+        (imagen !== '' && !esRutaImagenValida(imagen))) {
+        throw crearErrorValidacion('La URL de la imagen no es válida o supera los 255 caracteres.');
     }
     if (!Number.isInteger(plazas) || plazas <= 0) {
         throw crearErrorValidacion('Las plazas deben ser un número entero mayor que cero.');
@@ -152,6 +153,19 @@ function validarCurso(datos) {
         hora_inicio: horarioValidado.hora_inicio,
         hora_final: horarioValidado.hora_final
     };
+}
+
+function esRutaImagenValida(imagen) {
+    if (/^https?:\/\//i.test(imagen)) {
+        try {
+            const url = new URL(imagen);
+            return Boolean(url.hostname);
+        } catch {
+            return false;
+        }
+    }
+
+    return !/^[a-z][a-z\d+.-]*:/i.test(imagen) && !imagen.startsWith('//');
 }
 
 // Comprueba tanto el patrón como que la fecha exista realmente en el calendario.

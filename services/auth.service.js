@@ -15,8 +15,8 @@ export async function registrarUsuario(datos) {
     try {
         // La contraseña se guarda como hash y los valores van parametrizados.
         const resultado = await query(
-            `INSERT INTO usuarios (nombre, email, password, rol, activo)
-            VALUES (?, ?, ?, 'alumno', 1)`,
+            `INSERT INTO usuarios (nombre, email, password, imagen, rol, activo)
+            VALUES (?, ?, ?, '', 'alumno', 1)`,
             [usuario.nombre, usuario.email, passwordHash]
         );
 

@@ -49,7 +49,6 @@ if (formularioAnyadirAula) {
         const planta = document.getElementById("planta").value.trim();
         const capacidad = document.getElementById("capacidad").value.trim();
         const equipamiento = document.getElementById("equipamiento").value.trim();
-        const imagen = document.getElementById("imagen").value.trim();
 
         if (!validarTextoAula(nombre, "El nombre", 50) ||
             !validarTextoAula(edificio, "El edificio", 50)) return;
@@ -61,11 +60,6 @@ if (formularioAnyadirAula) {
             alert("La capacidad debe ser un número entero positivo mayor que cero.");
             return;
         }
-        if (imagen.length > 255) {
-            alert("La ruta de la imagen no puede superar los 255 caracteres.");
-            return;
-        }
-
         try {
             const respuesta = await fetch("/api/aulas", {
                 method: "POST",
@@ -75,8 +69,7 @@ if (formularioAnyadirAula) {
                     edificio,
                     planta,
                     capacidad: Number(capacidad),
-                    equipamiento: equipamiento || null,
-                    imagen: imagen || null
+                    equipamiento: equipamiento || null
                 })
             });
 
@@ -250,7 +243,9 @@ function mostrarAulas(listaAulas) {
 
         if (aula.imagen) {
             const imagen = document.createElement('img');
-            imagen.src = aula.imagen.startsWith('/') ? aula.imagen : `/${aula.imagen}`;
+            imagen.src = /^https?:\/\//i.test(aula.imagen) || aula.imagen.startsWith('/')
+                ? aula.imagen
+                : `/${aula.imagen}`;
             imagen.alt = `Imagen del aula ${aula.nombre}`;
             card.appendChild(imagen);
         }

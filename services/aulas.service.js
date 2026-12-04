@@ -17,14 +17,13 @@ export async function crearAula(aula) {
         INSERT INTO aulas (
             nombre, edificio, planta, capacidad, equipamiento, imagen, estado
         )
-        VALUES (?, ?, ?, ?, ?, ?, 'activa')
+        VALUES (?, ?, ?, ?, ?, '', 'activa')
     `, [
         aula.nombre,
         aula.edificio,
         aula.planta,
         aula.capacidad,
-        aula.equipamiento,
-        aula.imagen
+        aula.equipamiento
     ]);
 
     return { id_aula: Number(resultado.insertId) };

@@ -31,13 +31,12 @@ export async function crearDocente(docente) {
             INSERT INTO docentes (
                 nombre, email, especialidad, telefono, foto, activo
             )
-            VALUES (?, ?, ?, ?, ?, 1)
+            VALUES (?, ?, ?, ?, '', 1)
         `, [
             docente.nombre,
             docente.email,
             docente.especialidad,
-            docente.telefono,
-            docente.foto
+            docente.telefono
         ]);
 
         return { id_docente: Number(resultado.insertId) };

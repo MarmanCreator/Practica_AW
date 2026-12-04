@@ -50,7 +50,6 @@ if (formularioAnyadirDocente) {
         const especialidad = document.getElementById("especialidad").value.trim();
         const email = document.getElementById("email").value.trim();
         const telefono = document.getElementById("telefono").value.trim();
-        const foto = document.getElementById("foto").value.trim();
 
         if (!validarNombreDocente(nombre, "El nombre") ||
             !validarNombreDocente(especialidad, "La especialidad")) return;
@@ -62,11 +61,6 @@ if (formularioAnyadirDocente) {
             alert("El teléfono es obligatorio, solo puede contener números y espacios y no superar los 20 caracteres.");
             return;
         }
-        if (foto.length > 255) {
-            alert("La ruta de la foto no puede superar los 255 caracteres.");
-            return;
-        }
-
         try {
             const respuesta = await fetch("/api/docentes", {
                 method: "POST",
@@ -75,8 +69,7 @@ if (formularioAnyadirDocente) {
                     nombre,
                     email,
                     especialidad,
-                    telefono,
-                    foto: foto || null
+                    telefono
                 })
             });
 
@@ -240,7 +233,9 @@ function mostrarDocentes(listaDocentes) {
         // Si el docente tiene foto en la BD, aseguramos que la ruta empiece por "/"
         if (docenteActual.foto) {
             const img = document.createElement("img");
-            img.src = docenteActual.foto.startsWith("/") ? docenteActual.foto : "/" + docenteActual.foto;
+            img.src = /^https?:\/\//i.test(docenteActual.foto) || docenteActual.foto.startsWith("/")
+                ? docenteActual.foto
+                : "/" + docenteActual.foto;
             img.alt = "Foto de " + docenteActual.nombre;
             card.appendChild(img);
         }

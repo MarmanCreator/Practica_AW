@@ -55,7 +55,9 @@ function mostrarDetalleDocente(docente) {
     if (docente.foto) {
         const imagen = document.createElement("img");
         imagen.className = "ver-detalle-imagen";
-        imagen.src = docente.foto.startsWith("/") ? docente.foto : `/${docente.foto}`;
+        imagen.src = /^https?:\/\//i.test(docente.foto) || docente.foto.startsWith("/")
+            ? docente.foto
+            : `/${docente.foto}`;
         imagen.alt = `Foto de ${docente.nombre}`;
         contenido.appendChild(imagen);
     } else {

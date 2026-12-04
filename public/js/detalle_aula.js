@@ -64,7 +64,9 @@ function mostrarDetalleAula(aula) {
     if (aula.imagen) {
         const imagen = document.createElement("img");
         imagen.className = "ver-detalle-imagen";
-        imagen.src = aula.imagen.startsWith("/") ? aula.imagen : `/${aula.imagen}`;
+        imagen.src = /^https?:\/\//i.test(aula.imagen) || aula.imagen.startsWith("/")
+            ? aula.imagen
+            : `/${aula.imagen}`;
         imagen.alt = `Imagen del aula ${aula.nombre}`;
         contenido.appendChild(imagen);
     } else {
