@@ -37,7 +37,16 @@ async function cargarDetalleCurso() {
             return;
         }
 
-        mostrarDetalle(curso, usuario);
+        const matriculasActivas = usuario &&
+            usuario.activo === 1 &&
+            usuario.rol === "alumno"
+            ? await window.obtenerMatriculasActivasUsuario()
+            : [];
+        const matriculaActiva = matriculasActivas.find(matricula =>
+            Number(matricula.id_curso) === Number(curso.id_curso)
+        );
+
+        mostrarDetalle(curso, usuario, matriculaActiva);
     } catch (error) {
         console.error("No se pudo cargar el detalle del curso:", error);
         mostrarErrorDetalle("No se pudo cargar la información del curso.");
@@ -58,7 +67,7 @@ async function obtenerUsuarioActual() {
 }
 
 // Presenta la información del curso y ofrece matrícula solo a alumnos activos.
-function mostrarDetalle(curso, usuario) {
+function mostrarDetalle(curso, usuario, matriculaActiva) {
     const titulo = document.createElement("h2");
     titulo.textContent = curso.nombre;
 
@@ -93,13 +102,19 @@ function mostrarDetalle(curso, usuario) {
     );
 
     if (usuario && usuario.activo === 1 && usuario.rol === "alumno") {
-        const botonMatricula = document.createElement("button");
-        botonMatricula.type = "button";
-        botonMatricula.textContent = "Matricularse";
-        botonMatricula.addEventListener("click", () => {
-            window.matricularEnCurso(curso, usuario);
-        });
-        informacion.appendChild(botonMatricula);
+        if (matriculaActiva) {
+            informacion.appendChild(
+                window.crearBotonDetalleMatricula(matriculaActiva.id_matricula)
+            );
+        } else {
+            const botonMatricula = document.createElement("button");
+            botonMatricula.type = "button";
+            botonMatricula.textContent = "Matricularse";
+            botonMatricula.addEventListener("click", () => {
+                window.matricularEnCurso(curso, usuario, botonMatricula);
+            });
+            informacion.appendChild(botonMatricula);
+        }
     }
 
     contenido.appendChild(informacion);

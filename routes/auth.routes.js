@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { requireAuth } from './auth.middleware.js';
+import { obtenerUsuarioActivoDeSesion, requireAuth } from './auth.middleware.js';
 import {
     actualizarPerfilUsuario,
     autenticarUsuario,
@@ -107,10 +107,16 @@ router.put('/profile', requireAuth, async (req, res) => {
     }
 });
 
-// Los scripts del navegador consultan este endpoint; null significa que no hay login.
-router.get('/session', (req, res) => {
+// Los scripts del navegador consultan este endpoint; las sesiones inactivas se invalidan.
+router.get('/session', async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    return res.status(200).json({ usuario: req.session?.usuario || null });
+    try {
+        const usuario = await obtenerUsuarioActivoDeSesion(req, res);
+        return res.status(200).json({ usuario });
+    } catch (error) {
+        console.error('Error al comprobar la sesión:', error);
+        return res.status(500).json({ error: 'Error interno al comprobar la sesión.' });
+    }
 });
 
 // Cerrar sesión elimina los datos del servidor y después borra la cookie del navegador.

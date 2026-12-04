@@ -396,6 +396,30 @@ const contenedorTarjetas = document.querySelector('.tarjetas');
 // Consultaremos la sesión del servidor para decidir si mostramos el botón de matrícula.
 let usuarioActual = null;
 
+// Obtiene las matrículas activas del alumno autenticado desde el servidor.
+window.obtenerMatriculasActivasUsuario = async function () {
+    const respuesta = await fetch("/api/matriculas", { cache: "no-store" });
+    const datos = await respuesta.json().catch(() => ({}));
+    if (!respuesta.ok) {
+        throw new Error(datos.error || `Error HTTP ${respuesta.status}`);
+    }
+    if (!Array.isArray(datos)) {
+        throw new Error("La respuesta de matrículas no tiene un formato válido.");
+    }
+    return datos.filter(matricula => matricula.estado === "activa");
+};
+
+// Crea el botón que abre el detalle de una matrícula concreta.
+window.crearBotonDetalleMatricula = function (idMatricula) {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.textContent = "Ver detalle de la matrícula";
+    boton.addEventListener("click", () => {
+        window.location.href = `/detalle_matricula?id=${encodeURIComponent(idMatricula)}`;
+    });
+    return boton;
+};
+
 // La matrícula se gestiona aquí y se reutiliza desde el catálogo y el detalle del curso.
 window.matricularEnCurso = async function (curso, usuario, boton = null) {
     if (!usuario || !usuario.activo || usuario.rol !== "alumno") {
@@ -424,6 +448,9 @@ window.matricularEnCurso = async function (curso, usuario, boton = null) {
             alert(`Has reactivado tu matrícula en el curso ${curso.nombre}.`);
         } else {
             alert(`Te has matriculado en el curso ${curso.nombre}.`);
+        }
+        if (boton && datos.id_matricula) {
+            boton.replaceWith(window.crearBotonDetalleMatricula(datos.id_matricula));
         }
     } catch (error) {
         console.error("Error al matricularse:", error);
@@ -466,7 +493,7 @@ function mostrarErrorCatalogo(mensaje) {
 
 
 // 3. RENDERIZADO DE LAS TARJETAS DE CURSOS
-function mostrarCursos(listaCursos) {
+function mostrarCursos(listaCursos, matriculasActivas = []) {
     // DocumentFragment es un contenedor temporal en memoria.
     // Metemos todas las tarjetas aquí y al final lo insertamos todo de golpe en el HTML (mejor rendimiento).
     const fragmento = document.createDocumentFragment();
@@ -524,13 +551,20 @@ function mostrarCursos(listaCursos) {
 
         // Si hay un alumno activo logueado, le añadimos el botón de matricularse.
         if (usuarioActual && usuarioActual.activo === 1 && usuarioActual.rol === "alumno") {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.textContent = "Matricularse";
-            button.addEventListener("click", () => {
-                window.matricularEnCurso(cursoActual, usuarioActual);
-            });
-            card.appendChild(button);
+            const matriculaActiva = matriculasActivas.find(matricula =>
+                Number(matricula.id_curso) === Number(cursoActual.id_curso)
+            );
+            if (matriculaActiva) {
+                card.appendChild(window.crearBotonDetalleMatricula(matriculaActiva.id_matricula));
+            } else {
+                const botonMatricula = document.createElement("button");
+                botonMatricula.type = "button";
+                botonMatricula.textContent = "Matricularse";
+                botonMatricula.addEventListener("click", () => {
+                    window.matricularEnCurso(cursoActual, usuarioActual, botonMatricula);
+                });
+                card.appendChild(botonMatricula);
+            }
         }
 
         const botonDetalle = document.createElement("button");
@@ -572,9 +606,14 @@ if (contenedorTarjetas) {
                 return null;
             })
     ])
-        .then(([cursosBD, usuario]) => {
+        .then(async ([cursosBD, usuario]) => {
             usuarioActual = usuario;
-            mostrarCursos(cursosBD);
+            const matriculasActivas = usuario &&
+                usuario.activo === 1 &&
+                usuario.rol === "alumno"
+                ? await window.obtenerMatriculasActivasUsuario()
+                : [];
+            mostrarCursos(cursosBD, matriculasActivas);
         })
         .catch(error => {
             console.error('No se pudo cargar el catálogo de cursos:', error);

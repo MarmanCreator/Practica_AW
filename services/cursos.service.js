@@ -169,6 +169,18 @@ export async function modificarCurso(idCurso, curso) {
             throw crearError("Las plazas del curso no pueden superar la capacidad del aula.", 409);
         }
 
+        const matriculasActivas = await conn.query(
+            "SELECT COUNT(*) AS ocupadas FROM matriculas WHERE id_curso = ? AND estado = 'activa'",
+            [idCurso]
+        );
+        const plazasOcupadas = Number(matriculasActivas[0].ocupadas);
+        if (plazasOcupadas > Number(curso.plazas)) {
+            throw crearError(
+                `No se puede reducir el curso a ${curso.plazas} plazas: ya tiene ${plazasOcupadas} matrículas activas.`,
+                409
+            );
+        }
+
         if (curso.id_docente !== cursoActual.id_docente) {
             const docentes = await conn.query(
                 "SELECT id_docente FROM docentes WHERE id_docente = ? AND activo = 1 LIMIT 1",
