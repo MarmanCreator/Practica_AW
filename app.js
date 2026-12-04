@@ -12,6 +12,7 @@ import { requireAdmin } from './routes/auth.middleware.js';
 import docentesApiRouter from './routes/docentes.routes.js';
 import matriculasApiRouter from './routes/matriculas.routes.js';
 import usuariosApiRouter from './routes/usuarios.routes.js';
+import contactoApiRouter from './routes/contacto.routes.js';
 import { crearMigas } from './routes/migas.js';
 
 
@@ -78,6 +79,7 @@ app.use('/api/aulas', aulasApiRouter);
 app.use('/api/usuarios', usuariosApiRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/matriculas', matriculasApiRouter);
+app.use('/api/contacto', contactoApiRouter);
 app.use('/', publicasRouter);                           // /  y  /aulas, /catalogo_cursos...
 
 // ---------- 404 y errores (siempre al final) ----------
