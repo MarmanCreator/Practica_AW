@@ -253,6 +253,11 @@ nav a,
     font:inherit;
 }
 
+/* Sitúa la navegación móvil de administración por encima de la cabecera fija. */
+.nav-admin.movil{
+    z-index:1001;
+}
+
 
 /* Resalta los elementos habilitados de navegación durante el hover. */
 nav a:hover,
