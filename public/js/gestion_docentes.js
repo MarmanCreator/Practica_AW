@@ -201,6 +201,7 @@ function mostrarDocentes(listaDocentes) {
         const docenteActual = listaDocentes[i];
         const card = document.createElement("article");
         card.className = "tarjeta";
+        card.dataset.busqueda = docenteActual.nombre || "";
 
         // Si el docente tiene foto en la BD, aseguramos que la ruta empiece por "/"
         if (docenteActual.foto) {

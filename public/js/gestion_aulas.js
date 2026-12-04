@@ -208,6 +208,7 @@ function mostrarAulas(listaAulas) {
     for (const aula of listaAulas) {
         const card = document.createElement('article');
         card.className = 'tarjeta';
+        card.dataset.busqueda = aula.nombre || "";
 
         if (aula.imagen) {
             const imagen = document.createElement('img');

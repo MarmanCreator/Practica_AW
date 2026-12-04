@@ -244,6 +244,10 @@ function mostrarMatriculasAdmin(listaMatriculas) {
     for (const matricula of listaMatriculas) {
         const tarjeta = document.createElement("article");
         tarjeta.className = "tarjeta";
+        tarjeta.dataset.busqueda = [
+            matricula.usuario_nombre,
+            matricula.curso_nombre
+        ].filter(Boolean).join(" ");
 
         const cabecera = document.createElement("h4");
         cabecera.textContent = `Matrícula ${matricula.id_matricula}`;
@@ -302,6 +306,7 @@ function mostrarMisMatriculas(listaMatriculas) {
 
         const card = document.createElement("article");
         card.className = `tarjeta ${esCancelada ? "tarjeta-cancelada" : "tarjeta-activa"}`;
+        card.dataset.busqueda = matriculaActual.curso_nombre || "";
 
         // 1º Título: Matrícula "Nombre del curso"
         const cabecera = document.createElement("h4");

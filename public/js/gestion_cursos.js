@@ -486,6 +486,7 @@ function mostrarCursos(listaCursos) {
         const cursoActual = listaCursos[i];
         const card = document.createElement('article');
         card.className = 'tarjeta';
+        card.dataset.busqueda = cursoActual.nombre || "";
 
         // Si el curso tiene ruta de imagen en la BD, creamos la etiqueta <img>
         if (cursoActual.imagen) {

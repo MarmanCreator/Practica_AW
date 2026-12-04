@@ -319,6 +319,45 @@ body > main{
     margin-top:30px;
 }
 
+.barra-busqueda{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) auto;
+    align-items:end;
+    gap:10px 16px;
+    max-width:720px;
+    margin:24px 0 0;
+    padding:16px;
+    border:1px solid var(--color-borde);
+    border-radius:10px;
+    background-color:var(--color-tarjeta);
+}
+
+.barra-busqueda label,
+.estado-busqueda{
+    grid-column:1 / -1;
+}
+
+.barra-busqueda label{
+    font-weight:700;
+}
+
+.barra-busqueda input{
+    width:100%;
+    min-width:0;
+    padding:10px;
+    border:1px solid var(--color-borde);
+    border-radius:6px;
+    font:inherit;
+}
+
+.estado-busqueda{
+    min-height:1em;
+}
+
+.tarjetas > .tarjeta[hidden]{
+    display:none !important;
+}
+
 .tarjetas > h3,
 .tarjetas > .total-cursos{
     grid-column:1 / -1;

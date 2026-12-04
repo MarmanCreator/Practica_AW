@@ -111,6 +111,7 @@ function mostrarUsuarios(listaUsuarios) {
     for (const usuario of usuariosActivos) {
         const tarjeta = document.createElement("article");
         tarjeta.className = "tarjeta";
+        tarjeta.dataset.busqueda = usuario.nombre || "";
 
         if (usuario.imagen) {
             const imagen = document.createElement("img");
