@@ -7,7 +7,8 @@ const paginasPrivadas = new Set([
   'cerrar_sesion',
   'consultar_perfil',
   'mis_matriculas',
-  'perfil'
+  'perfil',
+  'detalle_matricula'
 ]);
 
 // El router común sirve muchos HTML; este callback protege solo las páginas privadas.
@@ -15,7 +16,9 @@ const paginasRouter = routerDePaginas('', (req, res, next) => {
   const pagina = req.params.pagina;
 
   if (paginasPrivadas.has(pagina)) return requireAuth(req, res, next);
-  if (pagina === 'administracion') return requireAdmin(req, res, next);
+  if (pagina === 'administracion' || pagina === 'detalle_usuario') {
+    return requireAdmin(req, res, next);
+  }
 
   return next();
 });

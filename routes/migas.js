@@ -16,6 +16,8 @@ const paginas = new Map([
   ['/detalle_curso', [inicio, { texto: 'Cursos', href: '/cursos' }, actual('Detalle del curso')]],
   ['/detalle_aula', [inicio, { texto: 'Aulas', href: '/aulas' }, actual('Detalle del aula')]],
   ['/detalle_docente', [inicio, { texto: 'Docentes', href: '/docentes' }, actual('Detalle del docente')]],
+  ['/detalle_usuario', [inicio, administracion, { texto: 'Gestión de usuarios', href: '/gestiones_administrador/gestion_usuarios' }, actual('Detalle del usuario')]],
+  ['/detalle_matricula', paginaSimple('Detalle de matrícula')],
   ['/registro', paginaSimple('Registro')],
   ['/inicio_sesion', paginaSimple('Inicio de sesión')],
   ['/formulario_contacto', paginaSimple('Formulario de contacto')],

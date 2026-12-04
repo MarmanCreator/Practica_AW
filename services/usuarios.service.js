@@ -8,6 +8,17 @@ export async function listarUsuarios() {
     `);
 }
 
+export async function obtenerUsuarioPorId(idUsuario) {
+    const usuarios = await query(`
+        SELECT id_usuario, nombre, email, rol, fecha_registro, activo, imagen
+        FROM usuarios
+        WHERE id_usuario = ?
+        LIMIT 1
+    `, [idUsuario]);
+
+    return usuarios[0] || null;
+}
+
 export async function cambiarEstadoUsuario(idUsuario, activo) {
     const usuarios = await query(
         'SELECT activo FROM usuarios WHERE id_usuario = ? LIMIT 1',

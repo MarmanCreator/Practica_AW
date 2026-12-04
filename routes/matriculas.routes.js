@@ -1,11 +1,54 @@
 import { Router } from 'express';
-import { requireRole } from './auth.middleware.js';
-import { matricularAlumno, listarMatriculasPorUsuario, cambiarEstadoMatricula} from '../services/matriculas.service.js';
+import { requireAdmin, requireAuth, requireRole } from './auth.middleware.js';
+import {
+    cambiarEstadoMatricula,
+    listarMatriculasAdmin,
+    listarMatriculasPorUsuario,
+    matricularAlumno,
+    obtenerMatriculaPorId
+} from '../services/matriculas.service.js';
 
 const router = Router();
 const requireAlumno = requireRole('alumno');
 
+router.get('/admin', requireAdmin, async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        const matriculas = await listarMatriculasAdmin();
+        return res.status(200).json(matriculas);
+    } catch (error) {
+        console.error('Error al consultar matrículas para administración:', error);
+        return res.status(500).json({ error: 'Error interno al obtener las matrículas.' });
+    }
+});
 
+router.get('/:id', requireAuth, async (req, res) => {
+    const usuario = req.session.usuario;
+    if (usuario.rol !== 'admin' && usuario.rol !== 'alumno') {
+        return res.status(403).json({ error: 'No tienes permiso para consultar esta matrícula.' });
+    }
+
+    try {
+        const idUsuario = usuario.rol === 'admin' ? null : usuario.id_usuario;
+        const matricula = await obtenerMatriculaPorId(req.params.id, idUsuario);
+        if (!matricula) {
+            return res.status(404).json({ error: 'No se encontró la matrícula solicitada.' });
+        }
+
+        res.set('Cache-Control', 'no-store');
+        return res.status(200).json(matricula);
+    } catch (error) {
+        const statusCode = error.statusCode || 500;
+        if (statusCode >= 500) {
+            console.error('Error al consultar el detalle de la matrícula:', error);
+        }
+        return res.status(statusCode).json({
+            error: statusCode >= 500
+                ? 'Error interno al obtener la matrícula.'
+                : error.message
+        });
+    }
+});
 
 // Consulta las matrículas del alumno autenticado
 router.get('/', requireAlumno, async (req, res) => {

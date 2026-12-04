@@ -130,6 +130,14 @@ function mostrarUsuarios(listaUsuarios) {
             crearParrafoDato("Rol", usuario.rol),
             crearParrafoDato("Fecha de registro", usuario.fecha_registro)
         );
+
+        const botonDetalle = document.createElement("button");
+        botonDetalle.type = "button";
+        botonDetalle.textContent = "Ver en detalle";
+        botonDetalle.addEventListener("click", () => {
+            window.location.href = `/detalle_usuario?id=${encodeURIComponent(usuario.id_usuario)}`;
+        });
+        tarjeta.appendChild(botonDetalle);
         fragmento.appendChild(tarjeta);
     }
 

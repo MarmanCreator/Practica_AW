@@ -3,7 +3,8 @@ import { requireAdmin } from './auth.middleware.js';
 import {
     cambiarEstadoUsuario,
     listarUsuarios,
-    modificarUsuario
+    modificarUsuario,
+    obtenerUsuarioPorId
 } from '../services/usuarios.service.js';
 
 const router = Router();
@@ -18,6 +19,26 @@ router.get('/', async (req, res) => {
     } catch (error) {
         console.error('Error al consultar usuarios:', error);
         return res.status(500).json({ error: 'Error interno al obtener los usuarios.' });
+    }
+});
+
+router.get('/:id', async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const idUsuario = Number(req.params.id);
+    if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
+        return res.status(400).json({ error: 'El ID del usuario no es válido.' });
+    }
+
+    try {
+        const usuario = await obtenerUsuarioPorId(idUsuario);
+        if (!usuario) {
+            return res.status(404).json({ error: 'No existe ningún usuario con ese ID.' });
+        }
+
+        return res.status(200).json(usuario);
+    } catch (error) {
+        console.error('Error al consultar el usuario:', error);
+        return res.status(500).json({ error: 'Error interno al obtener el usuario.' });
     }
 });
 
