@@ -225,3 +225,227 @@ export async function cambiarEstadoMatricula(idUsuario, idMatricula, nuevoEstado
 }
 
 
+
+//PARA LA GESTION COMO ADMIN DE LAS MATRICULAS 
+
+// Obtiene alumnos activos y cursos activos con al menos una plaza libre para el alta de admin
+export async function obtenerReferenciasMatriculaAdmin() {
+    // Consultamos todos los usuarios que sean alumnos y estén activos en la BD
+    const alumnos = await query(
+        // Seleccionamos solo los campos necesarios 
+        `SELECT id_usuario, nombre, email
+         FROM usuarios
+         WHERE rol = 'alumno' AND activo = 1
+         ORDER BY nombre ASC`
+    );
+
+    // Consultamos cursos activos cruzándolos con sus matrículas activas para contar plazas ocupadas
+    const cursosConPlazas = await query(
+
+        //LEFT JOIN para incluir también cursos activos que aún tengan 0 matrículas activas
+        // Agrupamos por columnas no agregadas para que COUNT() funcione por cada curso
+        // Filtramos para quedarnos solo con cursos donde quede al menos 1 plaza libre
+        `SELECT
+            c.id_curso,
+            c.nombre,
+            c.plazas,
+            COUNT(m.id_matricula) AS ocupadas,
+            (c.plazas - COUNT(m.id_matricula)) AS plazas_libres
+         FROM cursos c
+         LEFT JOIN matriculas m
+            ON c.id_curso = m.id_curso AND m.estado = 'activa'
+         WHERE c.estado = 'activo'
+         GROUP BY c.id_curso, c.nombre, c.plazas
+         HAVING (c.plazas - COUNT(m.id_matricula)) > 0
+         ORDER BY c.nombre ASC`
+    );
+
+    // Devolvemos un objeto con alumnos y cursos normalizando valores numéricos (por si llegan como BigInt)
+    return {
+        alumnos,
+        cursos: cursosConPlazas.map(curso => ({
+            id_curso: curso.id_curso,
+            nombre: curso.nombre,
+            plazas: Number(curso.plazas),
+            ocupadas: Number(curso.ocupadas),
+            plazas_libres: Number(curso.plazas_libres)
+        }))
+    };
+}
+
+
+// Modifica una matrícula existente desde administración (alumno, curso y/o estado) con transacción
+export async function modificarMatriculaAdmin(idMatricula, { id_usuario, id_curso, estado } = {}) {
+    // Validamos que el ID de la matrícula en la URL sea un entero positivo
+    const matriculaId = Number(idMatricula);
+    if (!Number.isInteger(matriculaId) || matriculaId <= 0) {
+        throw crearError(400, 'El identificador de la matrícula no es válido.');
+    }
+
+    let conn;
+    try {
+        // Abrimos conexión dedicada e iniciamos transacción atómica
+        conn = await getConnection();
+        await conn.beginTransaction();
+
+        // 1. Buscamos la matrícula actual y bloqueamos su fila para evitar ediciones concurrentes
+        const filasMatricula = await conn.query(
+            'SELECT id_matricula, id_usuario, id_curso, estado FROM matriculas WHERE id_matricula = ? FOR UPDATE',
+            [matriculaId]
+        );
+        const matriculaActual = filasMatricula[0];
+        if (!matriculaActual) {
+            throw crearError(404, 'No existe ninguna matrícula con ese ID.');
+        }
+
+        // 2. Determinamos los valores finales: si no se envía un campo, conservamos el actual
+        const nuevoUsuarioId = (id_usuario !== undefined && id_usuario !== '')
+            ? Number(id_usuario)
+            : Number(matriculaActual.id_usuario);
+        const nuevoCursoId = (id_curso !== undefined && id_curso !== '')
+            ? Number(id_curso)
+            : Number(matriculaActual.id_curso);
+        const nuevoEstado = (estado !== undefined && estado !== '')
+            ? String(estado)
+            : matriculaActual.estado;
+
+        // Validamos tipos numéricos y estado permitido
+        if (!Number.isInteger(nuevoUsuarioId) || nuevoUsuarioId <= 0) {
+            throw crearError(400, 'El identificador de usuario no es válido.');
+        }
+        if (!Number.isInteger(nuevoCursoId) || nuevoCursoId <= 0) {
+            throw crearError(400, 'El identificador de curso no es válido.');
+        }
+        if (nuevoEstado !== 'activa' && nuevoEstado !== 'cancelada') {
+            throw crearError(400, 'El estado de la matrícula no es válido.');
+        }
+
+        // 3. Comprobamos que el usuario destino exista, esté activo y sea alumno
+        const usuarios = await conn.query(
+            'SELECT id_usuario, rol, activo FROM usuarios WHERE id_usuario = ?',
+            [nuevoUsuarioId]
+        );
+        const usuario = usuarios[0];
+        if (!usuario || !usuario.activo || usuario.rol !== 'alumno') {
+            throw crearError(400, 'Solo se puede asignar la matrícula a un alumno activo.');
+        }
+
+        // 4. Bloqueamos el curso destino con FOR UPDATE y comprobamos que esté activo
+        const cursos = await conn.query(
+            'SELECT id_curso, plazas, estado FROM cursos WHERE id_curso = ? FOR UPDATE',
+            [nuevoCursoId]
+        );
+        const curso = cursos[0];
+        if (!curso) {
+            throw crearError(404, 'El curso seleccionado no existe.');
+        }
+        if (nuevoEstado === 'activa' && curso.estado !== 'activo') {
+            throw crearError(409, 'No se puede mantener o asignar una matrícula activa en un curso inactivo.');
+        }
+
+        // 5. Evitamos duplicados: no puede haber otra matrícula activa con el mismo (id_usuario, id_curso)
+        if (nuevoEstado === 'activa') {
+            const duplicadas = await conn.query(
+                `SELECT id_matricula
+                 FROM matriculas
+                 WHERE id_usuario = ?
+                   AND id_curso = ?
+                   AND estado = 'activa'
+                   AND id_matricula <> ?`,
+                [nuevoUsuarioId, nuevoCursoId, matriculaId]
+            );
+            if (duplicadas.length > 0) {
+                throw crearError(409, 'Ese alumno ya tiene una matrícula activa en ese curso.');
+            }
+        }
+
+        // 6. Si la matrícula quedará 'activa' y cambia de curso o pasa de 'cancelada' a 'activa', verificamos plazas
+        const cambiaCurso = nuevoCursoId !== Number(matriculaActual.id_curso);
+        const pasaAActiva = nuevoEstado === 'activa' && matriculaActual.estado !== 'activa';
+
+        if (nuevoEstado === 'activa' && (cambiaCurso || pasaAActiva)) {
+            // Contamos cuántas matrículas activas tiene ya el curso destino (excluyendo esta misma si ya estaba activa en él)
+            const conteo = await conn.query(
+                `SELECT COUNT(*) AS ocupadas
+                 FROM matriculas
+                 WHERE id_curso = ?
+                   AND estado = 'activa'
+                   AND id_matricula <> ?`,
+                [nuevoCursoId, matriculaId]
+            );
+            const ocupadas = Number(conteo[0].ocupadas);
+
+            // Si el número de plazas ocupadas ya alcanza o supera el total del curso, rechazamos
+            if (ocupadas >= Number(curso.plazas)) {
+                throw crearError(409, 'No quedan plazas disponibles en el curso seleccionado.');
+            }
+        }
+
+        // 7. Actualizamos el registro en MariaDB
+        await conn.query(
+            `UPDATE matriculas
+             SET id_usuario = ?, id_curso = ?, estado = ?
+             WHERE id_matricula = ?`,
+            [nuevoUsuarioId, nuevoCursoId, nuevoEstado, matriculaId]
+        );
+
+        // Confirmamos la transacción y liberamos el bloqueo
+        await conn.commit();
+
+        return {
+            id_matricula: matriculaId,
+            id_usuario: nuevoUsuarioId,
+            id_curso: nuevoCursoId,
+            estado: nuevoEstado
+        };
+    } catch (error) {
+        // Si algo falla, revertimos cualquier cambio parcial
+        if (conn) await conn.rollback();
+        throw error;
+    } finally {
+        // Devolvemos siempre la conexión al pool
+        if (conn) conn.release();
+    }
+}
+
+// Obtiene las matrículas, alumnos activos y cursos activos para rellenar los desplegables de modificar
+export async function obtenerDatosModificarMatriculaAdmin() {
+    // Consultamos todas las matrículas unidas con usuario y curso para mostrar información clara en el <select>
+    const matriculas = await query(
+        `SELECT
+            m.id_matricula,
+            m.id_usuario,
+            m.id_curso,
+            m.estado,
+            u.nombre AS usuario_nombre,
+            c.nombre AS curso_nombre
+         FROM matriculas m
+         INNER JOIN usuarios u ON m.id_usuario = u.id_usuario
+         INNER JOIN cursos c ON m.id_curso = c.id_curso
+         ORDER BY m.id_matricula DESC`
+    );
+
+    // Consultamos los usuarios activos con rol alumno para el desplegable de usuario nuevo
+    const alumnos = await query(
+        `SELECT id_usuario, nombre
+         FROM usuarios
+         WHERE rol = 'alumno' AND activo = 1
+         ORDER BY nombre ASC`
+    );
+
+    // Consultamos los cursos activos para el desplegable de curso nuevo
+    const cursos = await query(
+        `SELECT id_curso, nombre
+         FROM cursos
+         WHERE estado = 'activo'
+         ORDER BY nombre ASC`
+    );
+
+    return {
+        matriculas,
+        alumnos,
+        cursos
+    };
+}
+
+
