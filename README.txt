@@ -78,8 +78,7 @@ Puedes generar un secreto de sesion aleatorio desde PowerShell:
 
 Configura DB_HOST, DB_USER, DB_PASS y DB_NAME de acuerdo con MariaDB. La
 aplicacion no inicia si SESSION_SECRET no esta definido o tiene menos de
-32 caracteres. No compartas ni incluyas .env en la entrega: esta excluido
-mediante .gitignore.
+32 caracteres.
 
 EJECUCION
 ---------
@@ -95,67 +94,3 @@ Para desarrollo, con reinicio automatico al detectar cambios:
 La aplicacion estara disponible en http://localhost:3000, salvo que se haya
 configurado otro valor para PORT. Para detenerla, pulsa Ctrl+C en la terminal
 donde se esta ejecutando.
-
-FUNCIONALIDADES
----------------
-
-- Catalogo publico de cursos activos, docentes y aulas, con paginas de detalle.
-- Registro de alumnos e inicio/cierre de sesion.
-- Consulta y actualizacion del perfil del usuario autenticado.
-- Matriculacion de alumnos en cursos activos, consulta de sus matriculas,
-  cancelacion y reactivacion sujeta a plazas disponibles.
-- Gestion administrativa de cursos, aulas, docentes y usuarios.
-- Formulario de contacto y preferencias de accesibilidad.
-
-El acceso a las operaciones administrativas se controla en el servidor. Las
-cuentas creadas desde el formulario de registro tienen rol alumno; los
-usuarios de ejemplo incluyen cuentas administrativas para pruebas locales.
-Consulta db/aw_datos.sql para ver los registros de demostracion. En el primer
-inicio de sesion valido, las contrasenas de demostracion en texto claro se
-actualizan a hashes scrypt.
-
-ESTRUCTURA DEL PROYECTO
------------------------
-
-- app.js: configuracion e inicio de Express.
-- routes/: rutas de paginas, API y middleware de autenticacion/autorizacion.
-- services/: validacion de reglas de negocio y acceso a datos.
-- db/: conexion MariaDB y scripts de esquema/datos.
-- views/: paginas y componentes EJS.
-- public/css/, public/js/, public/img/, public/images/: estilos, JavaScript
-  del navegador e imagenes estaticas.
-
-SESIONES Y SEGURIDAD
---------------------
-
-Las sesiones se gestionan en el servidor con express-session. La cookie usa
-HttpOnly, SameSite=Lax y una duracion de ocho horas. El secreto se obtiene de
-.env; el codigo rota el identificador de sesion al iniciar sesion y no devuelve
-la contrasena en las respuestas de autenticacion. Las consultas de datos usan
-parametros SQL.
-
-La aplicacion utiliza el almacen de sesiones en memoria predeterminado de
-express-session, adecuado solo para desarrollo local: las sesiones se pierden
-al reiniciar el servidor y este almacen no se recomienda para produccion. Para
-un despliegue real se necesita configurar un almacen persistente, HTTPS,
-NODE_ENV=production y un SESSION_SECRET propio y seguro.
-
-PRUEBAS
--------
-
-No hay una suite automatizada configurada actualmente. El comando npm test no
-ejecuta pruebas; la comprobacion funcional requiere preparar MariaDB e
-interactuar con la aplicacion.
-
-PREPARACION DE LA ENTREGA
--------------------------
-
-- Incluye el codigo fuente, los recursos estaticos, los scripts SQL, este
-  README.txt y el Manual.pdf solicitado.
-- Incluye tambien README.md, que contiene las mismas instrucciones en formato
-  Markdown.
-- No incluyas node_modules/, .env ni datos/secretos personales.
-- Comprueba que los cuatro scripts SQL se ejecutan en el orden documentado y
-  que la aplicacion inicia en el entorno de destino.
-- Genera el archivo de entrega con el nombre y formato que indique el
-  enunciado de la practica.
