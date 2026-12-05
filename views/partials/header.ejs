@@ -39,8 +39,10 @@
             <li><a href="/docentes"><span>Docentes</span><img src="/img/iconos/icono_docentes.png" alt="" aria-hidden="true"></a></li>
             <li><a href="/aulas"><span>Aulas</span><img src="/img/iconos/icono_aulas.png" alt="" aria-hidden="true"></a></li>
             <li><a href="/form_accesibilidad"><span>Accesibilidad</span><img src="/img/iconos/icono_configuracion.png" alt="" aria-hidden="true"></a></li>
-            <% if (usuario) { %>
+            <% if (usuario && usuario.rol === 'alumno') { %>
                 <li><a href="/mis_matriculas"><span>Mis matrículas</span><img src="/img/iconos/icono_matriculas.png" alt="" aria-hidden="true"></a></li>
+            <% } %>
+            <% if (usuario) { %>
                 <li><a href="/perfil"><span>Perfil</span><img src="/img/iconos/icono_usuario.png" alt="" aria-hidden="true"></a></li>
                 <% if (usuario.rol === 'admin') { %>
                     <li><a href="/administracion">Administración</a></li>
@@ -64,8 +66,10 @@
             <label for="boton_menu_tablet" class="cerrar_menu" aria-label="Cerrar menú">&times;</label>
             <ul>
                 <li><a href="/form_accesibilidad"><span>Accesibilidad</span><img src="/img/iconos/icono_configuracion.png" alt="" aria-hidden="true"></a></li>
-                <% if (usuario) { %>
+                <% if (usuario && usuario.rol === 'alumno') { %>
                     <li><a href="/mis_matriculas"><span>Mis matrículas</span><img src="/img/iconos/icono_matriculas.png" alt="" aria-hidden="true"></a></li>
+                <% } %>
+                <% if (usuario) { %>
                     <li><a href="/perfil"><span>Perfil</span><img src="/img/iconos/icono_usuario.png" alt="" aria-hidden="true"></a></li>
                     <% if (usuario.rol === 'admin') { %>
                         <li><a href="/administracion">Administración</a></li>
@@ -90,8 +94,10 @@
                 <li><a href="/docentes"><span>Docentes</span><img src="/img/iconos/icono_docentes.png" alt="" aria-hidden="true"></a></li>
                 <li><a href="/aulas"><span>Aulas</span><img src="/img/iconos/icono_aulas.png" alt="" aria-hidden="true"></a></li>
                 <li><a href="/form_accesibilidad"><span>Accesibilidad</span><img src="/img/iconos/icono_configuracion.png" alt="" aria-hidden="true"></a></li>
-                <% if (usuario) { %>
+                <% if (usuario && usuario.rol === 'alumno') { %>
                     <li><a href="/mis_matriculas"><span>Mis matrículas</span><img src="/img/iconos/icono_matriculas.png" alt="" aria-hidden="true"></a></li>
+                <% } %>
+                <% if (usuario) { %>
                     <li><a href="/perfil"><span>Perfil</span><img src="/img/iconos/icono_usuario.png" alt="" aria-hidden="true"></a></li>
                     <% if (usuario.rol === 'admin') { %>
                         <li><a href="/administracion">Administración</a></li>

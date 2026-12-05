@@ -1,9 +1,10 @@
 import { Router } from 'express';
 import { routerDePaginas } from './paginas.js';
-import { requireAdmin, requireAuth } from './auth.middleware.js';
+import { requireAdmin, requireAuth, requireRole } from './auth.middleware.js';
 
 // Sin sesión solo se dejan públicas las vistas necesarias para entrar o registrarse.
 const paginasPublicas = new Set(['inicio_sesion', 'registro']);
+const requireAlumno = requireRole('alumno');
 
 // El router común exige sesión para las páginas y conserva las restricciones de rol.
 const paginasRouter = routerDePaginas('', (req, res, next) => {
@@ -12,6 +13,9 @@ const paginasRouter = routerDePaginas('', (req, res, next) => {
   if (paginasPublicas.has(pagina)) return next();
   if (pagina === 'administracion' || pagina === 'detalle_usuario') {
     return requireAdmin(req, res, next);
+  }
+  if (pagina === 'mis_matriculas') {
+    return requireAlumno(req, res, next);
   }
 
   return requireAuth(req, res, next);
