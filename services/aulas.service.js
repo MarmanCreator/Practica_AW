@@ -15,7 +15,6 @@ export const IMAGENES_AULAS = readdirSync(directorioImagenesAulas, { withFileTyp
     .map(archivo => `img/aulas/${archivo.name}`)
     .sort();
 
-// Devuelve las aulas activas en el orden estable de su identificador.
 export async function listarAulas() {
     const sql = `
         SELECT id_aula, nombre, edificio, planta, capacidad, equipamiento, imagen
@@ -26,7 +25,6 @@ export async function listarAulas() {
     return await query(sql);
 }
 
-// Inserta un aula nueva en estado activo con los campos previamente validados.
 export async function crearAula(aula) {
     const resultado = await query(`
         INSERT INTO aulas (
@@ -45,7 +43,6 @@ export async function crearAula(aula) {
     return { id_aula: Number(resultado.insertId) };
 }
 
-// Actualiza solo los campos proporcionados y limita el cambio a aulas activas.
 export async function modificarAula(idAula, cambios) {
     let conn;
     try {
@@ -105,7 +102,6 @@ export async function modificarAula(idAula, cambios) {
     }
 }
 
-// Impide dar de baja aulas asociadas a cursos y conserva el registro histórico.
 export async function desactivarAula(idAula) {
     let conn;
     try {

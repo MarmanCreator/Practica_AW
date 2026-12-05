@@ -1,6 +1,4 @@
 
-// AÑADIR CURSO
-// Valida los datos del formulario y crea el curso cuando sus referencias están cargadas.
 
 const formulario_anyadir_curso = document.getElementById("añadir_curso");
 const cargaReferenciasCurso = formulario_anyadir_curso
@@ -18,16 +16,14 @@ if (formulario_anyadir_curso) {
         const id_aula = Number(document.getElementById("id_aula").value);
         const id_docente = Number(document.getElementById("id_docente").value);
         const dias = [...document.querySelectorAll('input[name="dias"]:checked')]
-            .map(dia => dia.value); // los 3 puntos son para que se convierta en un array y luego se mapea para obtener los valores de los días seleccionados
+            .map(dia => dia.value); 
         const hora_inicio = document.getElementById("hora_inicio").value;
         const hora_final = document.getElementById("hora_final").value;
         const fecha_inicio = document.getElementById("fecha_inicio").value;
         const fecha_fin = document.getElementById("fecha_fin").value;
 
-        //Esta linea establece lo que se puede usar en los campos.
         const regexLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
 
-        //Lo mismo para números.
         const regexNumeros = /^\d+$/;
         if (!regexLetras.test(nombre.trim())) {
             alert("El nombre del curso solo puede contener letras y espacios.");
@@ -91,8 +87,6 @@ if (formulario_anyadir_curso) {
     });
 }
 
-// PARA CARGAR AULAS Y DOCENTES EN LOS SELECTS DE AÑADIR Y MODIFICAR CURSO
-// Rellena los selectores de aula y docente compartidos por los formularios de curso.
 
 async function cargarReferenciasCurso() {
     try {
@@ -151,8 +145,6 @@ async function cargarReferenciasCurso() {
     }
 }
 
-// ELIMINAR CURSO
-// Carga los cursos disponibles y gestiona su eliminación desde el formulario.
 
 const formulario_eliminar_curso = document.getElementById("eliminar_curso");
 if (formulario_eliminar_curso) {
@@ -188,8 +180,6 @@ if (formulario_eliminar_curso) {
     });
 }
 
-// esta funcion carga los cursos que se muestran en el select del formulario de eliminar curso, mostrando solo los cursos activos.
-// Carga los cursos activos en el selector del formulario de eliminación.
 async function cargarCursosParaEliminar() {
     try {
         const respuesta = await fetch("/api/cursos");
@@ -221,8 +211,6 @@ async function cargarCursosParaEliminar() {
     }
 }
 
-// MODIFICAR CURSO
-// Prepara los valores actuales, valida los cambios y actualiza el curso seleccionado.
 
 const formulario_modificar_curso = document.getElementById("modificar_curso");
 let cursosParaModificar = [];
@@ -417,17 +405,11 @@ async function cargarCursosParaModificar() {
     }
 }
 
-////////////////////////////AVANCE PARA CONECTAR CON LA BD///////////////////////////////////////////////
     
-// 1. REFERENCIAS INICIALES Y SESIÓN
-// Buscamos la sección del HTML (<section class="tarjetas">) donde pintaremos los cursos.
-// Si estamos en otra página (como añadir curso), esto valdrá null y no se ejecutará la carga del catálogo.
 const contenedorTarjetas = document.querySelector('.tarjetas');
 
-// Consultaremos la sesión del servidor para decidir si mostramos el botón de matrícula.
 let usuarioActual = null;
 
-// Obtiene las matrículas activas del alumno autenticado desde el servidor.
 window.obtenerMatriculasActivasUsuario = async function () {
     const respuesta = await fetch("/api/matriculas", { cache: "no-store" });
     const datos = await respuesta.json().catch(() => ({}));
@@ -440,7 +422,6 @@ window.obtenerMatriculasActivasUsuario = async function () {
     return datos.filter(matricula => matricula.estado === "activa");
 };
 
-// Crea el botón que abre el detalle de una matrícula concreta.
 window.crearBotonDetalleMatricula = function (idMatricula) {
     const boton = document.createElement("button");
     boton.type = "button";
@@ -469,17 +450,15 @@ window.actualizarPlazasDisponiblesCurso = function (curso) {
         });
 };
 
-// La matrícula se gestiona aquí y se reutiliza desde el catálogo y el detalle del curso.
 window.matricularEnCurso = async function (curso, usuario, boton = null) {
     if (!usuario || !usuario.activo || usuario.rol !== "alumno") {
         alert("Debes iniciar sesión como alumno para matricularte.");
         return;
     }
 
-    if (boton) boton.disabled = true; // Evita dobles clics mientras responde el servidor
+    if (boton) boton.disabled = true; 
 
     try {
-        // Solo enviamos id_curso; el id_usuario lo saca Express de req.session
         const respuesta = await fetch("/api/matriculas", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -511,18 +490,12 @@ window.matricularEnCurso = async function (curso, usuario, boton = null) {
 };
 
 
-// 2. FUNCIONES AUXILIARES DE FORMATO Y DOM SEGURO
 
-// MariaDB devuelve las fechas en formato ISO completo (ej: "2027-01-10T23:00:00.000Z").
-// Con .slice(0, 10) nos quedamos solo con los primeros 10 caracteres ("2027-01-10").
 function formatearFecha(fecha) {
     if (!fecha) return "No especificada";
     return String(fecha).slice(0, 10);
 }
 
-// Crea un párrafo del tipo <p><strong>Etiqueta: </strong>Valor</p> usando el DOM puro.
-// Al usar textContent y createTextNode en lugar de innerHTML, evitamos cualquier ataque XSS
-// porque el navegador trata todo como texto plano y nunca ejecuta etiquetas HTML ni scripts.
 function crearParrafoDato(etiqueta, valor) {
     const p = document.createElement('p');
     const strong = document.createElement('strong');
@@ -532,8 +505,6 @@ function crearParrafoDato(etiqueta, valor) {
     return p;
 }
 
-// Si la petición fetch falla (por ejemplo, si MariaDB está apagada o hay un error 500),
-// limpiamos el contenedor y mostramos un mensaje amigable sin revelar detalles técnicos.
 function mostrarErrorCatalogo(mensaje) {
     const p = document.createElement('p');
     p.className = 'error-catalogo';
@@ -542,13 +513,9 @@ function mostrarErrorCatalogo(mensaje) {
 }
 
 
-// 3. RENDERIZADO DE LAS TARJETAS DE CURSOS
 function mostrarCursos(listaCursos, matriculasActivas = []) {
-    // DocumentFragment es un contenedor temporal en memoria.
-    // Metemos todas las tarjetas aquí y al final lo insertamos todo de golpe en el HTML (mejor rendimiento).
     const fragmento = document.createDocumentFragment();
 
-    // Cabecera de la sección con el número total de cursos recibidos desde la BD
     const tituloCursos = document.createElement('h3');
     tituloCursos.textContent = 'Cursos disponibles';
 
@@ -556,17 +523,14 @@ function mostrarCursos(listaCursos, matriculasActivas = []) {
     totalCursos.className = 'total-cursos';
     totalCursos.textContent = 'Cursos disponibles: ' + listaCursos.length;
 
-    // Recorremos cada curso del array JSON que nos ha devuelto Express
     for (let i = 0; i < listaCursos.length; i++) {
         const cursoActual = listaCursos[i];
         const card = document.createElement('article');
         card.className = 'tarjeta';
         card.dataset.busqueda = cursoActual.nombre || "";
 
-        // Si el curso tiene ruta de imagen en la BD, creamos la etiqueta <img>
         if (cursoActual.imagen) {
             const img = document.createElement('img');
-            // Nos aseguramos de que la ruta empiece por "/" para que Express la busque desde la carpeta public/
             img.src = /^https?:\/\//i.test(cursoActual.imagen) || cursoActual.imagen.startsWith('/')
                 ? cursoActual.imagen
                 : '/' + cursoActual.imagen;
@@ -574,19 +538,15 @@ function mostrarCursos(listaCursos, matriculasActivas = []) {
             card.appendChild(img);
         }
 
-        // Título del curso
         const titulo = document.createElement('h4');
         titulo.textContent = cursoActual.nombre;
         card.appendChild(titulo);
 
-        // Preparamos los textos con valores por defecto por si algún campo viene vacío (NULL en la BD).
-        // aula_nombre y docente_nombre vienen directamente del JOIN que hicimos en cursos.service.js.
         const horario = cursoActual.horario || "No especificado";
         const fechas = `${formatearFecha(cursoActual.fecha_inicio)} - ${formatearFecha(cursoActual.fecha_fin)}`;
         const nombreAula = cursoActual.aula_nombre || "No especificada";
         const nombreDocente = cursoActual.docente_nombre || "No especificado";
 
-        // Añadimos los datos a la tarjeta de forma segura
         card.appendChild(crearParrafoDato("Id", cursoActual.id_curso));
         card.appendChild(crearParrafoDato("Horario", horario));
         card.appendChild(crearParrafoDato("Fechas", fechas));
@@ -601,7 +561,6 @@ function mostrarCursos(listaCursos, matriculasActivas = []) {
         card.appendChild(crearParrafoDato("Aula", nombreAula));
         card.appendChild(crearParrafoDato("Docente", nombreDocente));
 
-        // Si hay un alumno activo logueado, le añadimos el botón de matricularse.
         if (usuarioActual && usuarioActual.activo === 1 && usuarioActual.rol === "alumno") {
             const matriculaActiva = matriculasActivas.find(matricula =>
                 Number(matricula.id_curso) === Number(cursoActual.id_curso)
@@ -629,21 +588,15 @@ function mostrarCursos(listaCursos, matriculasActivas = []) {
         });
         card.appendChild(botonDetalle);
 
-        // Añadimos la tarjeta terminada al fragmento en memoria
         fragmento.appendChild(card);
     }
 
-    // Reemplazamos el contenido de <section class="tarjetas"> con todas las tarjetas nuevas
     contenedorTarjetas.replaceChildren(fragmento);
-    // Colocamos el título y el contador justo encima de las tarjetas
     contenedorTarjetas.prepend(tituloCursos, totalCursos);
 }
 
 
-// 4. PETICIÓN A LA API REST (CONEXIÓN CON EXPRESS Y MARIADB)
-// Solo hacemos la petición si estamos en una página que tiene el contenedor de tarjetas.
 if (contenedorTarjetas) {
-    // Se cargan a la vez el catálogo público y la identidad de la sesión actual.
     Promise.all([
         fetch('/api/cursos').then(respuesta => {
             if (!respuesta.ok) throw new Error('Error HTTP ' + respuesta.status);
@@ -674,15 +627,9 @@ if (contenedorTarjetas) {
             mostrarErrorCatalogo('No se pudo cargar el catálogo de cursos.');
         });
 }
-/*Si en la defensa te preguntan por el recorrido completo de los datos, puedes resumirlo en una frase:
- gestion_cursos.js lanza fetch('/api/cursos') → app.js lo redirige a routes/cursos.routes.js → llama a services/cursos.service.js → 
- ejecuta el SELECT con JOIN en db/mariadb.js → vuelve como JSON con código 200 y mostrarCursos() lo pinta con textConten
-*/
-
-////////////////////////////AVANCE PARA CONECTAR CON LA BD///////////////////////////////////////////////
 
 
-// Función para neutralizar etiquetas HTML y evitar inyecciones XSS
+
 function sanitizarEntrada(texto) {
     return String(texto)
         .replace(/&(?!(amp|lt|gt|quot|#039);)/g, "&amp;")
@@ -692,7 +639,6 @@ function sanitizarEntrada(texto) {
         .replace(/'/g, "&#039;");
 }
 
-// Normaliza los días seleccionados y crea el texto de horario que se almacena para el curso.
 function crearHorario(dias, horaInicio, horaFinal) {
     const nombresDias = {
         lunes: "lunes",
@@ -714,7 +660,6 @@ function crearHorario(dias, horaInicio, horaFinal) {
     return `${diasTexto} ${horaInicio}-${horaFinal}`;
 }
 
-// Descompone el horario guardado para poder editar por separado sus días y horas.
 function analizarHorario(horario) {
     if (typeof horario !== "string") return null;
     const coincidencia = horario.trim().match(/^(.*?)\s+(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})$/);

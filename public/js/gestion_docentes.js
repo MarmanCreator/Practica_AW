@@ -4,8 +4,6 @@ const regexTelefonoDocente = /^[\d\s]+$/;
 let docentesDisponibles = [];
 let imagenesDocentesCargadas = false;
 
-// CARGAR DOCENTES PARA LOS SELECTORES
-// Completa el selector con los docentes disponibles para los formularios.
 async function cargarDocentesEnSelector() {
     const selector = document.getElementById("id_docente");
     if (!selector) return;
@@ -85,7 +83,6 @@ function actualizarFotoDocenteSeleccionado() {
     selectorFoto.value = (docente?.foto || "").replace(/^\/+/, "");
 }
 
-// Valida los nombres y especialidades antes de enviarlos a la API.
 function validarNombreDocente(valor, etiqueta) {
     if (!valor || valor.length > 100 || !regexLetrasDocente.test(valor)) {
         alert(`${etiqueta} es obligatorio, solo puede contener letras y espacios y no superar los 100 caracteres.`);
@@ -94,8 +91,6 @@ function validarNombreDocente(valor, etiqueta) {
     return true;
 }
 
-// AÑADIR DOCENTE
-// Valida y registra un docente con los datos del formulario.
 const formularioAnyadirDocente = document.getElementById("añadir_docente");
 if (formularioAnyadirDocente) {
     formularioAnyadirDocente.addEventListener("submit", async event => {
@@ -145,8 +140,6 @@ if (formularioAnyadirDocente) {
     });
 }
 
-// MODIFICAR DOCENTE
-// Construye y envía solo los campos modificados del docente seleccionado.
 const formularioModificarDocente = document.getElementById("modificar_docente");
 if (formularioModificarDocente) {
     formularioModificarDocente.addEventListener("submit", async event => {
@@ -220,8 +213,6 @@ if (formularioModificarDocente) {
     });
 }
 
-// ELIMINAR DOCENTE
-// Desactiva el docente seleccionado y actualiza el listado tras el éxito.
 const formularioEliminarDocente = document.getElementById("eliminar_docente");
 if (formularioEliminarDocente) {
     formularioEliminarDocente.addEventListener("submit", async event => {
@@ -250,7 +241,6 @@ if (formularioEliminarDocente) {
 
 const contenedorTarjetas = document.querySelector(".tarjetas");
 
-// 1. Crea un párrafo <p><strong>Etiqueta: </strong>Valor</p> sin usar innerHTML (evita XSS)
 function crearParrafoDato(etiqueta, valor) {
     const p = document.createElement("p");
     const strong = document.createElement("strong");
@@ -260,7 +250,6 @@ function crearParrafoDato(etiqueta, valor) {
     return p;
 }
 
-// 2. Muestra un mensaje controlado si falla la API o MariaDB está apagada
 function mostrarErrorDocentes(mensaje) {
     const p = document.createElement("p");
     p.className = "error-catalogo";
@@ -268,7 +257,6 @@ function mostrarErrorDocentes(mensaje) {
     contenedorTarjetas.replaceChildren(p);
 }
 
-// 3. Pinta las tarjetas a partir del array JSON recibido desde Express
 function mostrarDocentes(listaDocentes) {
     const fragmento = document.createDocumentFragment();
 
@@ -286,7 +274,6 @@ function mostrarDocentes(listaDocentes) {
         card.className = "tarjeta";
         card.dataset.busqueda = docenteActual.nombre || "";
 
-        // Si el docente tiene foto en la BD, aseguramos que la ruta empiece por "/"
         if (docenteActual.foto) {
             const img = document.createElement("img");
             img.src = /^https?:\/\//i.test(docenteActual.foto) || docenteActual.foto.startsWith("/")
@@ -300,7 +287,6 @@ function mostrarDocentes(listaDocentes) {
         nombre.textContent = docenteActual.nombre;
         card.appendChild(nombre);
 
-        // El teléfono puede ser NULL en MariaDB, así que ponemos un texto por defecto
         const telefono = docenteActual.telefono || "No especificado";
 
         card.appendChild(crearParrafoDato("Id", docenteActual.id_docente));
@@ -323,7 +309,6 @@ function mostrarDocentes(listaDocentes) {
     contenedorTarjetas.prepend(titulo, total);
 }
 
-// 4. Petición GET a nuestra API REST solo si estamos en la página que tiene .tarjetas
 if (contenedorTarjetas) {
     fetch("/api/docentes")
         .then(r => {

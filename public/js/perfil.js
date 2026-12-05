@@ -1,7 +1,6 @@
 const formularioPerfil = document.getElementById("form-perfil");
 const camposPerfil = document.getElementById("campos-perfil");
 
-// Carga el perfil al abrir la página y conecta el envío del formulario de edición.
 if (formularioPerfil) {
     cargarPerfil();
     formularioPerfil.addEventListener("submit", guardarCambiosPerfil);
@@ -19,7 +18,6 @@ async function cargarPerfil() {
     }
 }
 
-// Valida y envía cambios de perfil; limpia los campos de contraseña tras guardarlos.
 async function guardarCambiosPerfil(event) {
     event.preventDefault();
     const botonGuardar = formularioPerfil.querySelector('button[type="submit"]');
@@ -78,7 +76,6 @@ async function guardarCambiosPerfil(event) {
     }
 }
 
-// Convierte errores HTTP o de respuesta en excepciones con un mensaje uniforme.
 async function leerRespuestaPerfil(respuesta) {
     const resultado = await respuesta.json().catch(() => ({}));
     if (!respuesta.ok) {
@@ -87,7 +84,6 @@ async function leerRespuestaPerfil(respuesta) {
     return resultado;
 }
 
-// Actualiza la ficha y los campos editables con los datos vigentes del usuario.
 function mostrarPerfil(usuario) {
     const contenedorImagen = document.getElementById("perfil-imagen-contenedor");
     contenedorImagen.replaceChildren();
@@ -115,7 +111,6 @@ function formatearFechaPerfil(fecha) {
     return fecha ? String(fecha).replace("T", " ").slice(0, 19) : "No disponible";
 }
 
-// Devuelve los requisitos de contraseña que aún no se cumplen.
 function requisitosContrasenaPendientes(contrasena) {
     const faltantes = [];
     if (contrasena.length < 8) faltantes.push("al menos 8 caracteres");

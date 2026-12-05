@@ -9,8 +9,6 @@ import {
 
 const router = Router();
 
-// El registro crea la cuenta, pero no inicia una sesión: después el usuario debe hacer login.
-// Devuelve el identificador recién creado y traduce errores de dominio a códigos HTTP.
 router.post('/register', async (req, res) => {
     try {
         const usuario = await registrarUsuario(req.body);
@@ -28,7 +26,6 @@ router.post('/register', async (req, res) => {
     }
 });
 
-// Verifica las credenciales y crea una sesión nueva tras autenticar al usuario.
 router.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body || {};
@@ -39,13 +36,10 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        // Se renueva el identificador para no reutilizar una sesión previa.
         await new Promise((resolve, reject) => {
             req.session.regenerate(error => error ? reject(error) : resolve());
         });
-        // El servicio devuelve datos públicos del usuario, nunca su contraseña.
         req.session.usuario = usuario;
-        // Al guardar la sesión, express-session envía la cookie con su identificador.
         await new Promise((resolve, reject) => {
             req.session.save(error => error ? reject(error) : resolve());
         });
@@ -58,7 +52,6 @@ router.post('/login', async (req, res) => {
     }
 });
 
-// Obtiene los datos actuales del perfil autenticado y los refresca en la sesión.
 router.get('/profile', requireAuth, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
@@ -81,7 +74,6 @@ router.get('/profile', requireAuth, async (req, res) => {
     }
 });
 
-// Actualiza el perfil y mantiene sincronizada la información de sesión.
 router.put('/profile', requireAuth, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
@@ -107,7 +99,6 @@ router.put('/profile', requireAuth, async (req, res) => {
     }
 });
 
-// Los scripts del navegador consultan este endpoint; las sesiones inactivas se invalidan.
 router.get('/session', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
@@ -119,7 +110,6 @@ router.get('/session', async (req, res) => {
     }
 });
 
-// Cerrar sesión elimina los datos del servidor y después borra la cookie del navegador.
 router.post('/logout', async (req, res) => {
     try {
         await new Promise((resolve, reject) => {

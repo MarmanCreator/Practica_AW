@@ -1,22 +1,13 @@
-/*Comprobar que el usuario existe, está activo y tiene rol 'alumno'.
-Bloquear la fila del curso con FOR UPDATE (así ningún otro alumno puede leer ni modificar sus plazas hasta que terminemos) y comprobar que está 'activo'.
-Comprobar si ya existe una matrícula para (id_usuario, id_curso):
-Si existe y está 'activa' → error 409 (ya matriculado).
-Contar cuántas matrículas 'activa' tiene ese curso. Si ocupadas >= plazas → error 409 (sin plazas).
-Si existía 'cancelada' → reactivarla con UPDATE actualizando fecha_matricula = CURRENT_TIMESTAMP.
-Si no existía → crearla con INSERT.*/
 
-import { getConnection, query } from '../db/mariadb.js'; //Más recomendado para consultas simples query si tenemos que asegurarnos de tener la conexión 
+import { getConnection, query } from '../db/mariadb.js'; 
 
 
-// Función auxiliar para lanzar errores con código HTTP (igual que hace auth.routes.js)
 function crearError(statusCode, message) {
     const error = new Error(message);
     error.statusCode = statusCode;
     return error;
 }
 
-// Matricula a un alumno dentro de una transacción que protege el recuento de plazas.
 export async function matricularAlumno(idUsuario, idCurso) {
     const cursoId = Number(idCurso);
     if (!Number.isInteger(cursoId) || cursoId <= 0) {
@@ -28,7 +19,6 @@ export async function matricularAlumno(idUsuario, idCurso) {
         conn = await getConnection();
         await conn.beginTransaction();
 
-        // 1. Verificar que el usuario existe, está activo y es alumno
         const usuarios = await conn.query(
             'SELECT id_usuario, rol, activo FROM usuarios WHERE id_usuario = ?',
             [idUsuario]
@@ -38,7 +28,6 @@ export async function matricularAlumno(idUsuario, idCurso) {
             throw crearError(403, 'Solo un alumno activo puede matricularse.');
         }
 
-        // 2. Bloquear la fila del curso (FOR UPDATE) para evitar sobreocupación simultánea
         const cursos = await conn.query(
             'SELECT id_curso, nombre, plazas, estado FROM cursos WHERE id_curso = ? FOR UPDATE',
             [cursoId]
@@ -51,7 +40,6 @@ export async function matricularAlumno(idUsuario, idCurso) {
             throw crearError(409, 'No es posible matricularse en un curso inactivo.');
         }
 
-        // 3. Comprobar si ya existe una matrícula previa (activa o cancelada)
         const existentes = await conn.query(
             'SELECT id_matricula, estado FROM matriculas WHERE id_usuario = ? AND id_curso = ? FOR UPDATE',
             [idUsuario, cursoId]
@@ -62,8 +50,6 @@ export async function matricularAlumno(idUsuario, idCurso) {
             throw crearError(409, 'Ya tienes una matrícula activa en este curso.');
         }
 
-        // 4. Contar SOLO las matrículas activas para comprobar plazas libres
-        // Nota: el driver mariadb devuelve COUNT(*) como BigInt, por eso usamos Number()
         const conteo = await conn.query(
             "SELECT COUNT(*) AS ocupadas FROM matriculas WHERE id_curso = ? AND estado = 'activa'",
             [cursoId]
@@ -74,7 +60,6 @@ export async function matricularAlumno(idUsuario, idCurso) {
             throw crearError(409, 'No quedan plazas disponibles en este curso.');
         }
 
-        // 5. Reactivar con UPDATE si estaba cancelada, o crear con INSERT si es nueva
         let idMatricula;
         let reactivada = false;
 
@@ -93,7 +78,6 @@ export async function matricularAlumno(idUsuario, idCurso) {
             idMatricula = Number(resultado.insertId);
         }
 
-        // Confirmamos todos los cambios y liberamos el bloqueo
         await conn.commit();
 
         return {
@@ -103,7 +87,6 @@ export async function matricularAlumno(idUsuario, idCurso) {
             reactivada
         };
     } catch (error) {
-        // Si algo falla en cualquier paso, deshacemos la transacción
         if (conn) await conn.rollback();
         throw error;
     } finally {
@@ -111,15 +94,13 @@ export async function matricularAlumno(idUsuario, idCurso) {
     }
 }
 
-// Consulta todas las matrículas (activas y canceladas) del alumno
 export async function listarMatriculasPorUsuario(idUsuario) {
 
     const usuarioId = Number(idUsuario);
-    if (!Number.isInteger(usuarioId) || usuarioId <= 0) { //Por si nos da error el usuario
+    if (!Number.isInteger(usuarioId) || usuarioId <= 0) { 
         throw crearError(400, 'El identificador de usuario no es válido.');
     }
 
-    //Acuerdate que aqui no filtramos por activa la matricula porque tenemos que poder activar las que estén desactivadas. 
     const sql = `
         SELECT
             m.id_matricula,
@@ -142,7 +123,6 @@ export async function listarMatriculasPorUsuario(idUsuario) {
     return await query(sql, [usuarioId]);
 }
 
-// Lista las matrículas activas y canceladas del centro con sus datos básicos.
 export async function listarMatriculasAdmin() {
     return await query(`
         SELECT
@@ -160,7 +140,6 @@ export async function listarMatriculasAdmin() {
     `);
 }
 
-// Devuelve el detalle opcionalmente restringido al propietario indicado.
 export async function obtenerMatriculaPorId(idMatricula, idUsuario = null) {
     const matriculaId = Number(idMatricula);
     if (!Number.isInteger(matriculaId) || matriculaId <= 0) {
@@ -196,7 +175,6 @@ export async function obtenerMatriculaPorId(idMatricula, idUsuario = null) {
 }
 
 
-// Cambia el estado de una matrícula del alumno ('cancelada' o 'activa') con control de propiedad y plazas
 export async function cambiarEstadoMatricula(idUsuario, idMatricula, nuevoEstado) {
     const matriculaId = Number(idMatricula);
     if (!Number.isInteger(matriculaId) || matriculaId <= 0) {
@@ -212,7 +190,6 @@ export async function cambiarEstadoMatricula(idUsuario, idMatricula, nuevoEstado
         conn = await getConnection();
         await conn.beginTransaction();
 
-        // 1. Localizar la matrícula y bloquear su fila
         const filas = await conn.query(
             'SELECT id_matricula, id_usuario, id_curso, estado FROM matriculas WHERE id_matricula = ? FOR UPDATE',
             [matriculaId]
@@ -222,7 +199,6 @@ export async function cambiarEstadoMatricula(idUsuario, idMatricula, nuevoEstado
             throw crearError(404, 'La matrícula indicada no existe.');
         }
 
-        // 2. Verificar que pertenece al alumno autenticado
         if (Number(matricula.id_usuario) !== Number(idUsuario)) {
             throw crearError(403, 'No tienes permiso para modificar esta matrícula.');
         }
@@ -231,7 +207,6 @@ export async function cambiarEstadoMatricula(idUsuario, idMatricula, nuevoEstado
             throw crearError(409, `La matrícula ya se encuentra en estado ${nuevoEstado}.`);
         }
 
-        // 3. Si vamos a reactivar ('activa'), comprobar estado del curso y plazas disponibles
         if (nuevoEstado === 'activa') {
             const cursos = await conn.query(
                 'SELECT id_curso, plazas, estado FROM cursos WHERE id_curso = ? FOR UPDATE',
@@ -257,7 +232,6 @@ export async function cambiarEstadoMatricula(idUsuario, idMatricula, nuevoEstado
                 [matriculaId]
             );
         } else {
-            // Cancelar matrícula: pasa a 'cancelada' y libera plaza automáticamente
             await conn.query(
                 "UPDATE matriculas SET estado = 'cancelada' WHERE id_matricula = ?",
                 [matriculaId]
@@ -280,25 +254,17 @@ export async function cambiarEstadoMatricula(idUsuario, idMatricula, nuevoEstado
 
 
 
-//PARA LA GESTION COMO ADMIN DE LAS MATRICULAS 
 
-// Obtiene alumnos activos y cursos activos con al menos una plaza libre para el alta de admin
 export async function obtenerReferenciasMatriculaAdmin() {
-    // Consultamos todos los usuarios que sean alumnos y estén activos en la BD
     const alumnos = await query(
-        // Seleccionamos solo los campos necesarios 
         `SELECT id_usuario, nombre, email
          FROM usuarios
          WHERE rol = 'alumno' AND activo = 1
          ORDER BY nombre ASC`
     );
 
-    // Consultamos cursos activos cruzándolos con sus matrículas activas para contar plazas ocupadas
     const cursosConPlazas = await query(
 
-        //LEFT JOIN para incluir también cursos activos que aún tengan 0 matrículas activas
-        // Agrupamos por columnas no agregadas para que COUNT() funcione por cada curso
-        // Filtramos para quedarnos solo con cursos donde quede al menos 1 plaza libre
         `SELECT
             c.id_curso,
             c.nombre,
@@ -314,7 +280,6 @@ export async function obtenerReferenciasMatriculaAdmin() {
          ORDER BY c.nombre ASC`
     );
 
-    // Devolvemos un objeto con alumnos y cursos normalizando valores numéricos (por si llegan como BigInt)
     return {
         alumnos,
         cursos: cursosConPlazas.map(curso => ({
@@ -328,9 +293,7 @@ export async function obtenerReferenciasMatriculaAdmin() {
 }
 
 
-// Obtiene todas las matrículas activas con datos de alumno y curso para el desplegable de eliminar/cancelar
 export async function obtenerMatriculasActivasAdmin() {
-    // Consultamos solo matrículas en estado 'activa' unidas con usuarios y cursos
     return await query(
         `SELECT
             m.id_matricula,
@@ -347,9 +310,7 @@ export async function obtenerMatriculasActivasAdmin() {
     );
 }
 
-// Cancela (desactiva) una matrícula activa desde administración dentro de una transacción
 export async function cancelarMatriculaAdmin(idMatricula) {
-    // Validamos que el ID recibido sea un número entero positivo
     const matriculaId = Number(idMatricula);
     if (!Number.isInteger(matriculaId) || matriculaId <= 0) {
         throw crearError(400, 'El identificador de la matrícula no es válido.');
@@ -357,34 +318,28 @@ export async function cancelarMatriculaAdmin(idMatricula) {
 
     let conn;
     try {
-        // Pedimos una conexión dedicada e iniciamos la transacción
         conn = await getConnection();
         await conn.beginTransaction();
 
-        // 1. Buscamos la matrícula y bloqueamos su fila con FOR UPDATE para evitar conflictos concurrentes
         const filas = await conn.query(
             'SELECT id_matricula, estado FROM matriculas WHERE id_matricula = ? FOR UPDATE',
             [matriculaId]
         );
         const matricula = filas[0];
 
-        // Si no existe esa fila en la tabla matriculas, devolvemos 404
         if (!matricula) {
             throw crearError(404, 'No existe ninguna matrícula con ese ID.');
         }
 
-        // Comprobamos que esté activa; si ya está cancelada, devolvemos 409
         if (matricula.estado !== 'activa') {
             throw crearError(409, 'La matrícula ya se encuentra cancelada.');
         }
 
-        // 2. Actualizamos el estado a 'cancelada' (esto libera automáticamente la plaza en el cómputo de activas)
         await conn.query(
             "UPDATE matriculas SET estado = 'cancelada' WHERE id_matricula = ?",
             [matriculaId]
         );
 
-        // Confirmamos la transacción y liberamos el bloqueo de fila
         await conn.commit();
 
         return {
@@ -392,11 +347,9 @@ export async function cancelarMatriculaAdmin(idMatricula) {
             estado: 'cancelada'
         };
     } catch (error) {
-        // Si ocurre cualquier error, deshacemos la transacción
         if (conn) await conn.rollback();
         throw error;
     } finally {
-        // Liberamos siempre la conexión al pool
         if (conn) conn.release();
     }
 }

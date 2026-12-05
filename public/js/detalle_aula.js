@@ -2,7 +2,6 @@ const contenedorDetalleAula = document.getElementById("detalle-aula");
 const idAulaSolicitada = Number(new URLSearchParams(window.location.search).get("id"));
 const botonVolverAulas = document.getElementById("volver-aulas");
 
-// Devuelve al listado y carga el detalle únicamente en la página correspondiente.
 if (botonVolverAulas) {
     botonVolverAulas.addEventListener("click", () => {
         window.location.href = "/aulas";
@@ -43,7 +42,6 @@ async function cargarDetalleAula() {
     }
 }
 
-// Construye el detalle con nodos de texto y muestra un estado alternativo si falta la imagen.
 function mostrarDetalleAula(aula) {
     const titulo = document.createElement("h2");
     titulo.textContent = aula.nombre;
@@ -88,7 +86,6 @@ function crearDatoAula(etiqueta, valor) {
     return parrafo;
 }
 
-// Reemplaza el contenido del detalle por un mensaje de error legible.
 function mostrarErrorDetalleAula(mensaje) {
     const error = document.createElement("p");
     error.className = "error-catalogo";

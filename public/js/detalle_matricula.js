@@ -2,7 +2,6 @@ const contenedorDetalleMatricula = document.getElementById("detalle-matricula");
 const idMatriculaSolicitada = Number(new URLSearchParams(window.location.search).get("id"));
 const botonVolverMatriculas = document.getElementById("volver-matriculas");
 
-// Usa el destino indicado por la página de origen para volver al listado adecuado.
 if (botonVolverMatriculas) {
     botonVolverMatriculas.addEventListener("click", () => {
         window.location.href = botonVolverMatriculas.dataset.destino;
@@ -33,7 +32,6 @@ async function cargarDetalleMatricula() {
     }
 }
 
-// Renderiza los datos principales de la matrícula y su curso asociado.
 function mostrarDetalleMatricula(matricula) {
     const titulo = document.createElement("h2");
     titulo.textContent = `Matrícula ${matricula.id_matricula}`;
@@ -75,7 +73,6 @@ function formatearFechaMatricula(fecha) {
     return fecha ? String(fecha).slice(0, 10) : "No especificada";
 }
 
-// Muestra un error en el contenedor del detalle sin alterar el resto de la página.
 function mostrarErrorDetalleMatricula(mensaje) {
     const error = document.createElement("p");
     error.className = "error-catalogo";

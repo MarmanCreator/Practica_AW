@@ -2,7 +2,6 @@ const contenedorDetalleDocente = document.getElementById("detalle-docente");
 const idDocenteSolicitado = Number(new URLSearchParams(window.location.search).get("id"));
 const botonVolverDocentes = document.getElementById("volver-docentes");
 
-// Gestiona la navegación de vuelta y activa la carga en la página de detalle.
 if (botonVolverDocentes) {
     botonVolverDocentes.addEventListener("click", () => {
         window.location.href = "/docentes";
@@ -80,7 +79,6 @@ function mostrarDetalleDocente(docente) {
     contenedorDetalleDocente.replaceChildren(titulo, contenido);
 }
 
-// Crea una fila de información con texto, sin interpretar los datos como HTML.
 function crearDatoDocente(etiqueta, valor) {
     const parrafo = document.createElement("p");
     const fuerte = document.createElement("strong");
@@ -89,7 +87,6 @@ function crearDatoDocente(etiqueta, valor) {
     return parrafo;
 }
 
-// Presenta un mensaje alternativo si no es posible mostrar el docente solicitado.
 function mostrarErrorDetalleDocente(mensaje) {
     const error = document.createElement("p");
     error.className = "error-catalogo";

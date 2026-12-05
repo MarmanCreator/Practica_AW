@@ -1,4 +1,3 @@
-// Cierra la sesión en el servidor y vuelve al menú al completarse la petición.
 async function cerrarSesion() {
     try {
         const respuesta = await fetch("/api/auth/logout", { method: "POST" });

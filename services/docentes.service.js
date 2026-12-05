@@ -1,8 +1,4 @@
-//Es la única que "habla SQL" con la base de datos. No sabe nada de peticiones HTTP ni de navegadores; 
-// solo ejecuta la consulta usando db/mariadb.js y devuelve las filas.
 
-//A diferencia de cursos, aquí no necesitamos ningún JOIN porque toda la información del docente está 
-// en su propia tabla. Solo filtramos con WHERE activo = TRUE para no mostrar docentes dados de baja.
 
 import { readdirSync } from 'node:fs';
 import { getConnection, query } from '../db/mariadb.js';
@@ -21,7 +17,6 @@ export const IMAGENES_DOCENTES = readdirSync(directorioImagenesDocentes, { withF
     .map(archivo => `img/docentes/${archivo.name}`)
     .sort();
 
-// Consulta todos los docentes activos ordenados por su ID
 export async function listarDocentes() {
     const sql = `
         SELECT
@@ -39,7 +34,6 @@ export async function listarDocentes() {
     return await query(sql);
 }
 
-// Inserta un docente activo y convierte el correo duplicado en un error de conflicto.
 export async function crearDocente(docente) {
     try {
         const resultado = await query(`
@@ -64,7 +58,6 @@ export async function crearDocente(docente) {
     }
 }
 
-// Actualiza solo los campos recibidos y evita modificar docentes ya desactivados.
 export async function modificarDocente(idDocente, cambios) {
     const docentes = await query(
         'SELECT id_docente FROM docentes WHERE id_docente = ? AND activo = 1 LIMIT 1',
@@ -95,7 +88,6 @@ export async function modificarDocente(idDocente, cambios) {
     return true;
 }
 
-// Impide dar de baja docentes asociados a cursos y conserva el registro histórico.
 export async function desactivarDocente(idDocente) {
     let conn;
     try {
@@ -137,7 +129,6 @@ export async function desactivarDocente(idDocente) {
     }
 }
 
-// Adjunta el estado HTTP a errores de dominio generados en este servicio.
 function crearErrorDocente(mensaje, statusCode) {
     const error = new Error(mensaje);
     error.statusCode = statusCode;

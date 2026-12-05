@@ -1,4 +1,3 @@
-//Aquí hacemos la consulta real a las tablas oficiales (cursos, docentes y aulas) usando JOIN para traer los nombres del docente y del aula junto a cada curso activo
 import { readdirSync } from 'node:fs';
 import { getConnection, query } from '../db/mariadb.js';
 import path from 'node:path';
@@ -16,7 +15,6 @@ export const IMAGENES_CURSOS = readdirSync(directorioImagenesCursos, { withFileT
     .map(archivo => `img/cursos/${archivo.name}`)
     .sort();
 
-// Obtiene cursos activos junto con los nombres de sus aulas y docentes.
 export async function listarCursos() {
     const sql = `
         SELECT
@@ -56,7 +54,6 @@ export async function listarCursos() {
     }));
 }
 
-// Carga en paralelo las opciones activas que necesitan los formularios de cursos.
 export async function listarReferenciasCurso() {
     const [aulas, docentes] = await Promise.all([
         query(`
@@ -76,7 +73,6 @@ export async function listarReferenciasCurso() {
     return { aulas, docentes, imagenes: IMAGENES_CURSOS };
 }
 
-// Verifica relaciones y conflictos de agenda antes de crear un curso activo.
 export async function crearCurso(curso) {
     let conn;
     try {
@@ -169,7 +165,6 @@ export async function crearCurso(curso) {
     }
 }
 
-// Aplica los mismos controles de integridad y disponibilidad al editar un curso.
 export async function modificarCurso(idCurso, curso) {
     let conn;
     try {
@@ -288,7 +283,6 @@ export async function modificarCurso(idCurso, curso) {
     }
 }
 
-// Desactiva un curso solo cuando no tiene matrículas activas.
 export async function desactivarCurso(idCurso) {
     let conn;
     try {
@@ -330,7 +324,6 @@ export async function desactivarCurso(idCurso) {
     }
 }
 
-// Interpreta el horario guardado para poder comparar días e intervalos.
 function analizarHorario(horario) {
     const coincidencia = horario.match(/^(.+)\s+(\d{2}:\d{2})-(\d{2}:\d{2})$/);
     if (!coincidencia) return null;
@@ -349,7 +342,6 @@ function analizarHorario(horario) {
     };
 }
 
-// Crea errores con código HTTP para que las rutas comuniquen validaciones y conflictos.
 function crearError(mensaje, statusCode) {
     const error = new Error(mensaje);
     error.statusCode = statusCode;

@@ -14,7 +14,6 @@ import { matricularAlumno,
 const router = Router();
 const requireAlumno = requireRole('alumno');
 
-// Proporciona a administración el listado global de matrículas.
 router.get('/admin', requireAdmin, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
@@ -26,7 +25,6 @@ router.get('/admin', requireAdmin, async (req, res) => {
     }
 });
 
-// Devuelve un detalle al administrador o al alumno propietario de la matrícula.
 router.get('/:id', requireAuth, async (req, res) => {
     const usuario = req.session.usuario;
     if (usuario.rol !== 'admin' && usuario.rol !== 'alumno') {
@@ -55,8 +53,6 @@ router.get('/:id', requireAuth, async (req, res) => {
     }
 });
 
-// Consulta las matrículas del alumno autenticado
-// El identificador del propietario procede de la sesión, no de parámetros del cliente.
 router.get('/', requireAlumno, async (req, res) => {
     try {
         const idUsuario = req.session.usuario.id_usuario;
@@ -75,8 +71,6 @@ router.get('/', requireAlumno, async (req, res) => {
     }
 });
 
-// Cancela o reactiva una matrícula perteneciente al alumno autenticado
-// El servicio comprueba propiedad, estado del curso y disponibilidad antes del cambio.
 router.patch('/:id/estado', requireAlumno, async (req, res) => {
     try {
         const idUsuario = req.session.usuario.id_usuario;
@@ -99,17 +93,13 @@ router.patch('/:id/estado', requireAlumno, async (req, res) => {
 });
 
 
-// Alta de matrícula (o reactivación si el alumno ya la había cancelado)
-// Distingue entre una fila nueva y la reactivación de una matrícula previa.
 router.post('/', requireAlumno, async (req, res) => {
     try {
-        // El id_usuario SIEMPRE sale de la sesión del servidor, nunca del cliente
         const idUsuario = req.session.usuario.id_usuario;
         const { id_curso } = req.body || {};
 
         const resultado = await matricularAlumno(idUsuario, id_curso);
 
-        // 200 si hemos reactivado una fila cancelada (UPDATE), 201 si se ha creado nueva (INSERT)
         const statusCode = resultado.reactivada ? 200 : 201;
         return res.status(statusCode).json(resultado);
     } catch (error) {
@@ -125,41 +115,29 @@ router.post('/', requireAlumno, async (req, res) => {
     }
 });
 
-// Referencias para el formulario de alta de matrícula (solo accesible para admin)
 router.get('/admin/referencias', requireAdmin, async (req, res) => {
     try {
-        // Pedimos al servicio los alumnos activos y cursos activos con plazas libres
         const referencias = await obtenerReferenciasMatriculaAdmin();
-        // Respondemos con código 200 y el objeto JSON
         return res.status(200).json(referencias);
     } catch (error) {
-        // Registramos el error en la consola del servidor para depuración
         console.error('Error al cargar referencias de matrícula:', error);
-        // Devolvemos un mensaje genérico con estado 500 sin exponer detalles internos
         return res.status(500).json({ error: 'Error interno al cargar alumnos y cursos.' });
     }
 });
 
-// Alta de matrícula realizada por un administrador para un alumno concreto
 router.post('/admin', requireAdmin, async (req, res) => {
     try {
-        // Extraemos id_usuario e id_curso del cuerpo JSON (o un objeto vacío si no viene body)
         const { id_usuario, id_curso } = req.body || {};
-        // Convertimos id_usuario a número para validar que sea un entero positivo
         const usuarioId = Number(id_usuario);
 
-        // Si no es un entero válido mayor que 0, cortamos y devolvemos 400 (Bad Request)
         if (!Number.isInteger(usuarioId) || usuarioId <= 0) {
             return res.status(400).json({ error: 'Debes seleccionar un estudiante válido.' });
         }
 
-        // Ejecutamos la lógica transaccional de alta/reactivación/comprobación de plazas y duplicados
         const resultado = await matricularAlumno(usuarioId, id_curso);
-        // Si se reactivó una fila cancelada devolvemos 200; si se creó una nueva devolvemos 201
         const statusCode = resultado.reactivada ? 200 : 201;
         return res.status(statusCode).json(resultado);
     } catch (error) {
-        // Si el error viene con statusCode propio (ej. 400, 404, 409), usamos ese; si no, 500
         const statusCode = error.statusCode || 500;
         if (statusCode >= 500) {
             console.error('Error al crear matrícula desde admin:', error);
@@ -172,10 +150,8 @@ router.post('/admin', requireAdmin, async (req, res) => {
     }
 });
 
-// Devuelve todas las matrículas activas para el desplegable de cancelar/eliminar matrícula (solo admin)
 router.get('/admin/activas', requireAdmin, async (req, res) => {
     try {
-        // Consultamos las matrículas activas en el servicio
         const activas = await obtenerMatriculasActivasAdmin();
         return res.status(200).json(activas);
     } catch (error) {
@@ -184,16 +160,12 @@ router.get('/admin/activas', requireAdmin, async (req, res) => {
     }
 });
 
-// Cancela (desactiva) una matrícula activa desde el panel de administración (solo admin)
 router.patch('/admin/:id/cancelar', requireAdmin, async (req, res) => {
     try {
-        // Recogemos el ID de la matrícula desde la URL
         const { id } = req.params;
-        // Ejecutamos la cancelación transaccional en el servicio
         const resultado = await cancelarMatriculaAdmin(id);
         return res.status(200).json(resultado);
     } catch (error) {
-        // Devolvemos el código HTTP del error de negocio (400, 404, 409) o 500 si es error interno
         const statusCode = error.statusCode || 500;
         if (statusCode >= 500) {
             console.error('Error al cancelar matrícula desde admin:', error);

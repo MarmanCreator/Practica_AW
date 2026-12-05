@@ -10,10 +10,8 @@ import {
 
 const router = Router();
 
-// Todas las consultas y cambios de usuarios quedan restringidos a administradores.
 router.use(requireAdmin);
 
-// Devuelve el listado administrativo sin permitir que el navegador lo almacene en caché.
 router.get('/', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
@@ -25,12 +23,10 @@ router.get('/', async (req, res) => {
     }
 });
 
-// Devuelve las imágenes disponibles en public/img/usuarios para la gestión administrativa.
 router.get('/imagenes', (req, res) => {
     return res.status(200).json(IMAGENES_USUARIOS);
 });
 
-// Consulta un usuario concreto tras validar el identificador de ruta.
 router.get('/:id', async (req, res) => {
     res.set('Cache-Control', 'no-store');
     const idUsuario = Number(req.params.id);
@@ -51,7 +47,6 @@ router.get('/:id', async (req, res) => {
     }
 });
 
-// Actualiza los campos permitidos y sincroniza los datos de sesión si se editó al usuario actual.
 router.patch('/:id', async (req, res) => {
     const idUsuario = Number(req.params.id);
     if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
@@ -93,7 +88,6 @@ router.patch('/:id', async (req, res) => {
     }
 });
 
-// Activa o desactiva una cuenta; impide que un administrador se desactive a sí mismo.
 router.patch('/:id/estado', async (req, res) => {
     const idUsuario = Number(req.params.id);
     const activo = req.body?.activo;
@@ -121,7 +115,6 @@ router.patch('/:id/estado', async (req, res) => {
     }
 });
 
-// Normaliza y valida los cambios antes de pasarlos al servicio de persistencia.
 function validarCambiosUsuario(datos) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
         throw crearErrorValidacion('Los datos del usuario no son válidos.');
@@ -159,7 +152,6 @@ function validarCambiosUsuario(datos) {
     return cambios;
 }
 
-// Asocia un código HTTP al error de validación para que las rutas respondan de forma coherente.
 function crearErrorValidacion(mensaje) {
     const error = new Error(mensaje);
     error.statusCode = 400;

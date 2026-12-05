@@ -12,8 +12,6 @@ let cargaImagenesUsuariosPromise = Promise.resolve(true);
 if (selectUsuarioInactivo) selectUsuarioInactivo.disabled = true;
 if (selectUsuarioActivo) selectUsuarioActivo.disabled = true;
 
-// CARGAR USUARIOS PARA EL LISTADO Y LOS SELECTORES
-// Carga usuarios una sola vez para el catálogo y los selectores de estado.
 if (contenedorTarjetas || selectUsuarioInactivo || selectUsuarioActivo) {
     cargaUsuariosPromise = cargarUsuarios().catch(error => {
         console.error("No se pudieron cargar los usuarios:", error);
@@ -32,7 +30,6 @@ if (formularioModificarUsuario) {
     cargaImagenesUsuariosPromise = cargarImagenesUsuarios();
 }
 
-// ACTIVAR USUARIO
 if (formularioActivarUsuario) {
     formularioActivarUsuario.addEventListener("submit", event => {
         event.preventDefault();
@@ -40,7 +37,6 @@ if (formularioActivarUsuario) {
     });
 }
 
-// DESACTIVAR USUARIO
 if (formularioDesactivarUsuario) {
     formularioDesactivarUsuario.addEventListener("submit", event => {
         event.preventDefault();
@@ -48,7 +44,6 @@ if (formularioDesactivarUsuario) {
     });
 }
 
-// MODIFICAR USUARIO
 if (formularioModificarUsuario) {
     formularioModificarUsuario.addEventListener("submit", event => {
         event.preventDefault();
@@ -89,7 +84,6 @@ async function cargarUsuarios() {
             usuarios.filter(usuario => Number(usuario.activo) === 0)
         );
     }
-    // Excluye la cuenta de la sesión actual del selector de desactivación.
     if (selectUsuarioActivo) {
         if (formularioDesactivarUsuario && !sesion?.usuario) {
             throw new Error("No se pudo identificar la sesión actual.");
@@ -197,7 +191,6 @@ function mostrarUsuarios(listaUsuarios) {
     contenedorTarjetas.prepend(tituloUsuarios, totalUsuarios);
 }
 
-// MÉTODOS AUXILIARES DEL LISTADO Y LOS SELECTORES
 function rellenarSelector(selector, listaUsuarios) {
     while (selector.options.length > 1) {
         selector.remove(1);
@@ -257,7 +250,6 @@ async function actualizarEstadoUsuario(selector, activo) {
     }
 }
 
-// Envía los cambios del usuario activo seleccionado.
 async function modificarDatosUsuario() {
     if (!await cargaUsuariosPromise || !await cargaImagenesUsuariosPromise) return;
 

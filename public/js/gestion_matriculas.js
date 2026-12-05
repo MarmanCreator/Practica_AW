@@ -1,31 +1,21 @@
-// Referencia al formulario de alta de matrícula en la vista de administración
 const formularioAnyadirMatricula = document.getElementById("anyadir_matricula");
 
-// Carga desde la API los alumnos activos y los cursos activos con plazas libres para rellenar los <select>
 async function cargarReferenciasAnyadirMatricula() {
-    // Buscamos ambos desplegables en el DOM
     const selectUsu = document.getElementById("id_usuario");
     const selectCur = document.getElementById("id_curso");
-    // Si alguno no existe en la página actual, salimos devolviendo false
     if (!selectUsu || !selectCur) return false;
 
     try {
-        // Pedimos las referencias al backend evitando caché del navegador
         const respuesta = await fetch("/api/matriculas/admin/referencias", { cache: "no-store" });
-        // Parseamos el JSON de respuesta (si falla, devolvemos objeto vacío)
         const datos = await respuesta.json().catch(() => ({}));
-        // Si el estado HTTP no es 2xx, lanzamos error con el mensaje del servidor
         if (!respuesta.ok) {
             throw new Error(datos.error || `Error HTTP ${respuesta.status}`);
         }
 
-        // Guardamos la primera <option> ("Selecciona un usuario...") para no perder el placeholder
         const opcionInicialUsu = selectUsu.options[0];
-        // Limpiamos el <select> de usuarios y reinsertamos solo la opción inicial
         selectUsu.replaceChildren();
         if (opcionInicialUsu) selectUsu.appendChild(opcionInicialUsu);
 
-        // Creamos de forma segura una <option> por cada alumno activo devuelto por MariaDB
         for (const alumno of datos.alumnos || []) {
             const opcion = document.createElement("option");
             opcion.value = alumno.id_usuario;
@@ -33,12 +23,10 @@ async function cargarReferenciasAnyadirMatricula() {
             selectUsu.appendChild(opcion);
         }
 
-        // Hacemos lo mismo con el <select> de cursos, conservando su opción inicial
         const opcionInicialCur = selectCur.options[0];
         selectCur.replaceChildren();
         if (opcionInicialCur) selectCur.appendChild(opcionInicialCur);
 
-        // Añadimos únicamente los cursos activos con plazas libres e indicamos cuántas quedan
         for (const curso of datos.cursos || []) {
             const opcion = document.createElement("option");
             opcion.value = curso.id_curso;
@@ -54,37 +42,28 @@ async function cargarReferenciasAnyadirMatricula() {
     }
 }
 
-// Solo enganchamos el evento si estamos en una página que tiene el formulario y ambos desplegables
 if (formularioAnyadirMatricula &&
     document.getElementById("id_usuario") &&
     document.getElementById("id_curso")) {
-    // Disparamos la carga de <select> nada más cargar el script y guardamos su promesa
     const cargaReferenciasMatricula = cargarReferenciasAnyadirMatricula();
 
-    // Escuchamos el envío del formulario
     formularioAnyadirMatricula.addEventListener("submit", async event => {
-        // Evitamos que el navegador recargue la página enviando un formulario tradicional
         event.preventDefault();
-        // Esperamos a que las referencias estén cargadas; si fallaron, no continuamos
         if (!await cargaReferenciasMatricula) return;
 
-        // Leemos los valores seleccionados en los desplegables y los convertimos a número
         const id_usuario = Number(document.getElementById("id_usuario").value);
         const id_curso = Number(document.getElementById("id_curso").value);
 
-        // Validación en cliente para comprobar que se eligió un estudiante
         if (!Number.isInteger(id_usuario) || id_usuario <= 0) {
             alert("Debes seleccionar un estudiante.");
             return;
         }
-        // Validación en cliente para comprobar que se eligió un curso
         if (!Number.isInteger(id_curso) || id_curso <= 0) {
             alert("Debes seleccionar un curso con plazas disponibles.");
             return;
         }
 
         try {
-            // Enviamos el alta al backend mediante POST en formato JSON
             const respuesta = await fetch("/api/matriculas/admin", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -92,13 +71,11 @@ if (formularioAnyadirMatricula &&
             });
             const resultado = await respuesta.json().catch(() => ({}));
 
-            // Si el backend devuelve error (por ejemplo, 409 porque el alumno ya está matriculado), mostramos alerta
             if (!respuesta.ok) {
                 alert(resultado.error || "No se pudo añadir la matrícula.");
                 return;
             }
 
-            // Confirmamos al administrador si se creó o se reactivó y redirigimos al listado de gestión
             alert(
                 resultado.reactivada
                     ? "Matrícula reactivada correctamente."
@@ -113,31 +90,24 @@ if (formularioAnyadirMatricula &&
     });
 }
 
-// Referencia al formulario de eliminar/cancelar matrícula en la vista de administración
 const formularioEliminarMatricula = document.getElementById("eliminar_matricula");
 
-// Rellena el <select> #id_matricula con todas las matrículas activas desde la base de datos
 async function cargarMatriculasActivasParaEliminar() {
-    // Buscamos el desplegable de matrículas en el DOM
     const selectMat = document.getElementById("id_matricula");
     if (!selectMat) return false;
 
     try {
-        // Pedimos al backend las matrículas activas evitando caché
         const respuesta = await fetch("/api/matriculas/admin/activas", { cache: "no-store" });
         const listaActivas = await respuesta.json().catch(() => ([]));
 
-        // Si la respuesta HTTP no es correcta, lanzamos error con el mensaje del servidor
         if (!respuesta.ok) {
             throw new Error(listaActivas.error || `Error HTTP ${respuesta.status}`);
         }
 
-        // Conservamos la primera <option> ("Selecciona una matrícula") y limpiamos el resto
         const opcionInicial = selectMat.options[0];
         selectMat.replaceChildren();
         if (opcionInicial) selectMat.appendChild(opcionInicial);
 
-        // Creamos una <option> por cada matrícula activa con ID, alumno y curso
         for (const mat of listaActivas) {
             const opcion = document.createElement("option");
             opcion.value = mat.id_matricula;
@@ -154,18 +124,13 @@ async function cargarMatriculasActivasParaEliminar() {
 }
 
 if (formularioEliminarMatricula) {
-    // Cargamos las matrículas activas al abrir la pantalla
     const cargaActivas = cargarMatriculasActivasParaEliminar();
 
-    // Escuchamos el envío del formulario para cancelar/desactivar la matrícula elegida
     formularioEliminarMatricula.addEventListener("submit", async event => {
-        // Evitamos el envío por defecto del navegador
         event.preventDefault();
 
-        // Esperamos a que se haya completado la carga inicial de matrículas activas
         if (!await cargaActivas) return;
 
-        // Leemos y validamos el ID de la matrícula seleccionada en el desplegable
         const id = Number(document.getElementById("id_matricula").value);
         if (!Number.isInteger(id) || id <= 0) {
             alert("Debes seleccionar una matrícula activa.");
@@ -173,7 +138,6 @@ if (formularioEliminarMatricula) {
         }
 
         try {
-            // Enviamos la petición PATCH para pasar la matrícula a estado 'cancelada' en MariaDB
             const respuesta = await fetch(`/api/matriculas/admin/${encodeURIComponent(id)}/cancelar`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" }
@@ -181,13 +145,11 @@ if (formularioEliminarMatricula) {
 
             const resultado = await respuesta.json().catch(() => ({}));
 
-            // Si hubo algún error (por ejemplo, matrícula ya cancelada o inexistente), lo mostramos
             if (!respuesta.ok) {
                 alert(resultado.error || "No se pudo cancelar la matrícula.");
                 return;
             }
 
-            // Informamos al administrador y volvemos a la vista principal de gestión de matrículas
             alert("Matrícula cancelada correctamente.");
             window.location.href = "/gestiones_administrador/gestion_matriculas";
         } catch (error) {
@@ -201,8 +163,6 @@ const contenedorTarjetas = document.querySelector(".tarjetas");
 const es_mis_matriculas = document.getElementById("tarjetas-mis-matriculas");
 
 if (es_mis_matriculas) {
-    // Pedimos directamente las matrículas del alumno autenticado;
-    // el servidor lee el id_usuario de req.session y devuelve 401/403 si no aplica.
     fetch("/api/matriculas", { cache: "no-store" })
         .then(async respuesta => {
             const datos = await respuesta.json().catch(() => ({}));
@@ -321,7 +281,6 @@ function mostrarMisMatriculas(listaMatriculas) {
         card.className = `tarjeta ${esCancelada ? "tarjeta-cancelada" : "tarjeta-activa"}`;
         card.dataset.busqueda = matriculaActual.curso_nombre || "";
 
-        // 1º Título: Matrícula "Nombre del curso"
         const cabecera = document.createElement("h4");
         cabecera.textContent = `Matrícula ${matriculaActual.curso_nombre || "Curso"}`;
         card.appendChild(cabecera);
@@ -342,7 +301,6 @@ function mostrarMisMatriculas(listaMatriculas) {
         });
         card.appendChild(botonDetalle);
 
-        // 3º Botón de cancelar/reactivar debajo de todos los datos
         const botonEstado = document.createElement("button");
         botonEstado.type = "button";
         botonEstado.className = "boton-estado-matricula";
@@ -402,7 +360,6 @@ async function actualizarEstadoMatricula(idMatricula, nuevoEstado, boton) {
             return;
         }
 
-        // Recargamos la lista desde la BD para ver el estado y las fechas actualizadas
         const recarga = await fetch("/api/matriculas", { cache: "no-store" });
         if (recarga.ok) {
             const listaActualizada = await recarga.json();

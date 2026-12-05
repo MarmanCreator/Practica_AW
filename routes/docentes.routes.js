@@ -10,13 +10,10 @@ import {
 
 const router = Router();
 
-// Devuelve las fotos disponibles en public/img/docentes para los formularios.
 router.get('/imagenes', (req, res) => {
     return res.status(200).json(IMAGENES_DOCENTES);
 });
 
-// Esta ruta '/' se convertirá en '/api/docentes' al montarla en app.js
-// El listado activo es público para poder mostrar docentes y poblar selectores.
 router.get('/', async (req, res) => {
     try {
         const docentes = await listarDocentes();
@@ -27,7 +24,6 @@ router.get('/', async (req, res) => {
     }
 });
 
-// Registra un docente nuevo; la ruta solo admite administradores.
 router.post('/', requireAdmin, async (req, res) => {
     try {
         const docente = validarDocente(req.body);
@@ -38,7 +34,6 @@ router.post('/', requireAdmin, async (req, res) => {
     }
 });
 
-// Actualiza únicamente los campos recibidos para un docente activo.
 router.patch('/:id', requireAdmin, async (req, res) => {
     const idDocente = Number(req.params.id);
     if (!Number.isInteger(idDocente) || idDocente <= 0) {
@@ -58,7 +53,6 @@ router.patch('/:id', requireAdmin, async (req, res) => {
     }
 });
 
-// Desactiva al docente de forma lógica para conservar sus referencias históricas.
 router.delete('/:id', requireAdmin, async (req, res) => {
     const idDocente = Number(req.params.id);
     if (!Number.isInteger(idDocente) || idDocente <= 0) {
@@ -77,7 +71,6 @@ router.delete('/:id', requireAdmin, async (req, res) => {
     }
 });
 
-// Valida campos obligatorios y opcionales tanto para altas como para cambios parciales.
 function validarDocente(datos, parcial = false) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
         throw crearErrorDocente('Los datos del docente no son válidos.');
@@ -148,14 +141,12 @@ function validarDocente(datos, parcial = false) {
     return docente;
 }
 
-// Adjunta el estado HTTP al error que se devolverá a la ruta.
 function crearErrorDocente(mensaje, statusCode = 400) {
     const error = new Error(mensaje);
     error.statusCode = statusCode;
     return error;
 }
 
-// Normaliza las respuestas de error de las operaciones CRUD de docentes.
 function responderErrorDocente(res, error, accion) {
     const statusCode = error.statusCode || 500;
     if (statusCode >= 500) {

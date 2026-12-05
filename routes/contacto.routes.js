@@ -4,7 +4,6 @@ import { guardarConsultaContacto } from '../services/contacto.service.js';
 const router = Router();
 const motivosPermitidos = new Set(['consulta', 'sugerencia', 'reclamo', 'otro']);
 
-// Valida la consulta entrante y la guarda antes de confirmar su recepción.
 router.post('/', async (req, res) => {
     res.set('Cache-Control', 'no-store');
 
@@ -26,7 +25,6 @@ router.post('/', async (req, res) => {
     }
 });
 
-// Limita los campos y formatos aceptados por el formulario público de contacto.
 function validarConsultaContacto(datos) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
         throw new Error('Los datos del formulario no son válidos.');

@@ -2,8 +2,6 @@ const regexTextoAula = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$/;
 let aulasDisponibles = [];
 let imagenesAulasCargadas = false;
 
-// CARGAR AULAS PARA LOS SELECTORES
-// Completa el selector de aulas con los registros devueltos por la API.
 async function cargarAulasEnSelector() {
     const selector = document.getElementById("id_aula");
     if (!selector) return;
@@ -83,7 +81,6 @@ function actualizarImagenAulaSeleccionada() {
     selectorImagen.value = (aula?.imagen || "").replace(/^\/+/, "");
 }
 
-// Comprueba que los campos de texto obligatorios respeten el formato y la longitud.
 function validarTextoAula(valor, etiqueta, maximo) {
     if (!valor || valor.length > maximo || !regexTextoAula.test(valor)) {
         alert(`${etiqueta} es obligatorio, debe tener hasta ${maximo} caracteres y solo puede contener letras, números y espacios.`);
@@ -92,8 +89,6 @@ function validarTextoAula(valor, etiqueta, maximo) {
     return true;
 }
 
-// AÑADIR AULA
-// Valida y crea un aula nueva a partir del formulario de alta.
 const formularioAnyadirAula = document.getElementById("anyadir_aula");
 if (formularioAnyadirAula) {
     formularioAnyadirAula.addEventListener("submit", async event => {
@@ -145,8 +140,6 @@ if (formularioAnyadirAula) {
     });
 }
 
-// MODIFICAR AULA
-// Envía únicamente los cambios introducidos para el aula seleccionada.
 const formularioModificarAula = document.getElementById("modificar_aula");
 if (formularioModificarAula) {
     formularioModificarAula.addEventListener("submit", async event => {
@@ -223,8 +216,6 @@ if (formularioModificarAula) {
     });
 }
 
-// ELIMINAR AULA
-// Elimina el aula seleccionada y vuelve al listado tras confirmar el éxito.
 const formularioEliminarAula = document.getElementById("eliminar_aula");
 if (formularioEliminarAula) {
     formularioEliminarAula.addEventListener("submit", async event => {
@@ -251,19 +242,11 @@ if (formularioEliminarAula) {
     });
 }
 
-////////////////////////////AVANCE PARA CONECTAR CON LA BD///////////////////////////////////////////////
     
-// 1. REFERENCIAS INICIALES Y SESIÓN
-// Buscamos la sección del HTML (<section class="tarjetas">) donde pintaremos los cursos.
-// Si estamos en otra página (como añadir curso), esto valdrá null y no se ejecutará la carga del catálogo.
 const contenedorTarjetas = document.querySelector('.tarjetas');
 
 
-// 2. FUNCIONES AUXILIARES DE FORMATO Y DOM SEGURO
 
-// Crea un párrafo del tipo <p><strong>Etiqueta: </strong>Valor</p> usando el DOM puro.
-// Al usar textContent y createTextNode en lugar de innerHTML, evitamos cualquier ataque XSS
-// porque el navegador trata todo como texto plano y nunca ejecuta etiquetas HTML ni scripts.
 function crearParrafoDato(etiqueta, valor) {
     const p = document.createElement('p');
     const strong = document.createElement('strong');
@@ -281,8 +264,6 @@ function mostrarErrorAulas(mensaje) {
 }
 
 
-// 3. RENDERIZADO DE LAS TARJETAS DE AULAS
-// Genera el listado de aulas y sus enlaces al detalle.
 function mostrarAulas(listaAulas) {
     const fragmento = document.createDocumentFragment();
     const tituloAulas = document.createElement('h3');
@@ -335,8 +316,6 @@ function mostrarAulas(listaAulas) {
 }
 
 
-// 4. PETICIÓN A LA API REST (CONEXIÓN CON EXPRESS Y MARIADB)
-// Solo hacemos la petición si estamos en una página que tiene el contenedor de tarjetas.
 if (contenedorTarjetas) {
     fetch('/api/aulas')
         .then(respuesta => {
