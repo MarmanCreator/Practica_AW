@@ -7,8 +7,6 @@ import { matricularAlumno,
     obtenerMatriculaPorId,
     cambiarEstadoMatricula, 
     obtenerReferenciasMatriculaAdmin, 
-    modificarMatriculaAdmin, 
-    obtenerDatosModificarMatriculaAdmin, 
     obtenerMatriculasActivasAdmin,
     cancelarMatriculaAdmin} from '../services/matriculas.service.js';
 
@@ -173,44 +171,6 @@ router.post('/admin', requireAdmin, async (req, res) => {
         });
     }
 });
-
-// Modifica una matrícula existente desde el panel de administración (solo admin)
-router.put('/admin/:id', requireAdmin, async (req, res) => {
-    try {
-        // Obtenemos el ID de la matrícula desde la ruta y los campos a editar desde el cuerpo JSON
-        const { id } = req.params;
-        const { id_usuario, id_curso, estado } = req.body || {};
-
-        // Delegamos la validación y la transacción al servicio
-        const resultado = await modificarMatriculaAdmin(id, { id_usuario, id_curso, estado });
-        return res.status(200).json(resultado);
-    } catch (error) {
-        // Usamos el statusCode de negocio si existe (400, 403, 404, 409) o 500 si es error interno
-        const statusCode = error.statusCode || 500;
-        if (statusCode >= 500) {
-            console.error('Error al modificar matrícula desde admin:', error);
-        }
-        return res.status(statusCode).json({
-            error: statusCode >= 500
-                ? 'Error interno al modificar la matrícula.'
-                : error.message
-        });
-    }
-});
-
-// Devuelve matrículas, alumnos activos y cursos activos para rellenar el formulario de modificar (solo admin)
-router.get('/admin/modificar-datos', requireAdmin, async (req, res) => {
-    try {
-        // Pedimos al servicio los datos necesarios para los tres <select> del formulario
-        const datos = await obtenerDatosModificarMatriculaAdmin();
-        return res.status(200).json(datos);
-    } catch (error) {
-        console.error('Error al cargar datos para modificar matrícula:', error);
-        return res.status(500).json({ error: 'Error interno al cargar los datos de modificación.' });
-    }
-});
-
-
 
 // Devuelve todas las matrículas activas para el desplegable de cancelar/eliminar matrícula (solo admin)
 router.get('/admin/activas', requireAdmin, async (req, res) => {

@@ -61,8 +61,7 @@ const paginasCrud = {
   '/crud/eliminar_docente': { seccion: 'docentes', texto: 'Eliminar docente' },
   '/crud/modificar_docente': { seccion: 'docentes', texto: 'Modificar docente' },
   '/crud/anyadir_matricula': { seccion: 'matriculas', texto: 'Añadir matrícula' },
-  '/crud/eliminar_matricula': { seccion: 'matriculas', texto: 'Eliminar matrícula' },
-  '/crud/modificar_matricula': { seccion: 'matriculas', texto: 'Modificar matrícula' }
+  '/crud/eliminar_matricula': { seccion: 'matriculas', texto: 'Eliminar matrícula' }
 };
 
 // Genera la navegación contextual para páginas públicas, de gestión y formularios CRUD.
