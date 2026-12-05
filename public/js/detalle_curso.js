@@ -91,12 +91,14 @@ function mostrarDetalle(curso, usuario, matriculaActiva) {
 
     const informacion = document.createElement("div");
     informacion.className = "ver-detalle-informacion";
+    const datoPlazas = crearDato("Plazas disponibles", curso.plazas_disponibles);
+    datoPlazas.dataset.cursoPlazas = curso.id_curso;
     informacion.append(
         crearDato("ID", curso.id_curso),
         crearDato("Descripción", curso.descripcion || "Sin descripción."),
         crearDato("Fechas", `${formatearFechaDetalle(curso.fecha_inicio)} - ${formatearFechaDetalle(curso.fecha_fin)}`),
         crearDato("Horario", curso.horario || "No especificado"),
-        crearDato("Plazas disponibles", curso.plazas),
+        datoPlazas,
         crearDato("Aula", curso.aula_nombre || "No especificada"),
         crearDato("Docente", curso.docente_nombre || "No especificado")
     );
@@ -106,7 +108,7 @@ function mostrarDetalle(curso, usuario, matriculaActiva) {
             informacion.appendChild(
                 window.crearBotonDetalleMatricula(matriculaActiva.id_matricula)
             );
-        } else {
+        } else if (Number(curso.plazas_disponibles) > 0) {
             const botonMatricula = document.createElement("button");
             botonMatricula.type = "button";
             botonMatricula.textContent = "Matricularse";
@@ -114,6 +116,8 @@ function mostrarDetalle(curso, usuario, matriculaActiva) {
                 window.matricularEnCurso(curso, usuario, botonMatricula);
             });
             informacion.appendChild(botonMatricula);
+        } else {
+            informacion.appendChild(window.crearAvisoSinPlazas());
         }
     }
 

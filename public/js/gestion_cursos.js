@@ -451,6 +451,24 @@ window.crearBotonDetalleMatricula = function (idMatricula) {
     return boton;
 };
 
+window.crearAvisoSinPlazas = function () {
+    const aviso = document.createElement("p");
+    aviso.className = "sin-plazas-disponibles";
+    aviso.textContent = "No hay plazas disponibles.";
+    return aviso;
+};
+
+window.actualizarPlazasDisponiblesCurso = function (curso) {
+    const plazasDisponibles = Number(curso.plazas_disponibles);
+    if (!Number.isFinite(plazasDisponibles)) return;
+
+    curso.plazas_disponibles = Math.max(0, plazasDisponibles - 1);
+    document.querySelectorAll(`[data-curso-plazas="${curso.id_curso}"]`)
+        .forEach(elemento => {
+            elemento.lastChild.textContent = String(curso.plazas_disponibles);
+        });
+};
+
 // La matrícula se gestiona aquí y se reutiliza desde el catálogo y el detalle del curso.
 window.matricularEnCurso = async function (curso, usuario, boton = null) {
     if (!usuario || !usuario.activo || usuario.rol !== "alumno") {
@@ -480,6 +498,7 @@ window.matricularEnCurso = async function (curso, usuario, boton = null) {
         } else {
             alert(`Te has matriculado en el curso ${curso.nombre}.`);
         }
+        window.actualizarPlazasDisponiblesCurso(curso);
         if (boton && datos.id_matricula) {
             boton.replaceWith(window.crearBotonDetalleMatricula(datos.id_matricula));
         }
@@ -576,7 +595,9 @@ function mostrarCursos(listaCursos, matriculasActivas = []) {
         desc.textContent = cursoActual.descripcion || "";
         card.appendChild(desc);
 
-        card.appendChild(crearParrafoDato("Plazas disponibles", cursoActual.plazas));
+        const datoPlazas = crearParrafoDato("Plazas disponibles", cursoActual.plazas_disponibles);
+        datoPlazas.dataset.cursoPlazas = cursoActual.id_curso;
+        card.appendChild(datoPlazas);
         card.appendChild(crearParrafoDato("Aula", nombreAula));
         card.appendChild(crearParrafoDato("Docente", nombreDocente));
 
@@ -587,7 +608,7 @@ function mostrarCursos(listaCursos, matriculasActivas = []) {
             );
             if (matriculaActiva) {
                 card.appendChild(window.crearBotonDetalleMatricula(matriculaActiva.id_matricula));
-            } else {
+            } else if (Number(cursoActual.plazas_disponibles) > 0) {
                 const botonMatricula = document.createElement("button");
                 botonMatricula.type = "button";
                 botonMatricula.textContent = "Matricularse";
@@ -595,6 +616,8 @@ function mostrarCursos(listaCursos, matriculasActivas = []) {
                     window.matricularEnCurso(cursoActual, usuarioActual, botonMatricula);
                 });
                 card.appendChild(botonMatricula);
+            } else {
+                card.appendChild(window.crearAvisoSinPlazas());
             }
         }
 

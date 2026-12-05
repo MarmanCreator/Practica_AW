@@ -27,6 +27,10 @@ export async function listarCursos() {
             c.fecha_fin,
             c.horario,
             c.plazas,
+            CASE
+                WHEN COALESCE(m.matriculas_activas, 0) >= c.plazas THEN 0
+                ELSE c.plazas - COALESCE(m.matriculas_activas, 0)
+            END AS plazas_disponibles,
             c.imagen,
             c.estado,
             c.id_docente,
@@ -36,10 +40,20 @@ export async function listarCursos() {
         FROM cursos AS c
         JOIN docentes AS d ON d.id_docente = c.id_docente
         JOIN aulas AS a ON a.id_aula = c.id_aula
+        LEFT JOIN (
+            SELECT id_curso, COUNT(*) AS matriculas_activas
+            FROM matriculas
+            WHERE estado = 'activa'
+            GROUP BY id_curso
+        ) AS m ON m.id_curso = c.id_curso
         WHERE c.estado = 'activo'
         ORDER BY c.id_curso
     `;
-    return await query(sql);
+    const cursos = await query(sql);
+    return cursos.map(curso => ({
+        ...curso,
+        plazas_disponibles: Number(curso.plazas_disponibles)
+    }));
 }
 
 // Carga en paralelo las opciones activas que necesitan los formularios de cursos.
