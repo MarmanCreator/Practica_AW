@@ -5,6 +5,7 @@ import {
     desactivarCurso,
     listarCursos,
     listarReferenciasCurso,
+    IMAGENES_CURSOS,
     modificarCurso
 } from '../services/cursos.service.js';
 
@@ -92,8 +93,13 @@ router.delete('/:id', requireAdmin, async (req, res) => {
 
         return res.status(204).end();
     } catch (err) {
-        console.error('Error al desactivar curso:', err);
-        return res.status(500).json({ error: 'Error interno al eliminar el curso' });
+        const statusCode = err.statusCode || 500;
+        if (statusCode >= 500) {
+            console.error('Error al desactivar curso:', err);
+        }
+        return res.status(statusCode).json({
+            error: statusCode >= 500 ? 'Error interno al eliminar el curso' : err.message
+        });
     }
 });
 
@@ -102,8 +108,9 @@ function validarCurso(datos) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
         throw crearErrorValidacion('El cuerpo de la solicitud no es válido.');
     }
-    if (Object.prototype.hasOwnProperty.call(datos, 'imagen')) {
-        throw crearErrorValidacion('La imagen del curso solo se puede gestionar directamente en la base de datos.');
+    const imagen = datos.imagen === undefined ? '' : datos.imagen;
+    if (typeof imagen !== 'string' || (imagen !== '' && !IMAGENES_CURSOS.includes(imagen))) {
+        throw crearErrorValidacion('La imagen seleccionada no es válida.');
     }
 
     const nombre = typeof datos.nombre === 'string' ? datos.nombre.trim() : '';
@@ -143,6 +150,7 @@ function validarCurso(datos) {
         plazas,
         id_aula,
         id_docente,
+        imagen,
         hora_inicio: horarioValidado.hora_inicio,
         hora_final: horarioValidado.hora_final
     };

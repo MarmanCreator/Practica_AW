@@ -4,7 +4,22 @@
 //A diferencia de cursos, aquí no necesitamos ningún JOIN porque toda la información del docente está 
 // en su propia tabla. Solo filtramos con WHERE activo = TRUE para no mostrar docentes dados de baja.
 
+import { readdirSync } from 'node:fs';
 import { query } from '../db/mariadb.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const directorioImagenesDocentes = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '..',
+    'public',
+    'img',
+    'docentes'
+);
+export const IMAGENES_DOCENTES = readdirSync(directorioImagenesDocentes, { withFileTypes: true })
+    .filter(archivo => archivo.isFile() && /\.(png|jpe?g|webp|gif)$/i.test(archivo.name))
+    .map(archivo => `img/docentes/${archivo.name}`)
+    .sort();
 
 // Consulta todos los docentes activos ordenados por su ID
 export async function listarDocentes() {
@@ -31,12 +46,13 @@ export async function crearDocente(docente) {
             INSERT INTO docentes (
                 nombre, email, especialidad, telefono, foto, activo
             )
-            VALUES (?, ?, ?, ?, '', 1)
+            VALUES (?, ?, ?, ?, ?, 1)
         `, [
             docente.nombre,
             docente.email,
             docente.especialidad,
-            docente.telefono
+            docente.telefono,
+            docente.foto
         ]);
 
         return { id_docente: Number(resultado.insertId) };
@@ -56,7 +72,7 @@ export async function modificarDocente(idDocente, cambios) {
     );
     if (docentes.length === 0) return false;
 
-    const camposActualizables = ['nombre', 'email', 'especialidad', 'telefono'];
+    const camposActualizables = ['nombre', 'email', 'especialidad', 'telefono', 'foto'];
     const campos = camposActualizables.filter(campo =>
         Object.prototype.hasOwnProperty.call(cambios, campo)
     );

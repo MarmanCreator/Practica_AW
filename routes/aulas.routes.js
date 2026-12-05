@@ -3,11 +3,17 @@ import { requireAdmin } from './auth.middleware.js';
 import {
     crearAula,
     desactivarAula,
+    IMAGENES_AULAS,
     listarAulas,
     modificarAula
 } from '../services/aulas.service.js';
 
 const router = Router();
+
+// Devuelve las imágenes disponibles en public/img/aulas para los formularios.
+router.get('/imagenes', (req, res) => {
+    return res.status(200).json(IMAGENES_AULAS);
+});
 
 // Publica únicamente las aulas activas para catálogos y selectores.
 router.get('/', async (req, res) => {
@@ -82,7 +88,8 @@ function validarAula(datos, parcial = false) {
         'edificio',
         'planta',
         'capacidad',
-        'equipamiento'
+        'equipamiento',
+        'imagen'
     ];
     if (Object.keys(datos).some(campo => !camposPermitidos.includes(campo))) {
         throw crearErrorAula('El formulario contiene campos no permitidos.');
@@ -113,6 +120,15 @@ function validarAula(datos, parcial = false) {
                 ? datos[campo].trim() || null
                 : null;
         }
+    }
+    if (Object.prototype.hasOwnProperty.call(datos, 'imagen')) {
+        if (typeof datos.imagen !== 'string' ||
+            (datos.imagen !== '' && !IMAGENES_AULAS.includes(datos.imagen))) {
+            throw crearErrorAula('La imagen seleccionada no es válida.');
+        }
+        aula.imagen = datos.imagen;
+    } else if (!parcial) {
+        aula.imagen = '';
     }
 
     if (!parcial || Object.prototype.hasOwnProperty.call(datos, 'nombre')) {

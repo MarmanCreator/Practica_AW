@@ -1,4 +1,19 @@
+import { readdirSync } from 'node:fs';
 import { getConnection, query } from '../db/mariadb.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const directorioImagenesAulas = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '..',
+    'public',
+    'img',
+    'aulas'
+);
+export const IMAGENES_AULAS = readdirSync(directorioImagenesAulas, { withFileTypes: true })
+    .filter(archivo => archivo.isFile() && /\.(png|jpe?g|webp|gif)$/i.test(archivo.name))
+    .map(archivo => `img/aulas/${archivo.name}`)
+    .sort();
 
 // Devuelve las aulas activas en el orden estable de su identificador.
 export async function listarAulas() {
@@ -17,13 +32,14 @@ export async function crearAula(aula) {
         INSERT INTO aulas (
             nombre, edificio, planta, capacidad, equipamiento, imagen, estado
         )
-        VALUES (?, ?, ?, ?, ?, '', 'activa')
+        VALUES (?, ?, ?, ?, ?, ?, 'activa')
     `, [
         aula.nombre,
         aula.edificio,
         aula.planta,
         aula.capacidad,
-        aula.equipamiento
+        aula.equipamiento,
+        aula.imagen
     ]);
 
     return { id_aula: Number(resultado.insertId) };
@@ -64,7 +80,8 @@ export async function modificarAula(idAula, cambios) {
             'edificio',
             'planta',
             'capacidad',
-            'equipamiento'
+            'equipamiento',
+            'imagen'
         ];
         const campos = camposActualizables.filter(campo =>
             Object.prototype.hasOwnProperty.call(cambios, campo)

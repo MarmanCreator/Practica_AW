@@ -1,6 +1,8 @@
 const regexLetrasDocente = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
 const regexEmailDocente = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const regexTelefonoDocente = /^[\d\s]+$/;
+let docentesDisponibles = [];
+let imagenesDocentesCargadas = false;
 
 // CARGAR DOCENTES PARA LOS SELECTORES
 // Completa el selector con los docentes disponibles para los formularios.
@@ -14,21 +16,73 @@ async function cargarDocentesEnSelector() {
             throw new Error(`Error HTTP ${respuesta.status}`);
         }
 
-        const docentes = await respuesta.json();
-        if (!Array.isArray(docentes)) {
+        docentesDisponibles = await respuesta.json();
+        if (!Array.isArray(docentesDisponibles)) {
             throw new Error("La respuesta de docentes no tiene el formato esperado.");
         }
 
-        for (const docente of docentes) {
+        for (const docente of docentesDisponibles) {
             const opcion = document.createElement("option");
             opcion.value = docente.id_docente;
             opcion.textContent = docente.nombre;
             selector.appendChild(opcion);
         }
+        if (document.getElementById("modificar_docente")) {
+            selector.addEventListener("change", actualizarFotoDocenteSeleccionado);
+            actualizarFotoDocenteSeleccionado();
+        }
+        return true;
     } catch (error) {
         console.error("Error al cargar docentes para los selectores:", error);
         alert("No se pudieron cargar los docentes desde la base de datos.");
+        return false;
     }
+}
+
+async function cargarFotosDocentes() {
+    const selector = document.getElementById("foto");
+    if (!selector) return true;
+
+    try {
+        const respuesta = await fetch("/api/docentes/imagenes");
+        if (!respuesta.ok) {
+            throw new Error(`Error HTTP ${respuesta.status}`);
+        }
+
+        const fotos = await respuesta.json();
+        if (!Array.isArray(fotos)) {
+            throw new Error("La respuesta de fotos de docentes no tiene el formato esperado.");
+        }
+
+        const opcionInicial = selector.options[0];
+        selector.replaceChildren(opcionInicial);
+        for (const foto of fotos) {
+            const opcion = document.createElement("option");
+            opcion.value = foto;
+            opcion.textContent = foto.split("/").pop();
+            selector.appendChild(opcion);
+        }
+        imagenesDocentesCargadas = true;
+        actualizarFotoDocenteSeleccionado();
+        return true;
+    } catch (error) {
+        console.error("Error al cargar fotos de docentes:", error);
+        alert("No se pudieron cargar las fotos de docentes desde el servidor.");
+        return false;
+    }
+}
+
+function actualizarFotoDocenteSeleccionado() {
+    if (!imagenesDocentesCargadas) return;
+
+    const selectorDocente = document.getElementById("id_docente");
+    const selectorFoto = document.getElementById("foto");
+    if (!selectorDocente || !selectorFoto) return;
+
+    const docente = docentesDisponibles.find(
+        docenteActual => Number(docenteActual.id_docente) === Number(selectorDocente.value)
+    );
+    selectorFoto.value = (docente?.foto || "").replace(/^\/+/, "");
 }
 
 // Valida los nombres y especialidades antes de enviarlos a la API.
@@ -46,10 +100,13 @@ const formularioAnyadirDocente = document.getElementById("añadir_docente");
 if (formularioAnyadirDocente) {
     formularioAnyadirDocente.addEventListener("submit", async event => {
         event.preventDefault();
+        if (!await cargaFotosDocentes) return;
+
         const nombre = document.getElementById("nombre").value.trim();
         const especialidad = document.getElementById("especialidad").value.trim();
         const email = document.getElementById("email").value.trim();
         const telefono = document.getElementById("telefono").value.trim();
+        const foto = document.getElementById("foto").value;
 
         if (!validarNombreDocente(nombre, "El nombre") ||
             !validarNombreDocente(especialidad, "La especialidad")) return;
@@ -69,7 +126,8 @@ if (formularioAnyadirDocente) {
                     nombre,
                     email,
                     especialidad,
-                    telefono
+                    telefono,
+                    foto
                 })
             });
 
@@ -93,6 +151,8 @@ const formularioModificarDocente = document.getElementById("modificar_docente");
 if (formularioModificarDocente) {
     formularioModificarDocente.addEventListener("submit", async event => {
         event.preventDefault();
+        if (!await cargaDocentesSelector || !await cargaFotosDocentes) return;
+
         const idDocente = Number(document.getElementById("id_docente").value);
         if (!Number.isInteger(idDocente) || idDocente <= 0) {
             alert("Selecciona un docente válido.");
@@ -104,6 +164,7 @@ if (formularioModificarDocente) {
         const especialidad = document.getElementById("especialidad").value.trim();
         const email = document.getElementById("email").value.trim();
         const telefono = document.getElementById("telefono").value.trim();
+        const foto = document.getElementById("foto").value;
 
         if (nombre) {
             if (!validarNombreDocente(nombre, "El nombre")) return;
@@ -127,6 +188,11 @@ if (formularioModificarDocente) {
             }
             cambios.telefono = telefono;
         }
+        const docenteActual = docentesDisponibles.find(
+            docente => Number(docente.id_docente) === idDocente
+        );
+        const fotoActual = (docenteActual?.foto || "").replace(/^\/+/, "");
+        if (foto !== fotoActual) cambios.foto = foto;
 
         if (Object.keys(cambios).length === 0) {
             alert("Introduce al menos un cambio antes de modificar el docente.");
@@ -268,4 +334,5 @@ if (contenedorTarjetas) {
         .catch(() => mostrarErrorDocentes("No se pudo cargar el listado de docentes."));
 }
 
-cargarDocentesEnSelector();
+const cargaDocentesSelector = cargarDocentesEnSelector();
+const cargaFotosDocentes = cargarFotosDocentes();

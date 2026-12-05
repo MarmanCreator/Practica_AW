@@ -1,4 +1,6 @@
 const regexTextoAula = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$/;
+let aulasDisponibles = [];
+let imagenesAulasCargadas = false;
 
 // CARGAR AULAS PARA LOS SELECTORES
 // Completa el selector de aulas con los registros devueltos por la API.
@@ -12,21 +14,73 @@ async function cargarAulasEnSelector() {
             throw new Error(`Error HTTP ${respuesta.status}`);
         }
 
-        const aulas = await respuesta.json();
-        if (!Array.isArray(aulas)) {
+        aulasDisponibles = await respuesta.json();
+        if (!Array.isArray(aulasDisponibles)) {
             throw new Error("La respuesta de aulas no tiene el formato esperado.");
         }
 
-        for (const aula of aulas) {
+        for (const aula of aulasDisponibles) {
             const opcion = document.createElement("option");
             opcion.value = aula.id_aula;
             opcion.textContent = aula.nombre;
             selector.appendChild(opcion);
         }
+        if (document.getElementById("modificar_aula")) {
+            selector.addEventListener("change", actualizarImagenAulaSeleccionada);
+            actualizarImagenAulaSeleccionada();
+        }
+        return true;
     } catch (error) {
         console.error("Error al cargar aulas para los selectores:", error);
         alert("No se pudieron cargar las aulas desde la base de datos.");
+        return false;
     }
+}
+
+async function cargarImagenesAula() {
+    const selector = document.getElementById("imagen");
+    if (!selector) return true;
+
+    try {
+        const respuesta = await fetch("/api/aulas/imagenes");
+        if (!respuesta.ok) {
+            throw new Error(`Error HTTP ${respuesta.status}`);
+        }
+
+        const imagenes = await respuesta.json();
+        if (!Array.isArray(imagenes)) {
+            throw new Error("La respuesta de imágenes de aulas no tiene el formato esperado.");
+        }
+
+        const opcionInicial = selector.options[0];
+        selector.replaceChildren(opcionInicial);
+        for (const imagen of imagenes) {
+            const opcion = document.createElement("option");
+            opcion.value = imagen;
+            opcion.textContent = imagen.split("/").pop();
+            selector.appendChild(opcion);
+        }
+        imagenesAulasCargadas = true;
+        actualizarImagenAulaSeleccionada();
+        return true;
+    } catch (error) {
+        console.error("Error al cargar imágenes de aulas:", error);
+        alert("No se pudieron cargar las imágenes de aulas desde el servidor.");
+        return false;
+    }
+}
+
+function actualizarImagenAulaSeleccionada() {
+    if (!imagenesAulasCargadas) return;
+
+    const selectorAula = document.getElementById("id_aula");
+    const selectorImagen = document.getElementById("imagen");
+    if (!selectorAula || !selectorImagen) return;
+
+    const aula = aulasDisponibles.find(
+        aulaActual => Number(aulaActual.id_aula) === Number(selectorAula.value)
+    );
+    selectorImagen.value = (aula?.imagen || "").replace(/^\/+/, "");
 }
 
 // Comprueba que los campos de texto obligatorios respeten el formato y la longitud.
@@ -44,11 +98,14 @@ const formularioAnyadirAula = document.getElementById("anyadir_aula");
 if (formularioAnyadirAula) {
     formularioAnyadirAula.addEventListener("submit", async event => {
         event.preventDefault();
+        if (!await cargaImagenesAula) return;
+
         const nombre = document.getElementById("nombre").value.trim();
         const edificio = document.getElementById("edificio").value.trim();
         const planta = document.getElementById("planta").value.trim();
         const capacidad = document.getElementById("capacidad").value.trim();
         const equipamiento = document.getElementById("equipamiento").value.trim();
+        const imagen = document.getElementById("imagen").value;
 
         if (!validarTextoAula(nombre, "El nombre", 50) ||
             !validarTextoAula(edificio, "El edificio", 50)) return;
@@ -69,7 +126,8 @@ if (formularioAnyadirAula) {
                     edificio,
                     planta,
                     capacidad: Number(capacidad),
-                    equipamiento: equipamiento || null
+                    equipamiento: equipamiento || null,
+                    imagen
                 })
             });
 
@@ -93,6 +151,8 @@ const formularioModificarAula = document.getElementById("modificar_aula");
 if (formularioModificarAula) {
     formularioModificarAula.addEventListener("submit", async event => {
         event.preventDefault();
+        if (!await cargaAulasSelector || !await cargaImagenesAula) return;
+
         const idAula = Number(document.getElementById("id_aula").value);
         if (!Number.isInteger(idAula) || idAula <= 0) {
             alert("Selecciona un aula válida.");
@@ -105,6 +165,7 @@ if (formularioModificarAula) {
         const planta = document.getElementById("planta").value.trim();
         const capacidad = document.getElementById("capacidad").value.trim();
         const equipamiento = document.getElementById("equipamiento").value.trim();
+        const imagen = document.getElementById("imagen").value;
 
         if (nombre) {
             if (!validarTextoAula(nombre, "El nombre", 50)) return;
@@ -130,6 +191,11 @@ if (formularioModificarAula) {
         }
         if (equipamiento) cambios.equipamiento = equipamiento;
         else if (document.getElementById("limpiar_equipamiento").checked) cambios.equipamiento = null;
+        const aulaActual = aulasDisponibles.find(
+            aula => Number(aula.id_aula) === idAula
+        );
+        const imagenActual = (aulaActual?.imagen || "").replace(/^\/+/, "");
+        if (imagen !== imagenActual) cambios.imagen = imagen;
 
         if (Object.keys(cambios).length === 0) {
             alert("Introduce al menos un cambio antes de modificar el aula.");
@@ -289,4 +355,5 @@ if (contenedorTarjetas) {
         });
 }
 
-cargarAulasEnSelector();
+const cargaAulasSelector = cargarAulasEnSelector();
+const cargaImagenesAula = cargarImagenesAula();

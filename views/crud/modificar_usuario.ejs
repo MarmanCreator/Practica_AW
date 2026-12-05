@@ -15,8 +15,13 @@
 
             <label for="email">Correo electrónico nuevo:</label>
             <input type="email" id="email" name="email" maxlength="150" placeholder="Deja vacío para mantenerlo">
-            
-            <p>Deja vacío el campo que no quieras modificar. El rol, la contraseña y la imagen no se pueden cambiar aquí.</p>
+
+            <label for="imagen">Imagen del usuario:</label>
+            <select id="imagen" name="imagen">
+                <option value="" selected>Sin imagen</option>
+            </select>
+
+            <p>Deja vacío el campo que no quieras modificar. El rol y la contraseña no se pueden cambiar aquí.</p>
 
             <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_usuarios'">Cancelar</button>
             <button type="submit">Guardar cambios</button>

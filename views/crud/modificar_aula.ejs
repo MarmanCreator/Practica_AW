@@ -29,6 +29,11 @@
             <textarea id="equipamiento" name="equipamiento" placeholder="Ejemplo: Proyector, pizarra y ordenadores"></textarea>
             <label><input type="checkbox" id="limpiar_equipamiento" name="limpiar_equipamiento"> Dejar el equipamiento vacío</label>
 
+            <label for="imagen">Imagen del aula:</label>
+            <select id="imagen" name="imagen">
+                <option value="" selected>Sin imagen</option>
+            </select>
+
             <button type="button" onclick="window.location.href = '/gestiones_administrador/gestion_aulas'">Cancelar</button>
             <button type="submit">Modificar aula</button>
         </form>

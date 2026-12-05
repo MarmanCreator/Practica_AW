@@ -4,6 +4,10 @@ const formularioDesactivarUsuario = document.getElementById("desactivar_usuario"
 const formularioModificarUsuario = document.getElementById("modificar_usuario");
 const selectUsuarioInactivo = document.getElementById("id_usuario_eliminado");
 const selectUsuarioActivo = document.getElementById("id_usuario_activo");
+let usuariosDisponibles = [];
+let imagenesUsuariosCargadas = false;
+let cargaUsuariosPromise = Promise.resolve(true);
+let cargaImagenesUsuariosPromise = Promise.resolve(true);
 
 if (selectUsuarioInactivo) selectUsuarioInactivo.disabled = true;
 if (selectUsuarioActivo) selectUsuarioActivo.disabled = true;
@@ -11,7 +15,7 @@ if (selectUsuarioActivo) selectUsuarioActivo.disabled = true;
 // CARGAR USUARIOS PARA EL LISTADO Y LOS SELECTORES
 // Carga usuarios una sola vez para el catálogo y los selectores de estado.
 if (contenedorTarjetas || selectUsuarioInactivo || selectUsuarioActivo) {
-    cargarUsuarios().catch(error => {
+    cargaUsuariosPromise = cargarUsuarios().catch(error => {
         console.error("No se pudieron cargar los usuarios:", error);
         if (contenedorTarjetas) {
             mostrarErrorUsuarios("No se pudo cargar la información de los usuarios.");
@@ -19,7 +23,13 @@ if (contenedorTarjetas || selectUsuarioInactivo || selectUsuarioActivo) {
         if (selectUsuarioInactivo || selectUsuarioActivo) {
             alert("No se pudo cargar la información de los usuarios.");
         }
+        return false;
     });
+}
+
+if (formularioModificarUsuario) {
+    selectUsuarioActivo.addEventListener("change", actualizarImagenUsuarioSeleccionado);
+    cargaImagenesUsuariosPromise = cargarImagenesUsuarios();
 }
 
 // ACTIVAR USUARIO
@@ -62,6 +72,7 @@ async function cargarUsuarios() {
     if (!Array.isArray(usuarios)) {
         throw new Error("La respuesta de usuarios no tiene un formato válido.");
     }
+    usuariosDisponibles = usuarios;
 
     let sesion = null;
     if (respuestaSesion) {
@@ -92,6 +103,47 @@ async function cargarUsuarios() {
             )
         );
     }
+    actualizarImagenUsuarioSeleccionado();
+}
+
+async function cargarImagenesUsuarios() {
+    const selector = document.getElementById("imagen");
+    try {
+        const respuesta = await fetch("/api/usuarios/imagenes", { cache: "no-store" });
+        if (!respuesta.ok) {
+            throw new Error(`Error HTTP ${respuesta.status}`);
+        }
+
+        const imagenes = await respuesta.json();
+        if (!Array.isArray(imagenes)) {
+            throw new Error("La respuesta de imágenes de usuarios no tiene un formato válido.");
+        }
+
+        const opcionInicial = selector.options[0];
+        selector.replaceChildren(opcionInicial);
+        for (const imagen of imagenes) {
+            const opcion = document.createElement("option");
+            opcion.value = imagen;
+            opcion.textContent = imagen.split("/").pop();
+            selector.appendChild(opcion);
+        }
+        imagenesUsuariosCargadas = true;
+        actualizarImagenUsuarioSeleccionado();
+        return true;
+    } catch (error) {
+        console.error("No se pudieron cargar las imágenes de usuarios:", error);
+        alert("No se pudieron cargar las imágenes de usuarios.");
+        return false;
+    }
+}
+
+function actualizarImagenUsuarioSeleccionado() {
+    if (!formularioModificarUsuario || !imagenesUsuariosCargadas) return;
+
+    const usuario = usuariosDisponibles.find(
+        usuarioActual => Number(usuarioActual.id_usuario) === Number(selectUsuarioActivo.value)
+    );
+    document.getElementById("imagen").value = (usuario?.imagen || "").replace(/^\/+/, "");
 }
 
 function mostrarUsuarios(listaUsuarios) {
@@ -207,9 +259,12 @@ async function actualizarEstadoUsuario(selector, activo) {
 
 // Envía los cambios del usuario activo seleccionado.
 async function modificarDatosUsuario() {
+    if (!await cargaUsuariosPromise || !await cargaImagenesUsuariosPromise) return;
+
     const idUsuario = Number(selectUsuarioActivo.value);
     const nombre = document.getElementById("nombre").value.trim();
     const email = document.getElementById("email").value.trim();
+    const imagen = document.getElementById("imagen").value;
 
     if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
         alert("Selecciona un usuario válido.");
@@ -218,6 +273,11 @@ async function modificarDatosUsuario() {
     const cambios = {};
     if (nombre) cambios.nombre = nombre;
     if (email) cambios.email = email;
+    const usuarioActual = usuariosDisponibles.find(
+        usuario => Number(usuario.id_usuario) === idUsuario
+    );
+    const imagenActual = (usuarioActual?.imagen || "").replace(/^\/+/, "");
+    if (imagen !== imagenActual) cambios.imagen = imagen;
 
     if (Object.keys(cambios).length === 0) {
         alert("Introduce al menos un cambio antes de guardar.");

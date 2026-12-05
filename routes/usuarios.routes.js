@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAdmin } from './auth.middleware.js';
 import {
     cambiarEstadoUsuario,
+    IMAGENES_USUARIOS,
     listarUsuarios,
     modificarUsuario,
     obtenerUsuarioPorId
@@ -22,6 +23,11 @@ router.get('/', async (req, res) => {
         console.error('Error al consultar usuarios:', error);
         return res.status(500).json({ error: 'Error interno al obtener los usuarios.' });
     }
+});
+
+// Devuelve las imágenes disponibles en public/img/usuarios para la gestión administrativa.
+router.get('/imagenes', (req, res) => {
+    return res.status(200).json(IMAGENES_USUARIOS);
 });
 
 // Consulta un usuario concreto tras validar el identificador de ruta.
@@ -120,19 +126,21 @@ function validarCambiosUsuario(datos) {
     if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
         throw crearErrorValidacion('Los datos del usuario no son válidos.');
     }
-    if (Object.keys(datos).some(campo => !['nombre', 'email'].includes(campo))) {
-        throw crearErrorValidacion('Solo se pueden modificar el nombre y el correo electrónico.');
+    if (Object.keys(datos).some(campo => !['nombre', 'email', 'imagen'].includes(campo))) {
+        throw crearErrorValidacion('Solo se pueden modificar el nombre, el correo electrónico y la imagen.');
     }
     if (datos.nombre !== undefined && typeof datos.nombre !== 'string' ||
-        datos.email !== undefined && typeof datos.email !== 'string') {
-        throw crearErrorValidacion('El nombre o el correo electrónico no son válidos.');
+        datos.email !== undefined && typeof datos.email !== 'string' ||
+        datos.imagen !== undefined && typeof datos.imagen !== 'string') {
+        throw crearErrorValidacion('El nombre, el correo electrónico o la imagen no son válidos.');
     }
 
     const nombre = typeof datos.nombre === 'string' ? datos.nombre.trim() : '';
     const email = typeof datos.email === 'string' ? datos.email.trim().toLowerCase() : '';
+    const incluyeImagen = Object.prototype.hasOwnProperty.call(datos, 'imagen');
 
-    if (!nombre && !email) {
-        throw crearErrorValidacion('Introduce un nombre o correo electrónico para modificar.');
+    if (!nombre && !email && !incluyeImagen) {
+        throw crearErrorValidacion('Introduce un nombre, correo electrónico o imagen para modificar.');
     }
     if (nombre && (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(nombre) || nombre.length > 100)) {
         throw crearErrorValidacion('El nombre solo puede contener letras y espacios y no superar los 100 caracteres.');
@@ -140,7 +148,15 @@ function validarCambiosUsuario(datos) {
     if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 150)) {
         throw crearErrorValidacion('El correo electrónico no es válido.');
     }
-    return { nombre, email };
+    if (incluyeImagen && datos.imagen !== '' && !IMAGENES_USUARIOS.includes(datos.imagen)) {
+        throw crearErrorValidacion('La imagen seleccionada no es válida.');
+    }
+
+    const cambios = {};
+    if (nombre) cambios.nombre = nombre;
+    if (email) cambios.email = email;
+    if (incluyeImagen) cambios.imagen = datos.imagen;
+    return cambios;
 }
 
 // Asocia un código HTTP al error de validación para que las rutas respondan de forma coherente.

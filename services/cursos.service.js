@@ -1,5 +1,20 @@
 //Aquí hacemos la consulta real a las tablas oficiales (cursos, docentes y aulas) usando JOIN para traer los nombres del docente y del aula junto a cada curso activo
+import { readdirSync } from 'node:fs';
 import { getConnection, query } from '../db/mariadb.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const directorioImagenesCursos = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '..',
+    'public',
+    'img',
+    'cursos'
+);
+export const IMAGENES_CURSOS = readdirSync(directorioImagenesCursos, { withFileTypes: true })
+    .filter(archivo => archivo.isFile() && /\.(png|jpe?g|webp|gif)$/i.test(archivo.name))
+    .map(archivo => `img/cursos/${archivo.name}`)
+    .sort();
 
 // Obtiene cursos activos junto con los nombres de sus aulas y docentes.
 export async function listarCursos() {
@@ -44,7 +59,7 @@ export async function listarReferenciasCurso() {
         `)
     ]);
 
-    return { aulas, docentes };
+    return { aulas, docentes, imagenes: IMAGENES_CURSOS };
 }
 
 // Verifica relaciones y conflictos de agenda antes de crear un curso activo.
@@ -124,7 +139,7 @@ export async function crearCurso(curso) {
                 curso.fecha_fin,
                 curso.horario,
                 curso.plazas,
-                "",
+                curso.imagen,
                 curso.id_docente,
                 curso.id_aula
             ]
@@ -233,7 +248,7 @@ export async function modificarCurso(idCurso, curso) {
         await conn.query(
             `UPDATE cursos
             SET nombre = ?, descripcion = ?, fecha_inicio = ?, fecha_fin = ?,
-                horario = ?, plazas = ?, id_docente = ?, id_aula = ?
+                horario = ?, plazas = ?, id_docente = ?, id_aula = ?, imagen = ?
             WHERE id_curso = ? AND estado = 'activo'`,
             [
                 curso.nombre,
@@ -244,6 +259,7 @@ export async function modificarCurso(idCurso, curso) {
                 curso.plazas,
                 curso.id_docente,
                 curso.id_aula,
+                curso.imagen,
                 idCurso
             ]
         );
@@ -258,14 +274,46 @@ export async function modificarCurso(idCurso, curso) {
     }
 }
 
-// Desactiva un curso sin borrar matrículas ni otros datos relacionados.
+// Desactiva un curso solo cuando no tiene matrículas activas.
 export async function desactivarCurso(idCurso) {
-    const resultado = await query(
-        "UPDATE cursos SET estado = 'inactivo' WHERE id_curso = ? AND estado = 'activo'",
-        [idCurso]
-    );
+    let conn;
+    try {
+        conn = await getConnection();
+        await conn.beginTransaction();
 
-    return resultado.affectedRows > 0;
+        const cursos = await conn.query(
+            "SELECT id_curso FROM cursos WHERE id_curso = ? AND estado = 'activo' FOR UPDATE",
+            [idCurso]
+        );
+        if (cursos.length === 0) {
+            await conn.rollback();
+            return false;
+        }
+
+        const matriculasActivas = await conn.query(
+            "SELECT COUNT(*) AS ocupadas FROM matriculas WHERE id_curso = ? AND estado = 'activa'",
+            [idCurso]
+        );
+        const plazasOcupadas = Number(matriculasActivas[0].ocupadas);
+        if (plazasOcupadas > 0) {
+            throw crearError(
+                "No se puede dar de baja el curso porque tiene alumnos matriculados.",
+                409
+            );
+        }
+
+        await conn.query(
+            "UPDATE cursos SET estado = 'inactivo' WHERE id_curso = ? AND estado = 'activo'",
+            [idCurso]
+        );
+        await conn.commit();
+        return true;
+    } catch (error) {
+        if (conn) await conn.rollback();
+        throw error;
+    } finally {
+        if (conn) conn.release();
+    }
 }
 
 // Interpreta el horario guardado para poder comparar días e intervalos.

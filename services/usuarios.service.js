@@ -1,4 +1,19 @@
+import { readdirSync } from 'node:fs';
 import { query } from '../db/mariadb.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const directorioImagenesUsuarios = path.resolve(
+    path.dirname(fileURLToPath(import.meta.url)),
+    '..',
+    'public',
+    'img',
+    'usuarios'
+);
+export const IMAGENES_USUARIOS = readdirSync(directorioImagenesUsuarios, { withFileTypes: true })
+    .filter(archivo => archivo.isFile() && /\.(png|jpe?g|webp|gif)$/i.test(archivo.name))
+    .map(archivo => `img/usuarios/${archivo.name}`)
+    .sort();
 
 // Recupera los campos administrativos de todas las cuentas.
 export async function listarUsuarios() {
@@ -42,7 +57,7 @@ export async function cambiarEstadoUsuario(idUsuario, activo) {
 // Actualiza los datos permitidos de una cuenta activa, controlando correos duplicados.
 export async function modificarUsuario(idUsuario, cambios) {
     const usuarios = await query(
-        `SELECT nombre, email
+        `SELECT nombre, email, imagen
         FROM usuarios
         WHERE id_usuario = ? AND activo = 1
         LIMIT 1`,
@@ -53,13 +68,16 @@ export async function modificarUsuario(idUsuario, cambios) {
     const usuarioActual = usuarios[0];
     const nombre = cambios.nombre || usuarioActual.nombre;
     const email = cambios.email || usuarioActual.email;
+    const imagen = Object.prototype.hasOwnProperty.call(cambios, 'imagen')
+        ? cambios.imagen
+        : usuarioActual.imagen;
 
     try {
         await query(
             `UPDATE usuarios
-            SET nombre = ?, email = ?
+            SET nombre = ?, email = ?, imagen = ?
             WHERE id_usuario = ? AND activo = 1`,
-            [nombre, email, idUsuario]
+            [nombre, email, imagen, idUsuario]
         );
     } catch (error) {
         if (error.code === 'ER_DUP_ENTRY') {
@@ -70,5 +88,5 @@ export async function modificarUsuario(idUsuario, cambios) {
         throw error;
     }
 
-    return { id_usuario: Number(idUsuario), nombre, email };
+    return { id_usuario: Number(idUsuario), nombre, email, imagen };
 }

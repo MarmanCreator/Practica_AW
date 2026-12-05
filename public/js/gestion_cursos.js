@@ -12,6 +12,7 @@ if (formulario_anyadir_curso) {
         event.preventDefault();
         const nombre = sanitizarEntrada(document.getElementById("nombre").value.trim());
         const descripcion = sanitizarEntrada(document.getElementById("descripcion").value.trim());
+        const imagen = document.getElementById("imagen").value;
         const plazasIntroducidas = document.getElementById("plazas").value.trim();
         const plazas = Number(plazasIntroducidas);
         const id_aula = Number(document.getElementById("id_aula").value);
@@ -66,6 +67,7 @@ if (formulario_anyadir_curso) {
                 body: JSON.stringify({
                     nombre,
                     descripcion,
+                    imagen,
                     fecha_inicio,
                     fecha_fin,
                     horario,
@@ -100,16 +102,20 @@ async function cargarReferenciasCurso() {
         }
 
         const referencias = await respuesta.json();
-        if (!Array.isArray(referencias.aulas) || !Array.isArray(referencias.docentes)) {
-            throw new Error("La respuesta de aulas y docentes no tiene el formato esperado.");
+        if (!Array.isArray(referencias.aulas) || !Array.isArray(referencias.docentes) ||
+            !Array.isArray(referencias.imagenes)) {
+            throw new Error("La respuesta de aulas, docentes e imágenes no tiene el formato esperado.");
         }
 
         const selectAulaCurso = document.getElementById("id_aula");
         const selectDocenteCurso = document.getElementById("id_docente");
+        const selectImagenCurso = document.getElementById("imagen");
         const opcionInicialAula = selectAulaCurso.options[0];
         const opcionInicialDocente = selectDocenteCurso.options[0];
+        const opcionInicialImagen = selectImagenCurso.options[0];
         selectAulaCurso.replaceChildren(opcionInicialAula);
         selectDocenteCurso.replaceChildren(opcionInicialDocente);
+        selectImagenCurso.replaceChildren(opcionInicialImagen);
 
         for (const aula of referencias.aulas) {
             const opcion = document.createElement("option");
@@ -123,11 +129,24 @@ async function cargarReferenciasCurso() {
             opcion.textContent = docente.nombre;
             selectDocenteCurso.appendChild(opcion);
         }
+        for (const imagen of referencias.imagenes) {
+            const opcion = document.createElement("option");
+            opcion.value = imagen;
+            opcion.textContent = imagen.split("/").pop();
+            selectImagenCurso.appendChild(opcion);
+        }
+        const selectCursoModificar = document.getElementById("id_curso");
+        if (selectCursoModificar?.value) {
+            const cursoSeleccionado = cursosParaModificar.find(
+                curso => Number(curso.id_curso) === Number(selectCursoModificar.value)
+            );
+            selectImagenCurso.value = (cursoSeleccionado?.imagen || "").replace(/^\/+/, "");
+        }
 
         return true;
     } catch (error) {
-        console.error("Error al cargar aulas y docentes:", error);
-        alert("No se pudieron cargar las aulas y los docentes desde la base de datos.");
+        console.error("Error al cargar aulas, docentes e imágenes:", error);
+        alert("No se pudieron cargar las aulas, los docentes y las imágenes desde la base de datos.");
         return false;
     }
 }
@@ -211,6 +230,16 @@ let cursosParaModificar = [];
 if (formulario_modificar_curso) {
     const cargaCursosModificar = cargarCursosParaModificar();
     const cargaReferenciasModificar = cargarReferenciasCurso();
+    const selectCursoModificar = document.getElementById("id_curso");
+    const selectImagenModificar = document.getElementById("imagen");
+
+    selectCursoModificar.addEventListener("change", function () {
+        const curso = cursosParaModificar.find(
+            cursoActual => Number(cursoActual.id_curso) === Number(selectCursoModificar.value)
+        );
+        const imagenActual = curso?.imagen || "";
+        selectImagenModificar.value = imagenActual.replace(/^\/+/, "");
+    });
 
     formulario_modificar_curso.addEventListener("submit", async function (event) {
         event.preventDefault();
@@ -239,6 +268,7 @@ if (formulario_modificar_curso) {
 
         const descripcionIntroducida = sanitizarEntrada(document.getElementById("descripcion").value.trim());
         const descripcion = descripcionIntroducida || curso.descripcion || "";
+        const imagen = document.getElementById("imagen").value;
 
         let plazas = curso.plazas;
         const plazasIntroducidas = document.getElementById("plazas").value.trim();
@@ -332,6 +362,7 @@ if (formulario_modificar_curso) {
                 body: JSON.stringify({
                     nombre,
                     descripcion,
+                    imagen,
                     fecha_inicio,
                     fecha_fin,
                     horario,

@@ -3,11 +3,17 @@ import { requireAdmin } from './auth.middleware.js';
 import {
     crearDocente,
     desactivarDocente,
+    IMAGENES_DOCENTES,
     listarDocentes,
     modificarDocente
 } from '../services/docentes.service.js';
 
 const router = Router();
+
+// Devuelve las fotos disponibles en public/img/docentes para los formularios.
+router.get('/imagenes', (req, res) => {
+    return res.status(200).json(IMAGENES_DOCENTES);
+});
 
 // Esta ruta '/' se convertirá en '/api/docentes' al montarla en app.js
 // El listado activo es público para poder mostrar docentes y poblar selectores.
@@ -78,7 +84,7 @@ function validarDocente(datos, parcial = false) {
         throw crearErrorDocente('Los datos del docente no son válidos.');
     }
 
-    const camposPermitidos = ['nombre', 'email', 'especialidad', 'telefono'];
+    const camposPermitidos = ['nombre', 'email', 'especialidad', 'telefono', 'foto'];
     if (Object.keys(datos).some(campo => !camposPermitidos.includes(campo))) {
         throw crearErrorDocente('El formulario contiene campos no permitidos.');
     }
@@ -101,6 +107,15 @@ function validarDocente(datos, parcial = false) {
                 ? datos[campo].trim() || null
                 : null;
         }
+    }
+    if (Object.prototype.hasOwnProperty.call(datos, 'foto')) {
+        if (typeof datos.foto !== 'string' ||
+            (datos.foto !== '' && !IMAGENES_DOCENTES.includes(datos.foto))) {
+            throw crearErrorDocente('La foto seleccionada no es válida.');
+        }
+        docente.foto = datos.foto;
+    } else if (!parcial) {
+        docente.foto = '';
     }
 
     if (!parcial || Object.prototype.hasOwnProperty.call(datos, 'nombre')) {
