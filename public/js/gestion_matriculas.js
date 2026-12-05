@@ -396,16 +396,16 @@ if (es_mis_matriculas) {
 function mostrarMatriculasAdmin(listaMatriculas) {
     const fragmento = document.createDocumentFragment();
     const titulo = document.createElement("h3");
-    titulo.textContent = "Matrículas activas";
+    titulo.textContent = "Matrículas del centro";
 
     const total = document.createElement("p");
     total.className = "total-cursos";
     total.id = "total-matriculas";
-    total.textContent = `Matrículas activas: ${listaMatriculas.length}`;
+    total.textContent = `Matrículas registradas: ${listaMatriculas.length}`;
 
     if (listaMatriculas.length === 0) {
         const vacio = document.createElement("p");
-        vacio.textContent = "No hay matrículas activas.";
+        vacio.textContent = "No hay matrículas registradas.";
         fragmento.appendChild(vacio);
     }
 
@@ -425,6 +425,7 @@ function mostrarMatriculasAdmin(listaMatriculas) {
             crearParrafoMatricula("ID del alumno", matricula.id_usuario),
             crearParrafoMatricula("Curso", matricula.curso_nombre),
             crearParrafoMatricula("ID del curso", matricula.id_curso),
+            crearParrafoMatricula("Estado", matricula.estado),
             crearParrafoMatricula("Fecha de matrícula", formatearFechaCorta(matricula.fecha_matricula))
         );
 

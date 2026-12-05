@@ -16,7 +16,7 @@ import { matricularAlumno,
 const router = Router();
 const requireAlumno = requireRole('alumno');
 
-// Proporciona a administración el listado global de matrículas activas.
+// Proporciona a administración el listado global de matrículas.
 router.get('/admin', requireAdmin, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {

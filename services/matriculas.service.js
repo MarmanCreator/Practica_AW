@@ -142,7 +142,7 @@ export async function listarMatriculasPorUsuario(idUsuario) {
     return await query(sql, [usuarioId]);
 }
 
-// Lista solo matrículas activas con los datos básicos del alumno, curso y fecha.
+// Lista las matrículas activas y canceladas del centro con sus datos básicos.
 export async function listarMatriculasAdmin() {
     return await query(`
         SELECT
@@ -156,7 +156,6 @@ export async function listarMatriculasAdmin() {
         FROM matriculas AS m
         INNER JOIN usuarios AS u ON u.id_usuario = m.id_usuario
         INNER JOIN cursos AS c ON c.id_curso = m.id_curso
-        WHERE m.estado = 'activa'
         ORDER BY m.fecha_matricula DESC, m.id_matricula DESC
     `);
 }
