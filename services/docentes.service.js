@@ -5,7 +5,7 @@
 // en su propia tabla. Solo filtramos con WHERE activo = TRUE para no mostrar docentes dados de baja.
 
 import { readdirSync } from 'node:fs';
-import { query } from '../db/mariadb.js';
+import { getConnection, query } from '../db/mariadb.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -95,14 +95,46 @@ export async function modificarDocente(idDocente, cambios) {
     return true;
 }
 
-// Realiza una baja lógica para mantener intactos cursos y referencias históricas.
+// Impide dar de baja docentes asociados a cursos y conserva el registro histórico.
 export async function desactivarDocente(idDocente) {
-    const resultado = await query(
-        'UPDATE docentes SET activo = 0 WHERE id_docente = ? AND activo = 1',
-        [idDocente]
-    );
+    let conn;
+    try {
+        conn = await getConnection();
+        await conn.beginTransaction();
 
-    return Number(resultado.affectedRows) > 0;
+        const docentes = await conn.query(
+            'SELECT id_docente FROM docentes WHERE id_docente = ? AND activo = 1 LIMIT 1 FOR UPDATE',
+            [idDocente]
+        );
+        if (docentes.length === 0) {
+            await conn.rollback();
+            return false;
+        }
+
+        const cursos = await conn.query(
+            'SELECT id_curso FROM cursos WHERE id_docente = ? LIMIT 1',
+            [idDocente]
+        );
+        if (cursos.length > 0) {
+            throw crearErrorDocente(
+                'No se puede dar de baja al docente porque está asociado a uno o más cursos.',
+                409
+            );
+        }
+
+        await conn.query(
+            'UPDATE docentes SET activo = 0 WHERE id_docente = ? AND activo = 1',
+            [idDocente]
+        );
+
+        await conn.commit();
+        return true;
+    } catch (error) {
+        if (conn) await conn.rollback();
+        throw error;
+    } finally {
+        if (conn) conn.release();
+    }
 }
 
 // Adjunta el estado HTTP a errores de dominio generados en este servicio.

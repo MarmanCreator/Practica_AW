@@ -73,8 +73,7 @@ router.delete('/:id', requireAdmin, async (req, res) => {
 
         return res.status(204).end();
     } catch (error) {
-        console.error('Error al desactivar el docente:', error);
-        return res.status(500).json({ error: 'Error interno al eliminar el docente.' });
+        return responderErrorDocente(res, error, 'desactivar');
     }
 });
 

@@ -96,7 +96,7 @@ export async function crearCurso(curso) {
         }
 
         const docentes = await conn.query(
-            "SELECT id_docente FROM docentes WHERE id_docente = ? AND activo = 1 LIMIT 1",
+            "SELECT id_docente FROM docentes WHERE id_docente = ? AND activo = 1 LIMIT 1 FOR UPDATE",
             [curso.id_docente]
         );
         if (docentes.length === 0) {
@@ -212,7 +212,7 @@ export async function modificarCurso(idCurso, curso) {
 
         if (curso.id_docente !== cursoActual.id_docente) {
             const docentes = await conn.query(
-                "SELECT id_docente FROM docentes WHERE id_docente = ? AND activo = 1 LIMIT 1",
+                "SELECT id_docente FROM docentes WHERE id_docente = ? AND activo = 1 LIMIT 1 FOR UPDATE",
                 [curso.id_docente]
             );
             if (docentes.length === 0) {

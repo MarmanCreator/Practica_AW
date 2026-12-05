@@ -72,8 +72,7 @@ router.delete('/:id', requireAdmin, async (req, res) => {
 
         return res.status(204).end();
     } catch (error) {
-        console.error('Error al desactivar el aula:', error);
-        return res.status(500).json({ error: 'Error interno al eliminar el aula.' });
+        return responderErrorAula(res, error, 'desactivar');
     }
 });
 

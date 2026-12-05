@@ -105,14 +105,46 @@ export async function modificarAula(idAula, cambios) {
     }
 }
 
-// Desactiva el aula de forma lógica para conservar sus relaciones históricas.
+// Impide dar de baja aulas asociadas a cursos y conserva el registro histórico.
 export async function desactivarAula(idAula) {
-    const resultado = await query(
-        "UPDATE aulas SET estado = 'inactiva' WHERE id_aula = ? AND estado = 'activa'",
-        [idAula]
-    );
+    let conn;
+    try {
+        conn = await getConnection();
+        await conn.beginTransaction();
 
-    return Number(resultado.affectedRows) > 0;
+        const aulas = await conn.query(
+            "SELECT id_aula FROM aulas WHERE id_aula = ? AND estado = 'activa' LIMIT 1 FOR UPDATE",
+            [idAula]
+        );
+        if (aulas.length === 0) {
+            await conn.rollback();
+            return false;
+        }
+
+        const cursos = await conn.query(
+            'SELECT id_curso FROM cursos WHERE id_aula = ? LIMIT 1',
+            [idAula]
+        );
+        if (cursos.length > 0) {
+            throw crearErrorAula(
+                'No se puede dar de baja el aula porque está asociada a uno o más cursos.',
+                409
+            );
+        }
+
+        await conn.query(
+            "UPDATE aulas SET estado = 'inactiva' WHERE id_aula = ? AND estado = 'activa'",
+            [idAula]
+        );
+
+        await conn.commit();
+        return true;
+    } catch (error) {
+        if (conn) await conn.rollback();
+        throw error;
+    } finally {
+        if (conn) conn.release();
+    }
 }
 
 function crearErrorAula(mensaje, statusCode) {
